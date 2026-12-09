@@ -1,0 +1,154 @@
+<technique name="particle_alpha" version="100">
+  <pass name="pass0">
+    <uniforms>
+	 <var name="inWorldMatrix" val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+	  <var name="inLinearDepthPlane"    val = "camera.linearDepthPlane"/>
+	  <var name="softDepthParams" type="vec4" val="$softDepthParams"/>
+	  <var name="exposure" type="float" val="1"/>
+	</uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions" type="vec3"/>
+      <var name="inUV0" val="mesh.uv0" type="vec2"/>
+      <var name="inColor" val="mesh.colors" type="vec4"/>
+    </attributes>
+	<vertexOutputs>
+		<var name="color" type="vec4" precision="low"/>
+		<var name="uv" type="vec2" precision="medium"/>
+		<var name="positionWorldSpace" type="vec3" precision="high" if_defined="COMPUTE_LINEAR_DEPTH"/>
+		<var name="uvScreen" type="vec4" precision="high" if_defined="COMPUTE_LINEAR_DEPTH"/>
+		<var name="v_exp" type="float" precision="high"/>
+	</vertexOutputs>
+	<samplers>
+		<var name="texture0"/>
+		<var name="linearDepthTexture" val="$lineardepth"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<blending val="true" src="srcAlpha" dst="invSrcAlpha"/>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+		<depthTest val="false"/>
+	</renderstate>
+	
+    <shader target="GLES2.0">
+      <vshader>
+        <![CDATA[
+				uniform highp mat4 inWorldMatrix;
+				uniform highp mat4 inWorldViewProjMatrix;
+				uniform mediump float exposure;
+				
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				attribute vec4	inColor;
+				varying lowp vec4 color;
+				varying mediump vec2 uv;
+				varying highp float v_exp;
+				
+				#ifdef COMPUTE_LINEAR_DEPTH
+					varying highp vec3 positionWorldSpace;
+					varying highp vec4 uvScreen;
+				#endif
+				
+				void main()
+				{
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					color = inColor;
+					uv = inUV0;
+					v_exp = inColor.a * exposure;
+					#ifdef COMPUTE_LINEAR_DEPTH
+					
+						highp mat4 inScreenMatrix;
+						inScreenMatrix[0] = vec4(0.5, 0.0, 0.0, 0.0);
+						inScreenMatrix[1] = vec4(0.0, 0.5, 0.0, 0.0);
+						inScreenMatrix[2] = vec4(0.0, 0.0, 0.5, 0.0);
+						inScreenMatrix[3] = vec4(0.5, 0.5, 0.5, 1.0);
+						highp mat4 projectiveMatrix = inScreenMatrix * inWorldViewProjMatrix;
+					
+						highp vec3 posW = (inWorldMatrix * vec4(inPos.xyz, 1.0)).xyz;
+						positionWorldSpace = posW.xyz;
+						uvScreen = projectiveMatrix * vec4(inPos.xyz, 1.0);
+					#endif
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying mediump vec2 uv;
+				varying lowp vec4 color;
+				varying highp float v_exp;
+				uniform sampler2D texture0;
+								
+				#ifdef COMPUTE_LINEAR_DEPTH
+					varying highp vec3 positionWorldSpace;
+					varying highp vec4 uvScreen;
+					uniform highp vec4 inLinearDepthPlane;
+					uniform highp vec4 softDepthParams;
+					uniform sampler2D linearDepthTexture;
+				#endif
+				
+				void main()
+				{
+					lowp vec4 texColor0 = jetAlphaTexture2D(texture0, uv);
+					gl_FragColor = texColor0 * color * v_exp;
+					#ifdef COMPUTE_LINEAR_DEPTH
+						mediump float sceneDepth = texture2D(linearDepthTexture, uvScreen.xy/uvScreen.w).x;
+						mediump float fragmentDepth = dot(vec4(positionWorldSpace.xyz, 1.0), inLinearDepthPlane);
+						mediump float softparams = softDepthParams.x;
+						mediump float softDepth = clamp((sceneDepth - fragmentDepth)*softparams, 0.0, 1.0);
+						gl_FragColor = _ps_fadeOut_(gl_FragColor, softDepth);			
+					#endif
+				}
+			   ]]>
+      </fshader>
+    </shader>
+    <shader target="Metal">
+      <vshader>
+        <![CDATA[
+				void vs()
+				{
+					VertexOutput out;
+					out.position = cb.inWorldViewProjMatrix * float4(in.inPos.xyz, 1.0);
+					out.color = (half4)in.inColor;
+					out.v_exp = in.inColor.a * cb.exposure;
+					out.uv = (half2)in.inUV0;
+					#ifdef COMPUTE_LINEAR_DEPTH
+					float4x4 inScreenMatrix;
+					inScreenMatrix[0] = float4(0.5, 0.0, 0.0, 0.0);
+					inScreenMatrix[1] = float4(0.0, 0.5, 0.0, 0.0);
+					inScreenMatrix[2] = float4(0.0, 0.0, 0.5, 0.0);
+					inScreenMatrix[3] = float4(0.5, 0.5, 0.5, 1.0);
+					float4x4 projectiveMatrix = inScreenMatrix * cb.inWorldViewProjMatrix;
+				
+					float3 posW = (cb.inWorldMatrix * float4(in.inPos.xyz, 1.0)).xyz;
+					out.positionWorldSpace = posW.xyz;
+					out.uvScreen = projectiveMatrix * float4(in.inPos.xyz, 1.0);
+					#endif
+					return out;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				void fs()
+				{
+					PixelOutput out;
+					half4 texColor0 = (half4)texture0.sample(sampler_texture0, (float2)in.uv);
+					out.color = (texColor0 - in.color) * in.v_exp;
+					#ifdef COMPUTE_LINEAR_DEPTH
+					float sceneDepth = linearDepthTexture.sample(sampler_linearDepthTexture, in.uvScreen.xy / in.uvScreen.w).x;
+					float fragmentDepth = dot(float4(in.positionWorldSpace.xyz, 1.0), cb.inLinearDepthPlane);
+					float softparams = cb.softDepthParams.x;
+					float softDepth = clamp((sceneDepth - fragmentDepth) * softparams, 0.0, 1.0);
+					out.color = _ps_fadeOut_(out.color, softDepth);
+					#endif
+					return out;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

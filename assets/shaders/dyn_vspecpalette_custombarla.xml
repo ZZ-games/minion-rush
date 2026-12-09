@@ -1,0 +1,108 @@
+<technique name="dyn_VspecPalette_customBarla.xml" version="100">
+
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+
+      <var name="inCameraPosOS" 			val="camera.positionOS"/>
+	  
+	  <var name="inFogColor" 			type="vec4" val="fog.color" />
+	  <var name="inFogStart" 			type="float" val="fog.start" />
+	  <var name="inFogRangeI" 			type="float" val="fog.rangeI" />
+	  
+	  <var name="inPLightPos" 			val="plight.positionOS"/>
+	  
+	  <var name="inPLightDF" 			val="plight.diffuse"/> 
+	  <var name="inPLightAM" 			val="plight.ambient"/>
+	  
+	  <var name="diffuseIntensity" 		type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="specularIntensity" 	type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="edgeIntensity" 		type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  <var name="edgeGlossy" 			type="float" 	val="0.5"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inNormal" val="mesh.normals"/>
+      <var name="inTangent" val="mesh.tangents0"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="normalMap"/>
+		<var name="maskMap"/>
+		<var name="specularPalette" wrapS="clamp" wrapT="clamp"/>
+		<var name="barlaPalette" wrapS="clamp" wrapT="clamp"/> 
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+    <shader>
+            <vshader>
+        <![CDATA[
+				//dyn_VspecPalette.xml
+				#define USE_FOG
+				
+				#ifdef HAS_BARLA
+					#define USE_BARLA
+				#endif
+				
+				#ifdef HAS_SPECULAR_LIGHT
+					#define USE_SPECULARLIGHT
+					#define USE_SPECULARLIGHT3 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				#endif //HAS_SPECULAR_LIGHT
+				
+				
+				#ifdef HAS_RIM_LIGHT
+					#define USE_RIMLIGHT //always done per vertex
+				#endif //HAS_RIM_LIGHT
+				
+				#include "_inc_dynobjuber.vs"
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[			
+				//dyn_VspecPalette.xml
+				#define USE_FOG
+				#define USE_FEVERMODE
+				
+				#ifdef HAS_BARLA
+					#define USE_BARLA
+				#endif
+
+				#ifdef HAS_SPECULAR_LIGHT
+					#define USE_SPECULARLIGHT
+					#define USE_SPECULARLIGHT3 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				#endif //HAS_SPECULAR_LIGHT
+				
+				#ifdef HAS_RIM_LIGHT
+					#define USE_RIMLIGHT //always done per vertex
+				#endif //HAS_RIM_LIGHT
+				
+				#ifdef HAS_EMISSIVENESS
+					#define USE_EMISSIVENESS
+				#endif //HAS_EMISSIVENESS
+				
+				#ifdef HAS_LINEAR_SPACE	
+					#define USE_LINEARSPACE
+				#endif //HAS_LINEAR_SPACE
+				
+				#include "_inc_dynobjuber.fs"
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

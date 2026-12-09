@@ -1,0 +1,122 @@
+<technique name="fx_particle_LUT" version="100">
+  	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4"		val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="threshold" 				type="float" 	val="0.1"/>
+			<var name="fracTime" 								val="driver.wraptime"/>
+			<var name="uvMultiplier" 			type="float" 	val="1"/>
+			<var name="X_speed" 				type="float" 	val="0"/>
+			<var name="Y_speed" 				type="float" 	val="0"/>
+			<var name="density" 				type="float" 	val="1"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inUV1" val="mesh.uv1"/>
+      <var name="inColor" val="mesh.colors"/>
+    </attributes>
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="maskMap"/>
+		<var name="GR" wrapS="clamp" wrapT="clamp"  />
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<blending val="true" src="srcAlpha" dst="invSrcAlpha"/>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				//fx_particle_LUT
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+
+				uniform lowp float X_speed;
+				uniform lowp float Y_speed;
+				uniform highp float fracTime;
+				uniform mediump float uvMultiplier;
+				
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				attribute vec2 inUV1;
+				attribute vec4	inColor;
+				varying lowp vec4 vcolor;
+				varying mediump vec2 uv0;
+				varying mediump vec2 userValue;
+				varying mediump vec2 uvMov;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+
+					vcolor = inColor;
+					uv0 = inUV0;
+					userValue = inUV1; //this is the "user value"
+					highp vec2 xyCoord 	= fract(vec2(fracTime * X_speed, fracTime * Y_speed));
+					uvMov  = inUV0 * uvMultiplier + xyCoord;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		//fx_particle_LUT
+				varying mediump vec2 uv0;
+				varying mediump vec2 userValue;
+				varying mediump vec2 uvMov;
+				varying lowp vec4 vcolor;
+				uniform sampler2D diffuseMap;
+				uniform sampler2D maskMap;
+				uniform sampler2D GR;
+				uniform lowp float threshold;
+				uniform lowp float density;
+				void main()
+				{
+					lowp vec4 DF = texture2D(diffuseMap, uv0);
+					
+					lowp vec4 MK = texture2D(maskMap, uvMov);
+					
+					lowp float Alpha = min(DF.r * MK.r * density,1.0);
+					
+					lowp float A = ((DF.r * 0.7) + (MK.r * 0.3)) * Alpha * threshold;
+					
+					A = A + (userValue.x * (1.0-threshold));
+					
+					Alpha = Alpha * vcolor.a;
+					
+					lowp vec4 grad = texture2D(GR, vec2(A,0.5));
+					lowp vec4 Complete = grad * DF.r * vcolor;
+					
+					gl_FragColor = vec4(Complete.rgb, Alpha);
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

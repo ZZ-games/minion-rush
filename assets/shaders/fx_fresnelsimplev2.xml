@@ -1,0 +1,82 @@
+<technique name="fx_fresnelSimple.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" 				val="matrix.worldviewproj"/>
+	  
+	  <var name="inCameraPos" val="camera.positionOS"/>
+	  
+	  <var name="fresnelGlossy"  type="float" val="5.0"/> 
+	  <var name="TintColor"      type="vec3" val="1.0 0.5 0.0"/> 
+	  <var name="SecondaryTintColor" type="vec3" val="1.0 0.0 1.0" />
+
+	  <var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inNormal" val="mesh.normals"/>
+    </attributes>
+	
+	<samplers>
+	</samplers>
+
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				attribute vec3 		inNormal;
+				attribute vec4 		inPos;
+				
+				uniform mat4 			inWorldViewProjMatrix;
+				uniform highp 	vec3 	inCameraPos;	
+				
+				uniform lowp 	vec3 	TintColor;
+				uniform lowp 	vec3 	SecondaryTintColor;
+				uniform mediump float 	fresnelGlossy;
+				
+				varying lowp 	vec3 	fresnel;
+				
+				void main()
+				{
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					
+					mediump vec3 Normal = normalize(inNormal);
+					mediump vec3 ViewDirection = normalize(inCameraPos - inPos.xyz);
+					
+					mediump float NdotV =  1.0 - abs(dot(Normal, ViewDirection));
+					NdotV = pow(max(NdotV, 0.0),fresnelGlossy);
+					
+					fresnel = mix(TintColor, SecondaryTintColor, NdotV);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				#define USE_FEVERMODE
+				
+				#ifdef USE_FEVERMODE
+					uniform lowp float feverDarkeningFactor;
+					uniform lowp float inFeverModeFactor;
+				#endif
+		
+				varying lowp 	vec3 	fresnel;
+				
+				void main()
+				{							
+					lowp vec4 Complete = vec4(fresnel,1.0);
+					
+					#ifdef USE_FEVERMODE
+						lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+						Complete.rgb = Complete.rgb * (1.0 - factor);
+					#endif
+					
+					gl_FragColor = vec4(Complete.rgb, 1.0);				
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

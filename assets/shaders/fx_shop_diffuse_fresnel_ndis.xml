@@ -1,0 +1,187 @@
+<technique name="Fx_shop_diffuse_fresnel_ndis.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+		<var name="inViewProjMatrix" 						val="matrix.viewproj" />
+		<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world" />
+		<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj" />
+		<var name="inWorldViewITMatrix" 					val="matrix.worldViewIT"/>
+		<var name="inWorldViewI" 			type="mat4" 	val="matrix.worldViewI"/>
+		<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+		<var name="inCameraPosWS" 			type="vec3" 	val="camera.position" />
+		<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+		
+	    <var name="fogStart" type="float" val="fog.start" />
+	    <var name="fogRangeI" type="float" val="fog.rangeI" />
+	    <var name="fogColor" type="vec4" val="fog.color" />
+		
+		<var name="inCameraPosOS"							val="camera.positionOS" />
+
+		<var name="fresnelColor" 			type="vec4" 	val="1.0 0.5 0.0 1.0" 	tooltip="You can use the alpha channel as a multiplier." />
+		<var name="fresnelGloss"  			type="float" 	val="5.0" />
+		
+		<var name="reflectionAmount" 		type="float" 	val="1.0" 	min="-2.0" 	max="2.0"/>
+		<var name="reflectionBend" 			type="float" 	val="0.0" 	min="-2.0" 	max="2.0"	tooltip="Reflection bend is a cheap dirty trick to make flat surfaces look richer. Set it to ~0.0 for organic surfaces." />
+		<var name="reflectionGloss" 		type="float" 	val="5.0" />
+		
+		<var name="specularLightDir" 		type="vec3" 	val="1.0 0.0 0.0" />
+		<var name="specularColor" 			type="vec4" 	val="1.0 1.0 1.0 1.0" />
+		<var name="specularGloss" 			type="float" 	val="5.0" />
+		
+		<var name="overbright" 				type="float" 	val="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inNormal" val="mesh.normals"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="reflectionMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="true"/>
+		<depthWrite val="true"/>
+	</renderstate>	
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				#	define USE_FOG
+				
+				attribute vec3 inNormal; 
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPosWS;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+				
+				uniform highp mat4 inWorldViewITMatrix;
+				uniform highp mat4 inWorldViewI;
+				
+				uniform highp vec3 inCameraPosOS;	
+								
+				uniform lowp vec4 fresnelColor;
+				uniform highp float fresnelGloss;
+
+				uniform highp float reflectionBend;
+								
+				uniform highp vec3 specularLightDir;				
+				
+				uniform lowp vec4 fogColor;
+				uniform highp float fogStart;
+				uniform highp float fogRangeI;
+				
+				varying highp vec3 v_normal;
+				varying highp vec3 v_viewDir;
+				varying lowp vec3 v_fresnel;
+				varying highp vec2 v_NDisUV;				
+				varying highp vec3 v_specularLightDir;
+				varying highp vec2 v_uv0;
+				
+				varying lowp float fogFactor;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPosWS, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE 
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE					
+					
+					v_normal = inNormal;
+					v_uv0 = inUV0;
+
+					// Fresnel
+					v_viewDir = normalize( inCameraPosOS - inPos.xyz );
+					highp float NdotV = 1.0 - abs( dot( inNormal, v_viewDir ) );
+					highp float NdotV01 = max( NdotV, 0.0 );
+					v_fresnel = ( pow( NdotV01, fresnelGloss ) * fresnelColor.a ) * fresnelColor.rgb;
+					
+					// Reflection (NDis)					
+					highp vec3 normalVS	= ( inWorldViewITMatrix *  vec4( inNormal.xyz, 0.0 ) ).xyz;
+					v_NDisUV = normalize( normalVS ).xy * 0.5 + 0.5;
+					highp vec2 fragPosPS = normalize( gl_Position.xyz ).xy;
+					v_NDisUV += fragPosPS * reflectionBend;
+					
+					// Fake specular light
+					v_specularLightDir = ( inWorldViewI * vec4( normalize( specularLightDir ), 0.0 ) ).xyz;
+					
+					#ifdef USE_FOG
+						highp float vertDepth = gl_Position.w;
+						fogFactor = clamp((vertDepth-fogStart) * fogRangeI, 0.0, 1.0) * fogColor.a;
+					#endif
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				#	define USE_FOG
+		
+				varying highp vec3 v_normal;
+				varying highp vec3 v_viewDir;
+				varying lowp vec3 v_fresnel;
+				varying highp vec2 v_NDisUV;
+				varying highp vec3 v_specularLightDir;
+				varying highp vec2 v_uv0;
+				
+				uniform sampler2D reflectionMap;
+				uniform highp float reflectionAmount;
+				uniform highp float reflectionGloss;
+				
+				uniform highp float specularGloss;
+				uniform lowp vec4 specularColor;
+
+				varying lowp float fogFactor;
+				
+				uniform sampler2D diffuseMap;
+				uniform lowp float overbright;
+				
+				void main()
+				{
+					highp vec4 NDIS = texture2D( reflectionMap, v_NDisUV );
+					highp vec3 reflection = pow( reflectionAmount * NDIS.rgb, vec3( reflectionGloss ) );
+					
+					highp vec3 H = normalize( v_viewDir + v_specularLightDir );					
+					highp float NdotH = max( dot( v_normal, H ), 0.0 );
+					#ifdef USE_LINEARSPACE 
+						NdotH = pow( NdotH, 0.45 );
+					#endif
+					lowp vec3 specular	= ( min( 1.0, pow( NdotH, specularGloss ) ) * specularColor.a ) * specularColor.rgb;
+					
+					// diffuseMap
+					lowp vec3 diffuseColor = jetAlphaTexture2D(diffuseMap, v_uv0).rgb * overbright;					
+					
+					lowp vec4 finalColor = vec4( diffuseColor + v_fresnel + reflection + specular, 1.0 );
+					
+					#ifdef USE_FOG
+						//TRICK!! Niebla para aditivo!
+						finalColor.rgb = mix(finalColor.rgb, vec3(0.0,0.0,0.0), fogFactor);
+						//finalColor.rgb = mix(finalColor.rgb, fogColor.rgb, fogFactor);
+					#endif
+					
+					gl_FragColor = finalColor;
+					//gl_FragColor = vec4(1.0,0.0,0.0,1.0);
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>
+

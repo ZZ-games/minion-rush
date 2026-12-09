@@ -1,0 +1,304 @@
+<technique name="bloom_lut" version="100">
+
+  <rendertargets>
+	<target name="filterBuffer" width="512" height="512" format="T565"/>
+	<target name="blurBufferH" width="256" height="256" format="T565"/>
+	<target name="blurBufferV" width="256" height="256" format="T565"/>
+  </rendertargets>
+
+  <pass name="highPassFilter" target="GLES2.0">
+    <uniforms>
+		<var name="vpRatio" val="rendertarget.ratio.previous"/>
+		<var name="scale" type="float" val="2" min="0.1" max="2"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0" val="previous"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+
+    <rendertarget val="filterBuffer" clear="true"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				uniform lowp float scale;
+				uniform highp vec2 vpRatio;
+				attribute vec4 inPos;
+				attribute vec2 inUV;
+				
+				varying mediump vec2 uv0;
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					uv0 = inUV*vpRatio;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				uniform lowp float scale;
+				varying mediump vec2 uv0;
+				uniform sampler2D texture0;
+
+
+				void main()
+				{
+					lowp vec4 color = texture2D(texture0, uv0);
+					lowp float intensity = dot(color.rgb, vec3(0.3, 0.59, 0.11));
+					intensity *= intensity;
+					intensity *= intensity;
+					intensity *= intensity;
+					
+					intensity *= scale;
+					gl_FragColor = color*intensity;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+  
+  <pass name="horizontalBlur" target="GLES2.0">
+    <uniforms>
+		<var name="scale" type="float" val="1" min="0.1" max="5"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0" val="filterBuffer"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+
+    <rendertarget val="blurBufferH"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV;
+				
+				uniform highp float scale;
+				
+				varying mediump vec2  uvc;
+				varying mediump vec2  uvl0;
+				varying mediump vec2  uvl1;
+				varying mediump vec2  uvr0;
+				varying mediump vec2  uvr1;
+				
+				const mediump float texOffset = (1.0 / 512.0);
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					mediump vec2 uv = inUV;//((inPos.xy + vec2(1.0)) * vec2(0.5));
+				
+					uvc	= uv;
+					uvl0 = uv - vec2(texOffset*scale*1.0, 0);
+					uvl1 = uv - vec2(texOffset*scale*2.0, 0);
+					uvr0 = uv + vec2(texOffset*scale*1.0, 0);
+					uvr1 = uv + vec2(texOffset*scale*2.0, 0);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying mediump vec2  uvc;
+				varying mediump vec2  uvl0;
+				varying mediump vec2  uvl1;
+				varying mediump vec2  uvr0;
+				varying mediump vec2  uvr1;
+				uniform sampler2D texture0;
+
+				void main()
+				{
+					lowp vec4 color = texture2D(texture0, uvc) * 0.2;
+					color += texture2D(texture0, uvl0) * 0.2;
+					color += texture2D(texture0, uvl1) * 0.2;
+					color += texture2D(texture0, uvr0) * 0.2;
+					color += texture2D(texture0, uvr1) * 0.2;
+					gl_FragColor = color;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+  
+  <pass name="verticalBlur" target="GLES2.0">
+    <uniforms>
+		<var name="scale" type="float" val="1" min="0.1" max="5"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0" val="blurBufferH"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+
+    <rendertarget val="blurBufferV"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV;
+				
+				uniform highp float scale;
+				
+				varying mediump vec2  uvc;
+				varying mediump vec2  uvl0;
+				varying mediump vec2  uvl1;
+				varying mediump vec2  uvr0;
+				varying mediump vec2  uvr1;
+				
+				const mediump float texOffset = (1.0 / 256.0);
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					mediump vec2 uv = inUV;//((inPos.xy + vec2(1.0)) * vec2(0.5));
+					
+					uvc	= uv;
+					uvl0 = uv - vec2(0, texOffset*scale*1.0);
+					uvl1 = uv - vec2(0, texOffset*scale*2.0);
+					uvr0 = uv + vec2(0, texOffset*scale*1.0);
+					uvr1 = uv + vec2(0, texOffset*scale*2.0);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying mediump vec2  uvc;
+				varying mediump vec2  uvl0;
+				varying mediump vec2  uvl1;
+				varying mediump vec2  uvr0;
+				varying mediump vec2  uvr1;
+				uniform sampler2D texture0;
+
+				void main()
+				{
+					lowp vec4 color = texture2D(texture0, uvc) * 0.2;
+					color += texture2D(texture0, uvl0) * 0.2;
+					color += texture2D(texture0, uvl1) * 0.2;
+					color += texture2D(texture0, uvr0) * 0.2;
+					color += texture2D(texture0, uvr1) * 0.2;
+					gl_FragColor = color;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+  
+  <pass name="combine" target="GLES2.0">
+    <uniforms>
+		<var name="vpRatio" val="rendertarget.ratio.previous"/>
+		<var name="bloomIntensity" type="float" val="1" min="0.1" max="2"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0" val="blurBufferV"/>
+		<var name="texture1" val="previous"/>
+		<var name="vignette"/>
+		<var name="lut" wrapS="clamp" wrapT="clamp" filter="bilinear"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				uniform highp vec2 vpRatio;
+				attribute vec4 inPos;
+				attribute vec2 inUV;
+				
+				varying mediump vec2 uv0;
+				varying mediump vec2 uv1;
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					mediump vec2 uv = inUV;
+					
+					uv0 = uv;
+					uv1 = uv*vpRatio;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying mediump vec2 uv0;
+				varying mediump vec2 uv1;
+				
+				uniform lowp float bloomIntensity;
+				uniform sampler2D texture0;
+				uniform sampler2D texture1;
+				uniform sampler2D vignette;
+				uniform sampler2D lut;
+
+				void main()
+				{
+					lowp vec4 bloom = texture2D(texture0, uv0);
+					lowp vec4 orig = texture2D(texture1, uv1);
+					lowp vec4 vig = texture2D(vignette, uv0);
+				  
+					//color correction
+					lowp vec3 color = orig.rgb;
+					{
+						const highp float cellSize = 16.0;
+						const highp float cellCount = 32.0;
+
+						const highp float texWidth = cellSize * cellCount;
+						const highp float pixelSizeX = 1.0 / texWidth;
+						const highp float pixelSizeY = 1.0 / cellSize;
+						const highp float pixelHalfSizeX = pixelSizeX * 0.5;
+						const highp float pixelHalfSizeY = pixelSizeY * 0.5;
+
+						highp vec3 hc = color;
+						highp float r = hc.r * (pixelSizeX * (cellSize - 2.0)) + pixelHalfSizeX;
+						highp float g = hc.g * (pixelSizeY * (cellSize - 1.0)) + pixelHalfSizeY;
+						highp float b = floor(hc.b * (cellCount - 1.0) + 0.5) * (cellSize * pixelSizeX);
+
+						color = texture2D(lut, vec2(r + b, g)).rgb;
+					}
+
+					//This modulates the bloom to avoid burning in bright areas
+					//The bloom is applied more in dark areas
+					lowp float lum = dot(orig.rgb, vec3(0.3, 0.59, 0.11));
+					lum *= lum;
+					
+					bloom *= (1.0 - lum);
+					
+					gl_FragColor = (vec4(color, 1.0) + bloom*bloomIntensity) * vig;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

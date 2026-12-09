@@ -1,0 +1,45 @@
+<technique name="_clear_rt_depth_3d" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+			<var name="inViewProjMatrix" val="matrix.proj2d.2vec3"/>		
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+    </attributes>
+
+	<renderstate>
+		<culling val="false"/>
+		<depthTest val="true"/>
+		<depthWrite val="true"/>
+	</renderstate>
+	
+	<rendertarget val="default"/>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+			uniform highp vec3 inViewProjMatrix[2];						
+			
+			attribute vec3 inPos;											
+				
+			void main()
+			{
+				highp vec2 pos = vec2(dot(inViewProjMatrix[0], vec3(inPos.xy, 1.0)),		
+									  dot(inViewProjMatrix[1], vec3(inPos.xy, 1.0)));	
+				gl_Position = vec4(pos.x, pos.y, 1.0, 1.0);
+			}
+		   ]]>
+      </vshader>
+	  
+      <fshader>
+        <![CDATA[
+			void main()
+			{
+				gl_FragColor = vec4(1.0);
+			}
+		   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

@@ -1,0 +1,134 @@
+<technique name="Fx_seaShore.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      		<var name="inWorldViewProjMatrix" 				val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" val="camera.position"/>			 
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+	  <var name="inTime" 				val="driver.time"/>
+	  
+	  <var name="uvMultiplier" 			type="vec2" 	val="1 1"/>
+	  
+	  <var name="Speed" 				type="vec2" 	val="0 0"/>
+	  <var name="Shift" 				type="vec2" 	val="0 0"/>
+	  <!-- cheap color correction -->
+	  <var name="CC_Gamma" type="vec3" val="$CC_Gamma"/>
+	  <var name="CC_Luminance" type="vec3" val="$CC_Luminance"/>
+	  
+	  <var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inTexCoords0" val="mesh.uv0"/>
+	  <var name="inColors" val="mesh.colors"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="smokeMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 		inPos;
+				attribute vec2 		inTexCoords0;
+				attribute vec4 		inColors;
+				
+				uniform highp 	float inTime;
+				
+				uniform	mediump vec2 Speed;
+				uniform mediump vec2 Shift;
+				uniform mediump vec2 uvMultiplier;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+
+				varying lowp float  VCalpha;
+				varying highp vec2 	uvMov1;
+				varying highp vec2 	uvMov2;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					highp vec2 xyCoord1 	= fract(vec2(Speed * inTime));
+					highp vec2 xyCoord2 	= fract(vec2(Speed * inTime * 0.5));
+					
+					VCalpha = (inColors.r + inColors.g + inColors.b) / 3.0;
+					
+					uvMov1			= inTexCoords0 + xyCoord1;
+					uvMov2			= (inTexCoords0 * uvMultiplier) + xyCoord2  + Shift;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				#define USE_FEVERMODE
+		
+				uniform sampler2D diffuseMap;
+				
+				varying lowp float  VCalpha;
+				varying highp vec2 	uvMov1;
+				varying highp vec2 	uvMov2;
+				#ifdef USE_CHEAP_COLOR_CORRECTION
+					uniform lowp vec3 CC_Gamma;
+					uniform lowp vec3 CC_Luminance;
+				#endif
+				
+				#ifdef USE_FEVERMODE
+					uniform lowp float feverDarkeningFactor;
+					uniform lowp float inFeverModeFactor;
+				#endif
+				
+				void main()
+				{							
+					lowp vec4 DF1 	   = texture2D(diffuseMap, uvMov1);
+					lowp vec4 DF2 	   = texture2D(diffuseMap, uvMov2);
+					
+					lowp vec4 Complete = mix(DF2, DF1, DF1.a);
+					
+					lowp float A = min(DF1.a+DF2.a, 1.0) * VCalpha;	
+
+					Complete = vec4(Complete.rgb, A);
+					
+					#ifdef USE_FEVERMODE
+						lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+						Complete.rgb = Complete.rgb * (1.0 - factor);
+					#endif
+					
+					gl_FragColor = vec4(Complete.rgb, A);
+					#if defined(USE_CHEAP_COLOR_CORRECTION)
+						lowp vec3 _fragColor_ = gl_FragColor.rgb;
+						gl_FragColor.rgb = (_fragColor_.rgb * CC_Luminance) + ((1.0 - _fragColor_.rgb) * CC_Gamma);
+					#endif
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>
+

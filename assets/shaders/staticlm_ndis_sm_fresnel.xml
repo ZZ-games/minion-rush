@@ -1,0 +1,111 @@
+<technique name="staticLM_Ndis.xml" version="100">
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+	  <var name="inWorldViewITMatrix" 		val="matrix.worldViewIT"/>
+	  <var name="inLightTextureMatrix" 		type="mat4" val="$LightTextureMatrix"/>
+
+	  <var name="inFogColor" 				type="vec4" 	val="fog.color" />
+	  <var name="inFogStart" 				type="float" 	val="fog.start" />
+	  <var name="inFogRangeI" 				type="float" 	val="fog.rangeI" />	  
+	  
+	   <var name="shadowMapOpacity" 			type="float" 	val="0.4"/>
+	   
+	  
+	  <var name="overbright" 				type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  <var name="brightBurn" 				type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="reflectionAmount" 			type="float" 	val="1" 	min="-2.0" 	max="2.0"/>
+	  <var name="reflectionBend" 			type="float" 	val="0.5" 	min="-2.0" 	max="2.0"/>
+	  
+	  <var name="fresnelIntensity"  type="float" val="1.0"/> 
+	  <var name="fresnelGlossy"  type="float" val="5.0"/> 
+	  <var name="fresnelColor"      type="vec3" val="1.0 0.5 0.0"/> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inNormal" val="mesh.normals"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inUV1" val="mesh.uv1"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="normalMap"/>
+		<var name="maskMap"/>
+		<var name="lightMap"/>
+		<var name="reflectionMap"/>
+		<var name="shadowMap" val="shadowMapTarget" wrapS="clamp" wrapT="clamp"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				//staticLM_Ndis.xml
+				#define USE_FOG
+				//#define USE_DIFFUSELIGHT
+				//#define USE_SPECULARLIGHT
+				//#define USE_SPECULARLIGHT0 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				
+				#ifdef HAS_NDIS
+					#define USE_NDIS //require: [float:reflectionAmount]+[float:reflectionBend]+[smp:reflectionMap]					
+					#define USE_FRESNEL
+				#endif //HAS_NDIS		
+				
+				//#define USE_VERTEXLIGHT
+
+				#ifdef HAS_SHADOWS
+					#define USE_SHADOWMAP
+					#define USE_SHADOWS
+				#endif //HAS_SHADOWS	
+				
+				#include "_inc_staticobjuber.vs"
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[			
+				//staticLM_Ndis.xml
+				#define USE_FOG
+				//#define USE_DIFFUSELIGHT
+				//#define USE_SPECULARLIGHT
+				//#define USE_SPECULARLIGHT0 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				
+				#ifdef HAS_NDIS
+					#define USE_NDIS //require: [float:reflectionAmount]+[float:reflectionBend]+[smp:reflectionMap]					
+					#define USE_FRESNEL
+				#endif //HAS_NDIS
+
+				#ifdef HAS_SPECULAR_MASK
+					#define USE_SPECULARMASK
+				#endif //HAS_SPECULAR_MASK
+				
+				//#define USE_VERTEXLIGHT
+				
+				#ifdef HAS_EMISSIVENESS
+					#define USE_EMISSIVENESS
+				#endif //HAS_EMISSIVENESS
+					
+				//#define USE_LINEARSPACE_DF //USE_DIFFUSELIGHT needed!!
+				//#define USE_LINEARSPACE_SP //USE_SPECULARLIGHT needed!!
+
+				#ifdef HAS_SHADOWS
+					#define USE_SHADOWMAP
+					#define USE_SHADOWS
+				#endif //HAS_SHADOWS	
+				
+				#include "_inc_staticobjuber.fs"
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

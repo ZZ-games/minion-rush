@@ -1,0 +1,39 @@
+
+<pass name="_ShadowMapPass" target="GLES2.0" tag="shadowmap">
+  <uniforms>
+    <var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+  </uniforms>
+  <attributes>
+    <var name="inPos" val="mesh.positions"/>
+  </attributes>
+
+  <renderstate>
+    <culling val="true" face="front"/>
+    <dephTest val="false"/>
+    <dephWrite val="false"/>
+  </renderstate>	
+
+  <rendertarget val="shadowMapTarget"/>
+
+  <shader>
+    <vshader>
+    <![CDATA[
+      uniform highp mat4 inWorldViewProjMatrix;
+      attribute vec4 inPos;
+      void main()
+      {
+        gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+      }
+      ]]>
+    </vshader>
+    <fshader>
+    <![CDATA[
+      void main()
+      {
+        gl_FragColor = vec4(1);
+      }
+    ]]>
+    </fshader>
+  </shader>
+</pass>
+

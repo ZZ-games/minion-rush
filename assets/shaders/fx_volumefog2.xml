@@ -1,0 +1,111 @@
+<technique name="FxGlow_Smoke_NFade.xml" version="100">
+	<pass name="pass0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" 	val="matrix.worldviewproj"/>
+	  <var name="inWorldMatrix" 			val="matrix.world"/>
+	  
+	  <var name="inCameraPos" 			val="camera.position"/>
+	  <var name="inTime" 				val="driver.time"/>
+	  
+	  <var name="normalFalloff" 			type="float" 	val="3"/>
+	  
+	  <var name="uvMultiplier" 			type="float" 	val="1"/>
+	  
+	  <var name="X_speed" 				type="float" 	val="0"/>
+	  <var name="Y_speed" 				type="float" 	val="0"/>
+	  
+	  <var name="TintColor"      		type="vec3" val="1.0 1.0 1.0"/> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions" type="vec3"/>
+      <var name="inTexCoords0" val="mesh.uv0" type="vec2"/>
+	  <var name="inNormal" val="mesh.normals" type="vec3"/>
+    </attributes>
+	
+	<vertexOutputs>
+		<var name="NdotC" type="float" precision="low" />
+		<var name="uv" type="vec2" precision="high" />
+		<var name="uvMov" type="vec2" precision="high" />
+	</vertexOutputs>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="smokeMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>	
+    
+	<shader target="GLES2.0">
+      <vshader>
+        <![CDATA[
+				//FxGlow_Smoke_NFade.xml
+				attribute vec3 		inNormal;
+				attribute vec4 		inPos;
+				attribute vec2 		inTexCoords0;
+				
+				uniform highp mat4 inWorldMatrix;
+				uniform highp 	float inTime;
+				uniform	mediump float X_speed;
+				uniform mediump float Y_speed;
+				uniform mediump float normalFalloff;
+				uniform mediump float uvMultiplier;
+				
+				uniform mat4 		inWorldViewProjMatrix;
+				uniform highp vec3 	inCameraPos;				
+				
+				varying lowp float NdotC;
+				varying highp vec2 	uv;
+				varying highp vec2 	uvMov;
+				
+				void main()
+				{
+					highp vec3 posW = (inWorldMatrix * vec4(inPos.xyz, 1.0)).xyz;
+					
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					
+					highp vec2 xyCoord 	= fract(vec2(inTime*X_speed, inTime*Y_speed));
+					
+					uv 				= inTexCoords0;
+					uvMov 			= inTexCoords0*uvMultiplier + xyCoord;
+					
+					mediump vec3 Normal = normalize( (inWorldMatrix * vec4(inNormal.xyz, 0.0) ).xyz );
+					mediump vec3 ViewDirection = normalize(posW - inCameraPos);
+					
+					mediump float NdotV =  abs(dot(Normal, ViewDirection));
+					NdotC = pow(max(NdotV, 0.0),normalFalloff);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//FxGlow_Smoke_NFade.xml
+				uniform sampler2D diffuseMap;
+				uniform sampler2D smokeMap;
+				uniform lowp vec3 TintColor;
+				
+				varying lowp float NdotC;
+				varying highp vec2 uv;
+				varying highp vec2 	uvMov;
+				
+				void main()
+				{							
+					lowp vec4 DF 	   = texture2D(diffuseMap, uv);
+					lowp vec4 SM 	   = texture2D(smokeMap, uvMov);
+					lowp vec4 Complete = DF * SM * vec4(TintColor,1.0);
+					lowp float A = NdotC * DF.r * SM.r;
+					
+					gl_FragColor = vec4(Complete.rgb * NdotC, A);				
+				}
+			   ]]>
+      </fshader>
+    </shader>
+	
+  </pass>
+    	
+</technique>

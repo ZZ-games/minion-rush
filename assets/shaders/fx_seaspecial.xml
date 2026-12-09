@@ -1,0 +1,230 @@
+<technique name="Fx_seaSpecial.xml" version="100">
+
+  <pass name="pass0" target="GLES2.0">
+	<uniforms>
+		<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+		<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+  		<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+		<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+	
+		<var name="inCameraPos" 							val="camera.position"/>
+  		<var name="inCameraPosOS" 							val="camera.positionOS"/>
+  		<var name="inPLightPos" 							val="plight.positionOS"/>
+  		<var name="inTime" 									val="driver.time"/>	  
+		<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+	  
+		<var name="inFogColor" 				type="vec4" 	val="fog.color" />
+		<var name="inFogStart" 				type="float"	val="fog.start" />
+		<var name="inFogRangeI" 			type="float" 	val="fog.rangeI" />
+		
+		<var name="overbright" 				type="float" 	val="1"/>
+			  
+		<var name="specularColor" 			type="vec3"     val="1.0 1.0 1.0"/>
+
+		<var name="normalUV" 				type="float" 	val="1"/>
+		
+		<var name="ndisAmount" 				type="float" 	val="1"/>
+		  
+		<var name="fogAmount" 				type="float" 	val="1"/>
+
+		<!-- cheap color correction -->
+		<var name="CC_Gamma" type="vec3" val="$CC_Gamma"/>
+		<var name="CC_Luminance" type="vec3" val="$CC_Luminance"/>
+		
+		<var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+		<var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inNormal" val="mesh.normals"/>
+	  <var name="inTangent" val="mesh.tangents0"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inColors" val="mesh.colors"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="normalMap"/>		
+		<var name="ndisMap" wrapS="clamp" wrapT="clamp"/>	
+	</samplers>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				//Fx_sea.xml
+				attribute vec4 inPos;
+				attribute vec4 inNormal;
+				attribute vec4 inTangent;
+				attribute vec2 inUV0;
+				attribute vec4 inColors;
+				
+				uniform mediump float uvMultiplier;
+				
+				uniform	highp float 	inTime;
+				uniform	mediump float 	inFogStart;
+				uniform	mediump float 	normalUV;
+				uniform	mediump float 	inFogRangeI;
+				uniform	mediump float 	fogAmount;				
+				varying lowp float 		fogRatio;
+				uniform lowp vec4 		inFogColor;
+				//uniform lowp vec3 		fresnelColor;
+				uniform highp vec3 inCameraPos;
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec2 inCurvatureParams;
+					
+					uniform highp mat4 inViewProjMatrix;
+				#endif //HAS_CURVATURE
+				uniform highp mat4 inWorldMatrix;
+				uniform mat4 inWorldViewProjMatrix;
+				uniform highp vec3 inCameraPosOS;
+				uniform highp vec3 inPLightPos[8];
+				uniform highp float reflectionBend;
+				
+				varying highp   vec2  uv0mov1;
+				varying highp   vec2  uv0mov2;				
+				varying highp   vec2  uv0;
+				varying mediump vec3  LightDirection;
+				varying highp 		vec2 	uvParaboloid;
+				varying lowp 	vec4 	vColor;	
+				
+				#include "paraboloid.vsh"
+				
+				void main()
+				{
+				
+					highp vec3 pW = (inWorldMatrix * vec4(inPos.xyz, 1.0)).xyz;
+					
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+					
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					//highp vec2 fragPos 	= normalize(gl_Position.xyz).xy;
+					
+					highp vec2 uvShift1 = vec2(fract(inTime * 0.43),fract(-inTime * 0.43));	
+					highp vec2 uvShift2 = vec2(fract(-inTime * 0.32),fract(inTime * 0.22));
+					uv0mov1 = inUV0+uvShift1;
+					//uv0mov1 = inUV0 * normalUV;
+					uv0mov2 = inUV0*(0.5)+uvShift2;
+					
+					uv0 = inUV0;
+					
+					vColor		= inColors;
+					
+					
+					//mediump vec3 ViewDir  = normalize(inCameraPosOS - inPos.xyz);
+					mediump vec3 ViewDir  = normalize(inCameraPos - inPos.xyz);
+					mediump vec3 LightDir  = normalize(inPLightPos[0] - inPos.xyz);
+					
+					mediump vec3 vNormal = normalize(mat3(inWorldMatrix) * inNormal.xyz);
+					
+					mediump vec3 Normal   = normalize(inNormal.xyz);
+					mediump vec3 Tangent  = normalize(inTangent.xyz);
+					mediump vec3 Binormal = cross(Normal, Tangent) * -inTangent.w;
+					
+					LightDirection.x = dot( Tangent, LightDir );
+					LightDirection.y = dot( Binormal, LightDir );
+					LightDirection.z = dot( Normal, LightDir );
+					
+					LightDirection 	= normalize(LightDirection);
+					
+					mediump vec3 vEyeDir = normalize(pW - inCameraPos);
+					mediump vec3 vLightDir = normalize(pW - inPLightPos[0]);
+	
+					highp vec3 ReflDir = reflect(vEyeDir, vNormal);
+					uvParaboloid = GetSingleParaboloidReflectionUV(ReflDir);
+				
+					//highp vec3 ReflDir = reflect(ViewDir, Normal);
+					//uvParaboloid = GetSingleParaboloidReflectionUV(ReflDir);
+					
+					lowp float fog = clamp((gl_Position.z - inFogStart) * inFogRangeI, 0.0, 1.0);
+					fogRatio = fog * inFogColor.a * fogAmount;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[			
+				//Fx_sea.xml
+				#define USE_FEVERMODE
+				
+				uniform sampler2D diffuseMap;
+				uniform sampler2D normalMap;
+				uniform sampler2D ndisMap;
+
+				uniform lowp vec3 specularColor;
+				uniform lowp float overbright;
+
+				#ifdef USE_CHEAP_COLOR_CORRECTION
+					uniform lowp vec3 CC_Gamma;
+					uniform lowp vec3 CC_Luminance;
+				#endif
+				
+				#ifdef USE_FEVERMODE
+					uniform lowp float feverDarkeningFactor;
+					uniform lowp float inFeverModeFactor;
+				#endif				
+
+				uniform lowp float ndisAmount;
+
+				uniform lowp vec4 		inFogColor;
+				varying lowp float 		fogRatio;
+
+				varying highp   vec2  uv0mov1;
+				varying highp   vec2  uv0mov2;	
+				varying highp   vec2  uv0;
+				varying lowp vec3  LightDirection;
+				varying highp 		vec2 	uvParaboloid;
+				varying lowp 	vec4 	vColor;	
+
+				void main()
+				{					
+					
+					lowp vec3 NM1    = texture2D(normalMap 	, uv0mov1).rgb;
+					lowp vec3 NM2   = texture2D(normalMap 	, uv0mov2).rgb;
+					lowp vec3 NM    = ((NM1 + NM2) * 0.5) - vec3(0.5,0.5, 0.0);
+					//lowp vec3 NM    = texture2D(normalMap 	, uv0mov1).rgb;
+					
+					//paraboloid specular
+					highp vec2 RFuv = uvParaboloid + NM.xy;
+					//highp vec2 RFuv = uvParaboloid;
+					lowp vec3 SP      = texture2D(ndisMap, RFuv).rgb * ndisAmount;
+					
+					lowp vec3 DF 	= texture2D(diffuseMap 	, uv0).rgb;
+					
+					//specular calculation
+					
+					lowp vec3 LDir 		= (LightDirection);
+					lowp float NdotL 	= (dot(NM.rgb, LDir) + 1.0) * 0.5;
+					
+					DF	= DF * (NdotL);
+					
+					SP = SP * vec3(specularColor);
+					
+					lowp vec4 Complete = vec4(((DF) * overbright) + (SP), 0.0);
+					Complete = vec4(mix(Complete.rgb, inFogColor.rgb, fogRatio), vColor.r);
+					
+					#ifdef USE_FEVERMODE
+						lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+						Complete.rgb = Complete.rgb * (1.0 - factor);
+					#endif
+					
+					gl_FragColor = Complete;
+					
+					#if defined(USE_CHEAP_COLOR_CORRECTION)
+						lowp vec3 _fragColor_ = gl_FragColor.rgb;
+						gl_FragColor.rgb = (_fragColor_.rgb * CC_Luminance) + ((1.0 - _fragColor_.rgb) * CC_Gamma);
+					#endif
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

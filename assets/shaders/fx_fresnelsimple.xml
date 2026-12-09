@@ -1,0 +1,70 @@
+<technique name="fx_fresnelSimple.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" 				val="matrix.worldviewproj"/>
+	  
+	  <var name="inCameraPos" val="camera.positionOS"/>
+	  
+	  <var name="fresnelGlossy"  type="float" val="5.0"/> 
+	  <var name="TintColor"      type="vec3" val="1.0 0.5 0.0"/> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inNormal" val="mesh.normals"/>
+    </attributes>
+	
+	<samplers>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>	
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				attribute vec3 		inNormal;
+				attribute vec4 		inPos;
+				
+				uniform mat4 			inWorldViewProjMatrix;
+				uniform highp 	vec3 	inCameraPos;	
+				
+				uniform lowp 	vec3 	TintColor;
+				uniform mediump float 	fresnelGlossy;
+				
+				varying lowp 	vec3 	fresnel;
+				
+				void main()
+				{
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					
+					mediump vec3 Normal = normalize(inNormal);
+					mediump vec3 ViewDirection = normalize(inCameraPos - inPos.xyz);
+					
+					mediump float NdotV =  1.0 - abs(dot(Normal, ViewDirection));
+					NdotV = pow(max(NdotV, 0.0),fresnelGlossy);
+					
+					fresnel = vec3(NdotV,NdotV,NdotV) * TintColor;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying lowp 	vec3 	fresnel;
+				
+				void main()
+				{							
+					lowp vec4 Complete = vec4(fresnel,1.0);
+					
+					gl_FragColor = vec4(Complete.rgb, 1.0);				
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

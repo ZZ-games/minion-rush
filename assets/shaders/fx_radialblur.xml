@@ -1,0 +1,111 @@
+<technique name="FX_radialBlur" version="100">
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+		<var name="shift" type="float" 	val="0"/>
+		
+		<var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+		<var name="inWorldMatrix"				type="mat4" 	val="matrix.world"/>
+		<var name="inWorldViewProjMatrix"						val="matrix.worldviewproj"/>
+		<var name="inCameraFront"				type="vec3" 	val="camera.front" />
+		<var name="inCameraPos"					type="vec3" 	val="camera.position" />
+		<var name="inCurvatureParams"			type="vec2" 	val="$CurvatureParams" />
+		<var name="inMaterialColor"								val="material.color"/>
+		<var name="inTextureCount"								val="material.textureCount"/>
+		<var name="inFeverModeFactor"			type="float"	val="$FeverModeFactor" />
+		<var name="feverDarkeningFactor"		type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0"/>
+		<var name="maskMap"/>
+	</samplers>
+
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+
+					
+				uniform lowp float shift;
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+				varying highp vec2 uv3;
+				varying highp vec2 uv4;
+				varying highp vec2 uv5;
+				
+				void main()
+				{			
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					highp vec2 uv = inUV0;
+					lowp float shift2 = shift;
+					uv0 = uv;
+					
+					uv1 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2);
+					shift2 = shift2 * 2.0;
+					uv2 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2);
+					shift2 = shift2 * 1.5;
+					uv3 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2);
+					shift2 = shift2 * 1.25;
+					uv4 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2);
+					uv5 = uv;
+					uv5.y = 1.0 - uv5.y;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+				varying highp vec2 uv3;
+				varying highp vec2 uv4;
+				
+				uniform lowp sampler2D texture0;
+				uniform lowp sampler2D maskMap;
+				
+				
+				void main()
+				{
+					lowp vec4 blur;
+					blur  = texture2D(texture0, uv0) * 0.20;
+					blur += texture2D(texture0, uv1) * 0.20;
+					blur += texture2D(texture0, uv2) * 0.20;
+					blur += texture2D(texture0, uv3) * 0.20;
+					blur += texture2D(texture0, uv4) * 0.20;
+					
+					lowp vec4 color = texture2D(texture0, uv0);
+					lowp vec4 mk = texture2D(maskMap, uv0);
+					
+					lowp vec4 Complete = mix(color, blur, 1.0 - mk.r);
+					
+					gl_FragColor = Complete;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

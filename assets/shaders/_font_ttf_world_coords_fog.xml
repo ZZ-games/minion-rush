@@ -1,0 +1,90 @@
+<technique name="_font_ttf_world_coords_fog" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="inFogColor" 				type="vec4" 	val="fog.color" />
+	 		<var name="inFogStart" 				type="float" 	val="fog.start" />
+	  		<var name="inFogRangeI" 			type="float" 	val="fog.rangeI" />	
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+			<var name="inVtxColor" val="mesh.colors"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="true"/>
+			<depthWrite val="false"/>
+			<blending val="true" src="srcAlpha" dst="invSrcAlpha"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#ifdef HAS_CURVATURE
+						#include "curvature.vs"
+						uniform highp vec3 inCameraFront;
+						uniform highp vec3 inCameraPos;
+						uniform highp vec2 inCurvatureParams;
+
+						uniform highp mat4 inViewProjMatrix;
+						uniform highp mat4 inWorldMatrix;
+					#else //HAS_CURVATURE
+						uniform mat4 inWorldViewProjMatrix;		
+					#endif //HAS_CURVATURE
+
+					uniform	mediump float 	inFogStart;
+					uniform	mediump float 	inFogRangeI;		
+
+					attribute vec3 inPos;
+					attribute vec2 inUV0;
+					attribute vec4 inVtxColor;
+					varying mediump vec2 uv0;
+					varying lowp vec4 vtxColor;
+					varying lowp float fogRatio;
+
+					void main()
+					{
+						#ifdef HAS_CURVATURE
+							highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+							posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+							gl_Position = inViewProjMatrix * posW;
+						#else //HAS_CURVATURE
+							gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+						#endif //HAS_CURVATURE
+
+						uv0 = inUV0;
+						vtxColor = inVtxColor;
+
+						fogRatio = clamp((gl_Position.z - inFogStart) * inFogRangeI, 0.0, 1.0);
+					}
+				]]>
+			</vshader>
+			<fshader>
+			<![CDATA[
+				uniform lowp vec4 		inFogColor;
+				varying mediump vec2 	uv0;
+				varying lowp vec4 		vtxColor;
+				uniform sampler2D 		texture0;
+				varying lowp float 		fogRatio;
+				void main()
+				{
+					lowp vec4 color = texture2D(texture0, uv0);
+					color = vec4(mix(vtxColor.rgb, inFogColor.rgb, fogRatio * inFogColor.a), vtxColor.a * color.a);
+					gl_FragColor = color;
+				}
+			]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

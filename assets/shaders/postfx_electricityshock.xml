@@ -1,0 +1,76 @@
+<technique version="100">
+  <pass name="pass0" target="GLES2.0">
+   <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	 <uniforms>
+		<var name="vpRatio0" val="rendertarget.ratio.previous"/>
+		<var name="fracTime" 				val="driver.wraptime"/>
+		
+		<var name="maskMultiplier" 			type="float" 	val="1" min="0" max="4"/>
+		
+		<var name="uvDistortion" 			type="float" 	val="1"/>
+    </uniforms>
+	<samplers>
+		<var name="colorBuffer" val="previous"/>
+		<var name="screenMaskTexture" wrapS="clamp" wrapT="clamp"/>
+	</samplers>
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				uniform highp vec2 vpRatio0;
+				
+				uniform highp float fracTime;
+
+				varying highp vec2 v_quadUV;
+				varying highp vec2 v_screenUV;
+
+				
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					v_quadUV = vec2( inUV0.x, 1.0 - inUV0.y );
+					v_screenUV = inUV0 * vpRatio0;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		
+				varying highp vec2 v_quadUV;
+				varying highp vec2 v_screenUV;
+
+				uniform lowp float maskMultiplier;
+				
+				uniform sampler2D colorBuffer;
+
+				uniform sampler2D screenMaskTexture;
+				
+				uniform mediump float uvDistortion; // This variable is updated from the engine for fadingIn/out .... totally hardcoded 
+
+				void main()
+				{
+					lowp vec3 BUFF = texture2D( colorBuffer, v_screenUV ).rgb;
+					lowp vec3 MASK = texture2D( screenMaskTexture, v_quadUV ).rgb;
+					
+					lowp vec3 Complete;
+					
+					// NOTA: el color buffer ya deberia tener el color mapping de la escena aplicado. 
+					// Si no, estaremos trabajando con un colorbuffer diferente al de fotogramas anteriores.
+					
+					Complete = BUFF;
+					// Complete *= MASK * maskMultiplier;
+					Complete = mix( BUFF, MASK * BUFF, maskMultiplier * uvDistortion );
+
+					gl_FragColor.rgb = Complete;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

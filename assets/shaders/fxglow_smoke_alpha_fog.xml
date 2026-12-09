@@ -1,0 +1,127 @@
+<technique name="Fx_alphaSmoke.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+   		<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="fracTime" 								val="driver.wraptime"/>
+			<var name="uvMultiplier" 			type="float" 	val="1"/>
+			<var name="density" 				type="float" 	val="1"/>
+			<var name="X_speed" 				type="float" 	val="0"/>
+			<var name="Y_speed" 				type="float" 	val="0"/>
+			<var name="TintColor"      			type="vec3" 	val="1.0 1.0 1.0"/> 
+			<var name="fogStart" type="float" val="fog.start" />
+	  		<var name="fogRangeI" type="float" val="fog.rangeI" />
+	  		<var name="fogColor" type="vec4" val="fog.color" />
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inTexCoords0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="smokeMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>	
+    
+
+	<shader>
+      <vshader>
+        <![CDATA[
+		        #	define USE_FOG
+				//Fx_alphaSmoke.xml
+				attribute vec4 		inPos;
+				attribute vec2 		inTexCoords0;
+				
+				uniform highp 	float fracTime;
+				uniform	mediump float X_speed;
+				uniform mediump float Y_speed;
+				uniform mediump float uvMultiplier;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+				
+				varying highp vec2 	uv;
+				varying highp vec2 	uvMov;
+				
+				uniform lowp vec4 fogColor;
+				uniform highp float fogStart;
+				uniform highp float fogRangeI;
+
+				varying lowp float fogFactor;
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					highp vec2 xyCoord 	= fract(vec2(fracTime*X_speed, fracTime*Y_speed));
+					
+					uv 				= inTexCoords0;
+					uvMov 			= inTexCoords0*uvMultiplier + xyCoord;
+
+					#ifdef USE_FOG
+						highp float vertDepth = gl_Position.w;
+						fogFactor = clamp((vertDepth-fogStart) * fogRangeI, 0.0, 1.0) * fogColor.a;
+					#endif
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//Fx_alphaSmoke.xml
+				uniform sampler2D diffuseMap;
+				uniform sampler2D smokeMap;
+				uniform lowp vec3 TintColor;
+				uniform lowp float density;
+				uniform lowp 		vec4 	fogColor;	
+
+				varying highp vec2 uv;
+				varying highp vec2 	uvMov;
+				varying lowp 		float 	fogFactor;
+
+				void main()
+				{							
+					lowp vec4 DF 	   = jetAlphaTexture2D(diffuseMap, uv);
+					lowp vec4 SM 	   = texture2D(smokeMap, uvMov);					
+					lowp vec4 Complete = DF * SM * vec4(TintColor,1.0);
+					lowp float A   = SM.r * DF.a * density;
+					
+					#ifdef USE_FOG
+						Complete.rgb = mix(Complete.rgb, fogColor.rgb, fogFactor);
+					#endif
+
+					gl_FragColor = vec4(Complete.rgb, A);				
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

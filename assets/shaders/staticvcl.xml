@@ -1,0 +1,57 @@
+<technique name="static_VCL.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+	  
+	  <var name="inFogColor" 				type="vec4" val="fog.color" />
+	  <var name="inFogStart" 				type="float" val="fog.start" />
+	  <var name="inFogRangeI" 				type="float" val="fog.rangeI" />
+	  
+	  <var name="fogAmount" 				type="float" 	val="1"/>
+	  
+	  <var name="VC_exposure" 				type="float" 	val="2"/>
+	  <var name="overbright" 				type="float" 	val="1"/>
+	  
+	  <var name="inFeverModeFactor"			type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"		type="float"	val="0.5" min="0" max="1"/>
+	</uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inColors" val="mesh.colors"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+	</samplers>
+	
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+		#define USE_FOG					
+		#define USE_VCOLOR_LM			
+		
+		#include "_inc_staticobjuber.vs"
+		]]>
+      </vshader>
+      <fshader>
+        <![CDATA[	
+		#define USE_FOG						
+		#define USE_VCOLOR_LM			
+		#define USE_FEVERMODE
+		
+		#include "_inc_staticobjuber.fs"
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+   
+</technique>

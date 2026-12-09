@@ -1,0 +1,72 @@
+<technique name="cl_color2" version="100">
+
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+	  <var name="inWorldMatrix" val="matrix.world"/>
+	  <var name="inColor" val="material.color"/>
+	  <var name="meshNormal" type="vec3" val="1 0 0"/>
+	  <var name="meshUp" type="vec3" val="1 0 0"/>
+	  <var name="meshDot" type="float" val="0.5"/>
+	  <var name="upEnable" type="float" val="0.0"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inNormal" val="mesh.normals"/>
+    </attributes>
+	<samplers/>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="true"/>
+	</renderstate>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				uniform highp mat4 inWorldViewProjMatrix;
+				uniform highp mat4 inWorldMatrix;
+				
+				attribute vec3 inPos;
+				attribute vec3 inNormal;
+				
+				varying mediump vec3 normal;
+				
+				void main()
+				{
+					gl_Position = inWorldViewProjMatrix * vec4(inPos, 1.0) - vec4(0.0, 0.0, 0.00001, 0.0); //to avoid z-fighting
+					mediump vec3 pos = (inWorldMatrix * vec4(inPos, 1.0)).xyz;
+					normal = normalize((inWorldMatrix * vec4(inNormal, 0)).xyz);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[				
+				varying mediump vec3 normal;
+				uniform lowp vec4 inColor;
+				uniform highp vec3 meshNormal;
+				uniform highp vec3 meshUp;
+				uniform highp float meshDot;
+				uniform highp float upEnable;
+				
+				void main()
+				{
+					highp float dotValue = (dot(normal, meshNormal) + 1.0) / 2.0;
+					highp float dotRight = abs(dot(normal, meshUp));
+					
+					if((dotValue >= meshDot || (dotRight >= 0.999 && upEnable == 1.0)) && (dotRight < 0.999 || upEnable == 1.0))
+					{
+						gl_FragColor = inColor;
+					}
+					else
+					{
+						gl_FragColor = vec4(inColor.rgb, inColor.a * 0.3);
+					}
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

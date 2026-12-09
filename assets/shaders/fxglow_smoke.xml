@@ -1,0 +1,113 @@
+<technique name="FxGlow_Smoke.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="fracTime" 								val="driver.wraptime"/>
+			<var name="uvMultiplier" 			type="float" 	val="1"/>
+			<var name="X_speed" 				type="float" 	val="0"/>
+			<var name="Y_speed" 				type="float" 	val="0"/>
+			<var name="TintColor"     			type="vec3" 	val="1.0 1.0 1.0"/> 
+			<var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+			<var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inTexCoords0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="smokeMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				//FxGlow_Smoke.xml
+				attribute vec4 		inPos;
+				attribute vec2 		inTexCoords0;
+				
+				uniform highp 	float fracTime;
+				uniform	mediump float X_speed;
+				uniform mediump float Y_speed;
+				uniform mediump float uvMultiplier;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+				
+				varying highp vec2 	uv;
+				varying highp vec2 	uvMov;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					highp vec2 xyCoord 	= fract(vec2(fracTime*X_speed, fracTime*Y_speed));
+					
+					uv 			= inTexCoords0;
+					uvMov 			= inTexCoords0*uvMultiplier + xyCoord;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//FxGlow_Smoke.xml
+				#define USE_FEVERMODE
+
+				#ifdef USE_FEVERMODE
+					uniform lowp float feverDarkeningFactor;
+					uniform lowp float inFeverModeFactor;
+				#endif
+				
+				uniform sampler2D diffuseMap;
+				uniform sampler2D smokeMap;
+				uniform lowp vec3 TintColor;
+				
+				varying highp vec2 uv;
+				varying highp vec2 	uvMov;
+				
+				void main()
+				{							
+					lowp vec4 DF 	   = jetAlphaTexture2D(diffuseMap, uv);
+					lowp vec4 SM 	   = jetAlphaTexture2D(smokeMap, uvMov);
+					lowp vec4 Complete = (DF * SM) * vec4(TintColor,1.0);
+					lowp float A = DF.r * SM.r;
+					
+					#ifdef USE_FEVERMODE
+						lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+						Complete.rgb = Complete.rgb * (1.0 - factor);
+					#endif
+
+					gl_FragColor = vec4(Complete.rgb , A);				
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

@@ -1,0 +1,75 @@
+<technique name="postfx_LUT.xml" version="100">
+  <pass name="pass0" target="GLES2.0">
+   <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	 <uniforms>
+		<var name="vpRatio0" val="rendertarget.ratio.previous"/>
+		<var name="factor" type="float" val="1.0" min="0.0" max="1.0"/>
+    </uniforms>
+	<samplers>
+		<var name="colorBuffer" val="previous"/>
+		<var name="LUT" wrapS="clamp" wrapT="clamp" filter="bilinear"/>
+		<var name="vignetting"/>
+	</samplers>
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				uniform highp vec2 vpRatio0;
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					uv0 = inUV0*vpRatio0;
+					uv1 = inUV0;
+					uv1.y = 1.0 - uv1.y;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+
+				uniform sampler2D colorBuffer;
+				uniform sampler2D LUT;
+				uniform sampler2D vignetting;
+
+				void main()
+				{
+					lowp vec3 color  = texture2D(colorBuffer,uv0).rgb;
+					lowp vec3 vignet = texture2D(vignetting,uv1).rgb;
+
+					highp vec3 hc = color;
+
+					const highp float cellSize = 16.0;
+					const highp float cellCount = 32.0;
+
+					const highp float texWidth = cellSize * cellCount;
+					const highp float pixelSizeX = 1.0 / texWidth;
+					const highp float pixelSizeY = 1.0 / cellSize;
+					const highp float pixelHalfSizeX = pixelSizeX * 0.5;
+					const highp float pixelHalfSizeY = pixelSizeY * 0.5;
+
+					highp float r = hc.r * (pixelSizeX * (cellSize - 2.0)) + pixelHalfSizeX;
+					highp float g = hc.g * (pixelSizeY * (cellSize - 1.0)) + pixelHalfSizeY;
+					highp float b = floor(hc.b * (cellCount - 1.0) + 0.5) * (cellSize * pixelSizeX);
+
+					lowp vec3 Complete = texture2D(LUT, vec2(r + b, g)).rgb;
+
+					Complete = Complete * vignet;
+
+					gl_FragColor.rgb = Complete;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

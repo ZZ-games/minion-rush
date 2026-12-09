@@ -1,0 +1,35 @@
+<technique name="sprite2d_stencil" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inProj2DMatrix" val="matrix.proj2d.2vec3"/>
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+			<stencil val="true" func="equal" SFail="keep" ZFail="keep" pass="keep" ref="255" mask="255"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#define USE_2D
+					#include "sprite.vs"
+				]]>
+			</vshader>
+
+			<fshader>
+				<![CDATA[
+					#include "sprite.fs"
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

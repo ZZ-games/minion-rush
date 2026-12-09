@@ -1,0 +1,117 @@
+<technique name="basic" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+		<var name="inWorldViewProjMatrix"						val="matrix.worldviewproj"/>
+		<var name="inViewProjMatrix"							val="matrix.viewproj"/>
+		<var name="inWorldMatrix"				type="mat4"		val="matrix.world"/>
+		<var name="inCameraFront"				type="vec3"		val="camera.front" />
+		<var name="inCameraPos"					type="vec3"		val="camera.position" />
+		<var name="inTextureMatrix0"							val="matrix.texture0.2vec3"/>
+		<var name="AlphaScale"					type="float"	val="1" min="0" max="2"/>
+		<var name="fogStart"					type="float"	val="fog.start" />
+		<var name="fogRangeI"					type="float"	val="fog.rangeI" />
+		<var name="fogColor"					type="vec4"		val="fog.color" />
+		<var name="inCurvatureParams"			type="vec2"		val="$CurvatureParams" />
+		<var name="inFeverModeFactor"			type="float"	val="$FeverModeFactor" />
+		<var name="feverDarkeningFactor"		type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+
+    <shader>
+      <vshader>
+        <![CDATA[
+				#	define USE_FOG
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+
+				uniform highp vec3 inTextureMatrix0[2];
+				uniform lowp vec4 fogColor;
+				uniform highp float fogStart;
+				uniform highp float fogRangeI;
+
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				
+				varying highp vec2 uv;
+				varying lowp float fogFactor;
+				
+				void main()
+				{
+					highp vec4 pos;
+
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						pos = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						pos = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+
+					uv = vec2(dot(inTextureMatrix0[0], vec3(inUV0, 1.)), dot(inTextureMatrix0[1], vec3(inUV0, 1.)));
+					
+					#ifdef USE_FOG
+						highp float vertDepth = pos.w;
+						fogFactor = clamp((vertDepth-fogStart) * fogRangeI, 0.0, 1.0) * fogColor.a;
+					#endif
+					
+					gl_Position = pos;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				#	define USE_FOG
+				#	define USE_FEVERMODE
+				
+				#ifdef USE_FEVERMODE
+					uniform lowp float inFeverModeFactor;
+					uniform lowp float feverDarkeningFactor;
+				#endif
+			
+				varying highp vec2 uv;
+				varying lowp float fogFactor;
+				
+				uniform sampler2D texture0;
+				uniform lowp float AlphaScale;
+				uniform lowp vec4 fogColor;
+
+				void main()
+				{
+					lowp vec4 finalColor = jetAlphaTexture2D(texture0, uv);
+					finalColor.a = finalColor.a * AlphaScale;
+					
+					#ifdef USE_FEVERMODE
+						lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+						finalColor.rgb = finalColor.rgb * (1.0 - factor);
+					#endif
+					
+					#ifdef USE_FOG
+						finalColor.rgb = mix(finalColor.rgb, fogColor.rgb, fogFactor);
+					#endif
+					
+					gl_FragColor = finalColor;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

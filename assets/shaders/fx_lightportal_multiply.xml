@@ -1,0 +1,89 @@
+<technique name="Fx_lightportal_multiply.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+	 		<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="transluc_start" 			type="float" 	val="1.0" />
+	  		<var name="transluc_distance" 		type="float" 	val="200.0" />	  
+	  		<var name="transluc_base" 			type="float" 	val="1"/>
+    	</uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="texture0"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+
+	<shader>
+      <vshader>
+        <![CDATA[
+			// Fx_BackgroundImpostor.xml
+			attribute vec4 		inPos;
+			attribute vec2 		inUV0;
+			
+			#ifdef HAS_CURVATURE
+				#include "curvature.vs"
+				uniform highp vec3 inCameraFront;
+				uniform highp vec3 inCameraPos;
+				uniform highp vec2 inCurvatureParams;
+
+				uniform highp mat4 inViewProjMatrix;
+				uniform highp mat4 inWorldMatrix;
+			#else //HAS_CURVATURE
+				uniform mat4 inWorldViewProjMatrix;		
+			#endif //HAS_CURVATURE
+							
+			uniform	mediump float 	transluc_start;
+			uniform	mediump float 	transluc_distance;
+			
+			varying lowp 	float 	translucency;
+			varying highp 	vec2 	uv;
+			
+			void main()
+			{
+				#ifdef HAS_CURVATURE
+					highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+					posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+					gl_Position = inViewProjMatrix * posW;
+				#else //HAS_CURVATURE
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+				#endif //HAS_CURVATURE
+
+				uv 			= inUV0;
+				
+				translucency = 1.0 - clamp((gl_Position.z - transluc_start) * (1.0/transluc_distance), 0.0, 1.0);	
+			}
+		]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+			// Fx_BackgroundImpostor.xml
+			uniform sampler2D texture0;
+			uniform lowp 	float 	transluc_base;
+			
+			varying lowp float 		translucency;
+			varying highp vec2 uv;
+			
+			void main()
+			{									
+				lowp vec4 DF = jetAlphaTexture2D(texture0, uv);
+				lowp vec4 Complete	= min(DF + (vec4(1.0,1.0,1.0,1.0) * translucency + (1.0 - transluc_base)), 1.0);
+				
+				gl_FragColor = Complete;				
+			}
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

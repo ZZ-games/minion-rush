@@ -1,0 +1,68 @@
+<technique name="staticLM.xml" version="100">
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+	  
+	  <var name="inFogColor" 				type="vec4" 	val="fog.color" />
+	  <var name="inFogStart" 				type="float" 	val="fog.start" />
+	  <var name="inFogRangeI" 				type="float" 	val="fog.rangeI" />
+	  
+	  <var name="overbright" 				type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  <var name="brightBurn" 				type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  <var name="inFeverModeFactor"			type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"		type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inUV1" val="mesh.uv1"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="lightMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				//staticLM.xml
+				#define USE_FOG
+				//#define USE_DIFFUSELIGHT
+				//#define USE_SPECULARLIGHT
+				//#define USE_SPECULARLIGHT1 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				//#define USE_VERTEXLIGHT
+				
+				#include "_inc_staticobjuber.vs"
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[			
+				//staticLM.xml
+				#define USE_FOG
+				#define USE_FEVERMODE
+				//#define USE_DIFFUSELIGHT
+				//#define USE_SPECULARLIGHT
+				//#define USE_SPECULARLIGHT1 //0=specPerLight 1=specPalettePerLight 2=specPerView 3=specPalettePerView
+				//#define USE_SPECULARMASK
+				//#define USE_VERTEXLIGHT
+				
+				//#define USE_EMISSIVENESS
+				//#define USE_LINEARSPACE_DF //NEEDS -> [#define USE_DIFFUSELIGHT]
+				//#define USE_LINEARSPACE_SP //NEEDS -> [#define USE_SPECULARLIGHT]
+				
+				#include "_inc_staticobjuber.fs"
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

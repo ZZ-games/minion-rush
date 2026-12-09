@@ -1,0 +1,37 @@
+<technique name="sprite3d_color" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+			<var name="inactiveColor" 		type="vec3" 	val="1.0 1.0 1.0"/>	
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#define USE_3D
+					#include "sprite.vs"
+				]]>
+			</vshader>
+
+			<fshader>
+				<![CDATA[
+					varying highp vec2 uv0;
+					uniform sampler2D texture0;
+					uniform lowp vec3 inactiveColor;
+					void main()
+					{
+						lowp vec4 color = jetAlphaTexture2D(texture0, uv0);
+						gl_FragColor = vec4(inactiveColor, color.a);
+					}
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

@@ -1,0 +1,153 @@
+<technique name="Fx_waterSewer.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="inWorldViewITMatrix" 					val="matrix.worldViewIT"/>
+			<var name="fracTime" 								val="driver.wraptime"/>
+			<var name="waveSpeed" 				type="vec2" 	val="0.0 0.0"/>
+			<var name="foamSpeed" 				type="vec2" 	val="0.0 0.0"/>
+			<var name="uvWave" 	    			type="float" 	val="1"/>
+			<var name="uvFoam" 	    			type="float" 	val="1"/>
+			<var name="reflectionBend" 			type="float" 	val="0.5"/>
+			<var name="VC_exposure" 			type="float" 	val="2"/>
+			<var name="TintColor"      			type="vec3" 	val="1.0 1.0 1.0"/>
+			<var name="TintColorReflect"      	type="vec3" 	val="1.0 1.0 1.0"/> 
+	    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inNormal" val="mesh.normals"/>
+      <var name="inTexCoords0" val="mesh.uv0"/>
+	  <var name="inColors" val="mesh.colors"/>
+    </attributes>
+	
+	<samplers>
+		<var name="foamMap"/>
+		<var name="waveMap"/>
+		<var name="normalMap"/>
+		<var name="reflectionMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>	
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				//Fx_waterSewer.xml
+				attribute vec4 		inPos;
+				attribute vec4 		inNormal;
+				attribute vec2 		inTexCoords0;
+				attribute vec4 			inColors;
+				
+				uniform highp 	float fracTime;
+				uniform	mediump vec2 waveSpeed;
+				uniform mediump vec2 foamSpeed;
+				uniform mediump float uvWave;
+				uniform mediump float uvFoam;
+				uniform mediump float reflectionBend;
+				uniform	mediump float 	VC_exposure;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+				
+				uniform mat4 		inWorldViewITMatrix;
+				
+				varying highp vec2 	uv0;
+				varying highp vec2 	uvF;
+				varying highp vec2 	uvW;
+				varying lowp 	vec3 VSN;
+				varying lowp 	vec4 	vColor;	
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+
+					highp vec2 xyFoam 	= fract(fracTime * foamSpeed);
+					highp vec2 xyWave 	= fract(fracTime * waveSpeed);
+					
+					uv0 = inTexCoords0;
+					uvW = inTexCoords0 * uvWave + xyFoam;
+					uvF = inTexCoords0 * uvFoam + xyWave;
+					
+					vColor		= inColors * VC_exposure;
+					vColor.a	= inColors.a;
+					
+					//reflection
+					highp vec2 fragPos 	= normalize(gl_Position.xyz).xy;
+					VSN 	= (inWorldViewITMatrix *  vec4(inNormal.xyz, 0.0)).xyz;
+					VSN 	= normalize(VSN) * 0.5 + 0.5;
+					VSN.xy 	+= fragPos * reflectionBend;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//Fx_waterSewer.xml
+				uniform sampler2D foamMap;
+				uniform sampler2D waveMap;
+				uniform sampler2D normalMap;
+				uniform sampler2D reflectionMap;
+				uniform lowp vec3 TintColor;
+				uniform lowp vec3 TintColorReflect;
+				
+				varying highp vec2 	uv0;
+				varying highp vec2 	uvF;
+				varying highp vec2 	uvW;
+				varying lowp vec3 VSN;
+				varying lowp 	vec4 	vColor;	
+				
+				void main()
+				{							
+					lowp vec4 DF 	   	= jetAlphaTexture2D(foamMap, uv0);
+					
+					lowp vec4 FO 	   	= texture2D(foamMap, uvF);
+					lowp vec4 WA 	   	= texture2D(waveMap, uvW);
+					
+					lowp vec4 NM1 	   	= texture2D(normalMap, uvF);
+					lowp vec4 NM2 	   	= texture2D(normalMap, uvW);
+					
+					lowp vec4 NM 	   	= (NM1+NM2)*0.5;
+					
+					highp vec2 RFuv 	= vec2(VSN.x + NM.x,VSN.y + NM.y);
+					
+					lowp vec4 NDIS = texture2D(reflectionMap, RFuv) * vec4(TintColorReflect,1.0);
+					
+					lowp vec4 Complete = ((WA + FO) * 0.5 * vec4(TintColor,1.0)) * vColor + NDIS;
+					//lowp float  Alpha = min(WA.r + NDIS.r, 1.0) * DF.a;
+					lowp float  Alpha = DF.a;
+					
+					gl_FragColor = vec4(Complete.rgb, Alpha);					
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

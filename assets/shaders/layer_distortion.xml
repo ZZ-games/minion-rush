@@ -1,0 +1,84 @@
+<technique name="layer_distortion.xml" version="100">
+  <pass name="pass0" target="GLES2.0">
+   <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	 <uniforms>
+		<var name="vpRatio0" val="rendertarget.ratio.previous"/>
+		<var name="fracTime" 				val="driver.wraptime"/>
+		<var name="Speed" 					type="vec2" 	val="0 0"/>
+		<var name="tintColor" 				type="vec3" 	val="0 1 0"/>
+		
+		<var name="uvDistortion" 			type="float" 	val="1"/>
+		<var name="uvMultiplier" 			type="float" 	val="1"/>
+		<var name="tintAmount" 				type="float" 	val="1"/>
+    </uniforms>
+	<samplers>
+		<var name="colorBuffer" val="previous"/>
+		<var name="normalMap"/>
+	</samplers>
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				uniform highp vec2 vpRatio0;
+				uniform highp vec2 Speed;
+				uniform highp 	float fracTime;
+				uniform highp 	float uvMultiplier;
+
+				uniform lowp vec3 tintColor;
+				uniform lowp float tintAmount;
+
+				varying highp vec2 uv0;
+				varying highp vec2 uvMov1;
+
+				varying lowp vec3 tint;
+				
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					uv0 = inUV0*vpRatio0;
+					
+					highp vec2 xyCoord1 	= fract(vec2(fracTime*Speed.x, fracTime*Speed.y));
+					uvMov1			= inUV0 * uvMultiplier + xyCoord1;
+					uvMov1.y = 1.0 - uvMov1.y;
+
+					tint = (tintColor * tintAmount);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		
+				varying highp vec2 uv0;
+				varying highp vec2 uvMov1;
+
+				varying lowp vec3 tint;
+				
+				uniform mediump float uvDistortion;
+				
+				uniform sampler2D colorBuffer;
+				uniform sampler2D normalMap;
+
+				
+
+				void main()
+				{
+					lowp vec3 NM_A = texture2D(normalMap,uvMov1).rgb * 2.0 - 1.0;
+					
+					highp vec2 UVdistort = uv0 + (NM_A.rg * (uvDistortion * 0.1));
+					
+					lowp vec3 Complete = texture2D(colorBuffer, UVdistort).rgb;
+
+					Complete = Complete + tint;
+
+					gl_FragColor.rgb = Complete;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

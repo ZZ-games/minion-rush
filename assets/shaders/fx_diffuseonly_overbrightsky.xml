@@ -1,0 +1,83 @@
+<technique name="Fx_diffuseOverbrightSky.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" 				val="matrix.worldviewproj"/>
+	  
+	  <var name="overbright" 				type="float" 	val="1"/>
+	  
+	  <var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="texture0"/>
+	</samplers>
+
+	<renderstate>
+		<depthWrite val="false"/>
+	</renderstate>
+
+	<rendertarget val="default"/>
+
+	<shader>
+      <vshader>
+        <![CDATA[
+			#ifndef MAX_Z
+				#define MAX_Z (0.99999)
+			#endif			
+
+			// Fx_diffuseOverbright.xml
+			attribute vec4 		inPos;
+			attribute vec2 		inUV0;
+			
+			uniform mat4 		inWorldViewProjMatrix;
+			
+			varying highp vec2 	uv;
+			
+			
+			void main()
+			{
+				gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+				gl_Position.z = gl_Position.w * MAX_Z; // force maximum depth
+				uv 			= inUV0;	
+			}
+		]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+			// Fx_diffuseOverbright.xml
+			#define USE_FEVERMODE
+			
+			uniform sampler2D texture0;
+			uniform lowp float overbright;
+			
+			#ifdef USE_FEVERMODE
+				uniform lowp float feverDarkeningFactor;
+				uniform lowp float inFeverModeFactor;
+			#endif
+			
+			varying highp vec2 uv;
+			
+			void main()
+			{
+				lowp vec4 finalColor = jetAlphaTexture2D(texture0, uv) * overbright;
+				
+				#ifdef USE_FEVERMODE
+					lowp float factor = clamp(inFeverModeFactor * feverDarkeningFactor, 0.0, 1.0);
+					finalColor.rgb = finalColor.rgb * (1.0 - factor);
+				#endif
+				
+				gl_FragColor = finalColor;
+			}
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

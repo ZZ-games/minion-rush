@@ -1,0 +1,55 @@
+<technique name="postfx_layer_distorsion.xml" version="100">
+  <pass name="pass0" target="GLES2.0">
+   <attributes>
+		<var name="inPos" val="mesh.positions"/>
+		<var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<uniforms>
+		<var name="vpRatio0" 	val="rendertarget.ratio.previous"/>
+		<var name="fxTime" 	type="float" 	val="1"/>
+    </uniforms>
+	
+	<samplers>
+		<var name="colorBuffer" val="previous"/>
+	</samplers>
+	
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				
+				uniform highp vec2 vpRatio0;
+				uniform lowp float fxTime;
+
+				varying highp vec2 uv0;
+				varying lowp float invFxTime;
+				
+				void main()
+				{
+					invFxTime = 1.0 - fxTime;
+					gl_Position = vec4(inPos.xyz, 1.0);
+					uv0 = inUV0*vpRatio0;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		
+				varying highp vec2 uv0;
+				varying lowp float invFxTime;
+
+				uniform sampler2D colorBuffer;
+
+				void main()
+				{					
+					lowp vec3 Complete = texture2D(colorBuffer, uv0).rgb * invFxTime;					
+					gl_FragColor.rgb = Complete;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

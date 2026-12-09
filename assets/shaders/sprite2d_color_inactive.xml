@@ -1,0 +1,40 @@
+<technique name="sprite2d_color" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inProj2DMatrix" val="matrix.proj2d.2vec3"/>
+			<var name="inactiveColor" 		type="vec3" 	val="1.0 1.0 1.0"/>	
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+			<var name="inVtxColor" val="mesh.colors"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#define USE_2D
+					#define USE_VERTEX_COLOR
+					#define USE_INACTIVE
+					#include "sprite.vs"
+				]]>
+			</vshader>
+
+			<fshader>
+				<![CDATA[
+					#define USE_VERTEX_COLOR
+					#define USE_INACTIVE
+					#include "sprite.fs"
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

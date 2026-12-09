@@ -1,0 +1,83 @@
+<technique name="fx_diffuseOnly_tintMultip.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4"		val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>	
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+	  		<var name="Tint" 		type="vec3" 	val="1.0 1.0 1.0" 	min="0.0 0.0 0.0" 	max="1.0 1.0 1.0"/>	
+    	</uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="false"/>
+		<depthWrite val="false"/>
+	</renderstate>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+				// fx_diffuseOnly_tintMultip.xml
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				
+				varying highp vec2 uv;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+
+					uv 			= inUV0;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				// fx_diffuseOnly_tintMultip.xml			
+				uniform lowp vec3 Tint;
+				uniform lowp vec3 inVisionColor;				
+				uniform sampler2D texture0;
+				
+				varying highp vec2 uv;
+
+				void main()
+				{
+					lowp vec4 Complete = jetAlphaTexture2D(texture0, uv);
+					Complete = Complete * vec4(Tint,1.0);
+					gl_FragColor = vec4(Complete.rgb, Complete.a);
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+</technique>

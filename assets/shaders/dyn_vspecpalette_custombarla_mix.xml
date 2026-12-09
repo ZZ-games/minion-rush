@@ -1,0 +1,251 @@
+<technique name="dyn_VspecPalette_customBarla.xml" version="100">
+
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+
+      <var name="inCameraPosOS" 			val="camera.positionOS"/>
+	  
+	  <var name="inFogColor" 			type="vec4" val="fog.color" />
+	  <var name="inFogStart" 			type="float" val="fog.start" />
+	  <var name="inFogRangeI" 			type="float" val="fog.rangeI" />
+	  
+	  <var name="inPLightPos" 			val="plight.positionOS"/>
+	  
+	  <var name="inPLightDF" 			val="plight.diffuse"/> 
+	  <var name="inPLightAM" 			val="plight.ambient"/>
+	  
+	  <var name="diffuseIntensity" 		type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="specularIntensity" 	type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  
+	  <var name="DC_scale" 				type="vec3" 	val="0 0 0"/>
+	  
+	  <var name="edgeIntensity" 		type="float" 	val="1.0"	 min="-2.0" 	max="2.0"/>
+	  <var name="edgeGlossy" 			type="float" 	val="0.5"	 min="-2.0" 	max="2.0"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inNormal" val="mesh.normals"/>
+      <var name="inTangent" val="mesh.tangents0"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="diffuseMapAlt"/>
+		<var name="normalMap"/>
+		<var name="maskMap"/>
+		<var name="specularPalette" wrapS="clamp" wrapT="clamp"/>
+		<var name="barlaPalette" wrapS="clamp" wrapT="clamp"/> 
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+    <shader>
+            <vshader>
+        <![CDATA[
+				
+			
+				attribute vec4 inNormal;
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				attribute vec4 inTangent;
+
+				uniform highp 	mat4 		inWorldViewProjMatrix;
+				uniform	mediump float 		inFogStart;
+				uniform	mediump float 		inFogRangeI;
+				uniform lowp 	vec4 		inFogColor;	
+				
+				varying lowp 	float 		fogRatio;
+				varying highp	vec2 		uv0;
+				
+				#if defined(HAS_SPECULAR_LIGHT) || defined(HAS_RIM_LIGHT)
+					uniform highp 	vec3 inCameraPosOS;
+				#endif	
+				
+				#if defined(HAS_BARLA)
+					varying lowp 	vec3 LightDirection;
+					uniform highp 	vec3 inPLightPos[8];
+				#endif				
+				
+				#if defined(HAS_SPECULAR_LIGHT)
+					varying lowp 	vec3 ViewDirection;
+				#endif	
+				
+				#ifdef HAS_RIM_LIGHT
+					uniform mediump 	float edgeIntensity;
+					uniform mediump 	float edgeGlossy;
+					varying mediump 	float Rim;
+				#endif	
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+						
+				#else //HAS_CURVATURE
+					
+					#ifdef HAS_SPECIAL_BOMB_REFL
+						uniform highp vec3 inCameraFront;
+					#endif
+				#endif //HAS_CURVATURE
+				
+				void main()
+				{
+					highp vec4 vPos = inPos;
+
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+
+					uv0    = inUV0;
+					
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					#if defined(HAS_BARLA) || defined(HAS_SPECULAR_LIGHT) || defined(HAS_RIM_LIGHT)
+						highp vec3 Normal   = normalize(inNormal.xyz);
+						highp vec3 Tangent  = normalize(inTangent.xyz);
+						highp vec3 Binormal = cross(Normal, Tangent) * -inTangent.w;
+					#endif	
+					
+					#if defined(HAS_SPECULAR_LIGHT) || defined(HAS_RIM_LIGHT)
+						highp vec3 ViewDir  = normalize(inCameraPosOS - vPos.xyz);
+					#endif	
+					
+					#if defined(HAS_SPECULAR_LIGHT)
+						ViewDirection.x = dot( Tangent, ViewDir );
+						ViewDirection.y = dot( Binormal, ViewDir );
+						ViewDirection.z = dot( Normal, ViewDir );
+						ViewDirection 	= normalize(ViewDirection);
+					#endif	
+					
+					#if defined(HAS_BARLA)
+						highp vec3 LightDir = normalize(inPLightPos[0].xyz - vPos.xyz);
+
+						LightDirection.x = dot( Tangent, LightDir );
+						LightDirection.y = dot( Binormal, LightDir );
+						LightDirection.z = dot( Normal, LightDir );
+						LightDirection 	= normalize(LightDirection);
+					#endif	
+					
+					#ifdef HAS_RIM_LIGHT
+						lowp float NdotV 	 = 1.0 - dot( Normal, ViewDir );
+						Rim	 = pow(NdotV , 5.0 * edgeGlossy) * edgeIntensity;
+					#endif
+					
+					lowp float fogRatioY = 0.0;
+	
+					fogRatio = clamp((gl_Position.z - inFogStart) * inFogRangeI, 0.0, 1.0) * inFogColor.a * (1.0 - fogRatioY);
+				}
+
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				
+
+				
+				uniform 	sampler2D 			diffuseMap;
+				uniform 	sampler2D 			diffuseMapAlt;
+				uniform		lowp 		vec3 	DC_scale;
+				uniform 	lowp 		vec4 	inFogColor;
+				varying 	lowp 		float 	fogRatio;	
+				varying 	highp   	vec2  	uv0;
+				
+				#if defined(HAS_BARLA) || defined(HAS_SPECULAR_LIGHT)
+					uniform 	sampler2D 	normalMap;
+					uniform 	sampler2D 	maskMap;
+				#endif	
+				
+				#if defined(HAS_BARLA)
+					uniform 	sampler2D 	barlaPalette;
+					uniform 	lowp 	vec3 	inPLightAM[8];
+					uniform 	lowp 	float 	diffuseIntensity;
+					varying 	lowp 	vec3  	LightDirection;
+				#endif	
+				
+				#if defined(HAS_SPECULAR_LIGHT)
+					uniform 	sampler2D 	specularPalette;
+					uniform 	mediump vec3 	inPLightDF[8];
+					uniform 	mediump float 	specularIntensity;
+					varying 	lowp 	vec3  	ViewDirection;
+				#endif
+				
+				#ifdef HAS_RIM_LIGHT
+					varying 	lowp 	float   Rim;
+				#endif
+				
+				void main()
+				{
+					lowp vec4 DF1 = texture2D(diffuseMap, uv0);
+					lowp vec4 DF2 = texture2D(diffuseMapAlt, uv0);
+					
+					lowp float mixAmount = DC_scale.y;
+					
+					lowp vec4 DF = mix(DF1,DF2,mixAmount);
+					
+					#if defined(HAS_BARLA) || defined(HAS_SPECULAR_LIGHT)
+						lowp vec4 NM = texture2D(normalMap , uv0) * 2.0 - 1.0;
+						lowp vec4 MK = texture2D(maskMap, uv0);
+					#endif
+					
+					#if defined(HAS_BARLA)
+						lowp vec3 LDir 		= normalize(LightDirection);
+						lowp float NdotL 	= (dot(NM.xyz, LDir) + 1.0) * 0.5;				
+						lowp vec4 DFL 	= texture2D(barlaPalette , vec2(NdotL, mixAmount)) * diffuseIntensity + vec4(inPLightAM[0],1.0);
+						DFL = mix(DFL, vec4(1.0), MK.g);
+					#endif
+					
+					#if defined(HAS_SPECULAR_LIGHT)
+						lowp vec3 VDir 		= normalize(ViewDirection);
+						lowp float NdotV 	= dot(NM.rgb, VDir);
+						lowp vec4 SP		= texture2D(specularPalette , vec2(NdotV, mixAmount));
+						SP					= SP * vec4(inPLightDF[0], 1.0) * specularIntensity * MK.r;
+					#endif
+					
+					#ifdef HAS_RIM_LIGHT
+						lowp vec4 Rimlight = DFL * Rim * (1.0 - MK.r);	
+					#endif
+					
+					//COMPLETE					
+					lowp vec4 Complete = DF;
+					
+					#if defined(HAS_BARLA)
+						Complete *= DFL;
+					#endif
+					
+					#if defined(HAS_SPECULAR_LIGHT)
+						Complete += SP;
+					#endif
+					
+					#ifdef HAS_RIM_LIGHT
+						Complete += Rimlight;					
+					#endif
+					
+					Complete = mix(Complete, inFogColor, fogRatio);
+
+					gl_FragColor = vec4(Complete.rgb,DF.a);
+
+				}
+			]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

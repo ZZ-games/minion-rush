@@ -1,0 +1,122 @@
+<technique name="Fx_dessaturateTint.xml" version="100">
+
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+	    <var name="fogStart" type="float" val="fog.start" />
+	    <var name="fogRangeI" type="float" val="fog.rangeI" />
+	    <var name="fogColor" type="vec4" val="fog.color" />
+			
+			<var name="saturation"     			type="float" 	val="0.5" />
+			<var name="tintColor"     			type="vec3" 	val="1.0 1.0 1.0" />
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap" />
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<shader>
+      <vshader>
+        <![CDATA[
+				#	define USE_FOG
+				
+				//Fx_dessaturateTint
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+				
+				uniform lowp vec4 fogColor;
+				uniform highp float fogStart;
+				uniform highp float fogRangeI;
+				
+				varying lowp float fogFactor;
+				
+				varying highp vec2 v_uv0;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					v_uv0 = inUV0;
+					
+					#ifdef USE_FOG
+						highp float vertDepth = gl_Position.w;
+						fogFactor = clamp((vertDepth-fogStart) * fogRangeI, 0.0, 1.0) * fogColor.a;
+					#endif
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				#	define USE_FOG
+				
+				//Fx_dessaturateTint.xml
+				uniform sampler2D diffuseMap;
+				uniform lowp float saturation;
+				uniform lowp vec3 tintColor;
+				
+				uniform lowp vec4 fogColor;
+				
+				varying lowp float fogFactor;
+				
+				varying highp vec2 v_uv0;
+
+				void main()
+				{							
+					lowp vec4 DF = jetAlphaTexture2D( diffuseMap, v_uv0 );
+					
+					lowp float lum = dot( DF.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+					
+					lowp float lowLum = min( lum, 0.5 );
+					lowp float highLum = max( 0.5, lum );
+					lowp vec3 lowColor = lowLum * tintColor;
+					lowp vec3 highColor = min( highLum + tintColor, 1.0 );
+					lowp vec3 tintedColor = lum * highColor + lowColor;
+					
+					lowp vec4 finalColor = vec4( mix( tintedColor, DF.rgb, saturation ), DF.a );
+					
+					#ifdef USE_FOG
+						//TRICK!! Niebla para aditivo!
+						//finalColor.rgb = mix(finalColor.rgb, vec3(0.0,0.0,0.0), fogFactor);
+						finalColor.rgb = mix(finalColor.rgb, fogColor.rgb, fogFactor);
+					#endif
+					
+					gl_FragColor = finalColor;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+		
+</technique>
+

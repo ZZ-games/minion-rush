@@ -1,0 +1,3142 @@
+{
+  "ODRAssetsPacks" : [
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_armory"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_armory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_icecream"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_icecream"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_udtypos515h_android"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_udtypos515h_android"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_zodiac"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_zodiac"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_hockey"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_hockey"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_volcano"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_volcano"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_kevin_hippie"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_kevin"
+      ],
+      "name" : "assets_pack_costumes_2_kevin_hippie"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_generic_proj"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_2_generic_proj"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_stewardess"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_stewardess"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_elmariachi"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_elmariachi"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_omniscience"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_omniscience"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_ghost"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_ghost"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stereo"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stereo"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_skater"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_skater"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_tortilla_chip_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_tortilla_chip_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_starfish"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_starfish"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_ninja"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_ninja"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_artist"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_artist"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_king"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_king"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_bob"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_dad"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_dad"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_barker"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_barker"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_residential_night"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_residential_night"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_arctic"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_arctic"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_amusementpark"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_bosses_2_villaintriloquist",
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_amusementpark"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_prison"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_prison"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_pirate"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_pirate"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_roller"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_roller"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_characters_1_mandatory"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_characters_1_mandatory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_inventing"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_inventing"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_cowboy"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_cowboy"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_magnate"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_magnate"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_grinch"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_grinch"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_superhero"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_superhero"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_dragon"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_dragon"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lucy"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lucy"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_0_bundle_mandatory",
+        "assets_pack_1_mandatory_common",
+        "assets_pack_characters_1_mandatory",
+        "assets_pack_characters_2_evil_minion",
+        "assets_pack_costumes",
+        "assets_pack_rooms_2_shared",
+        "assets_pack_rooms_2_armory",
+        "assets_pack_rooms_2_inventing",
+        "assets_pack_rooms_2_omniscience",
+        "assets_pack_rooms_2_tle",
+        "assets_pack_rooms_2_train_station",
+        "assets_pack_rooms_2_brief_base",
+        "assets_pack_rooms_2_brief",
+        "assets_pack_rooms_2_se1",
+        "assets_pack_rooms_2_se2",
+        "assets_pack_rooms_2_se3",
+        "assets_pack_rooms_2_spybootcamp",
+        "assets_pack_dio_2_prize_wheel",
+        "assets_pack_uiart_2_scrapbook",
+        "assets_pack_running_areas_1_mandatory",
+        "assets_pack_running_areas_2_generic_proj",
+        "assets_pack_running_areas_2_laboratory",
+        "assets_pack_running_areas_2_residential",
+        "assets_pack_running_areas_2_residential_night",
+        "assets_pack_running_areas_2_macho",
+        "assets_pack_running_areas_2_minionsbeach",
+        "assets_pack_running_areas_2_mall",
+        "assets_pack_running_areas_2_avl",
+        "assets_pack_running_areas_2_avl_party",
+        "assets_pack_running_areas_2_amusementpark",
+        "assets_pack_running_areas_2_volcano",
+        "assets_pack_running_areas_2_fort",
+        "assets_pack_running_areas_2_arctic",
+        "assets_pack_running_areas_2_wedding",
+        "assets_pack_running_areas_2_eduardo",
+        "assets_pack_running_areas_2_pier",
+        "assets_pack_running_areas_2_pyramid",
+        "assets_pack_running_areas_2_balthazarlair",
+        "assets_pack_running_areas_2_prison",
+        "assets_pack_running_areas_2_xmas",
+        "assets_pack_running_areas_2_freedonia",
+        "assets_pack_bosses_1_mandatory",
+        "assets_pack_bosses_2_macho",
+        "assets_pack_bosses_2_meena",
+        "assets_pack_bosses_2_vector",
+        "assets_pack_bosses_2_villaintriloquist",
+        "assets_pack_intros_2_cinematics_common",
+        "assets_pack_intros_2_update_intro"
+      ],
+      "name" : "assets_pack_check_content"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_beenion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_beenion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bride"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_bride"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_kingsguard"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_kingsguard"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_uiart_2_scrapbook"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_uiart_2_scrapbook"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_egg"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_egg"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_snowboarder"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_snowboarder"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mime"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_mime"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_armory",
+        "assets_pack_rooms_2_brief",
+        "assets_pack_rooms_2_omniscience",
+        "assets_pack_rooms_2_spybootcamp",
+        "assets_pack_rooms_2_tle",
+        "assets_pack_rooms_2_train_station"
+      ],
+      "name" : "assets_pack_rooms"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_racer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_racer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_engineer"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_engineer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_egyptian"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_egyptian"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_spring"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_spring"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_1_mandatory"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_1_mandatory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_easterbunny"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_easterbunny"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jerry_santa_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_jerry"
+      ],
+      "name" : "assets_pack_costumes_2_jerry_santa_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_firefighter"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_firefighter"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jogger"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_jogger"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_afl",
+        "assets_pack_costumes_2_alarm",
+        "assets_pack_costumes_2_astronaut",
+        "assets_pack_costumes_2_athenian",
+        "assets_pack_costumes_2_baby",
+        "assets_pack_costumes_2_ballerina",
+        "assets_pack_costumes_2_barker",
+        "assets_pack_costumes_2_boxer",
+        "assets_pack_costumes_2_bride",
+        "assets_pack_costumes_2_cancan",
+        "assets_pack_costumes_2_carl",
+        "assets_pack_costumes_2_carl_beehive_hat",
+        "assets_pack_costumes_2_carl_carnival_hat",
+        "assets_pack_costumes_2_carl_santa_hat",
+        "assets_pack_costumes_2_cleopatra",
+        "assets_pack_costumes_2_cupid",
+        "assets_pack_costumes_2_dad",
+        "assets_pack_costumes_2_dance",
+        "assets_pack_costumes_2_disco",
+        "assets_pack_costumes_2_disguised",
+        "assets_pack_costumes_2_easterbunny",
+        "assets_pack_costumes_2_elf",
+        "assets_pack_costumes_2_elmariachi",
+        "assets_pack_costumes_2_evil_minion",
+        "assets_pack_costumes_2_fairy",
+        "assets_pack_costumes_2_firefighter",
+        "assets_pack_costumes_2_football",
+        "assets_pack_costumes_2_frank",
+        "assets_pack_costumes_2_ghost",
+        "assets_pack_costumes_2_girl",
+        "assets_pack_costumes_2_golfer",
+        "assets_pack_costumes_2_grandpa",
+        "assets_pack_costumes_2_grinch",
+        "assets_pack_costumes_2_hazmat",
+        "assets_pack_costumes_2_hunter",
+        "assets_pack_costumes_2_jar",
+        "assets_pack_costumes_2_jelly",
+        "assets_pack_costumes_2_jerry",
+        "assets_pack_costumes_2_jerry_beekeeper_hat",
+        "assets_pack_costumes_2_jerry_carnival_hat",
+        "assets_pack_costumes_2_jerry_santa_hat",
+        "assets_pack_costumes_2_jogger",
+        "assets_pack_costumes_2_jungle",
+        "assets_pack_costumes_2_knight",
+        "assets_pack_costumes_2_lab_coat",
+        "assets_pack_costumes_2_lc_chd_fuwa",
+        "assets_pack_costumes_2_lc_kha_bogatyr",
+        "assets_pack_costumes_2_lc_kha_tzarevna",
+        "assets_pack_costumes_2_lecook",
+        "assets_pack_costumes_2_leotard",
+        "assets_pack_costumes_2_lifeguard",
+        "assets_pack_costumes_2_lucy",
+        "assets_pack_costumes_2_mage",
+        "assets_pack_costumes_2_magnate",
+        "assets_pack_costumes_2_maid",
+        "assets_pack_costumes_2_mel",
+        "assets_pack_costumes_2_mel_ilgru",
+        "assets_pack_costumes_2_mom",
+        "assets_pack_costumes_2_mummy",
+        "assets_pack_costumes_2_niko",
+        "assets_pack_costumes_2_ninja",
+        "assets_pack_costumes_2_peace_and_love",
+        "assets_pack_costumes_2_prisoner",
+        "assets_pack_costumes_2_referee",
+        "assets_pack_costumes_2_reveler",
+        "assets_pack_costumes_2_sailor",
+        "assets_pack_costumes_2_santa",
+        "assets_pack_costumes_2_scout",
+        "assets_pack_costumes_2_singer",
+        "assets_pack_costumes_2_skater",
+        "assets_pack_costumes_2_snorkeler",
+        "assets_pack_costumes_2_snowboarder",
+        "assets_pack_costumes_2_soccer",
+        "assets_pack_costumes_2_soccer_fan",
+        "assets_pack_costumes_2_spy",
+        "assets_pack_costumes_2_spydisguise",
+        "assets_pack_costumes_2_starfish",
+        "assets_pack_costumes_2_stereo",
+        "assets_pack_costumes_2_striker",
+        "assets_pack_costumes_2_superhero",
+        "assets_pack_costumes_2_surfer",
+        "assets_pack_costumes_2_sweater",
+        "assets_pack_costumes_2_tortilla_chip_hat",
+        "assets_pack_costumes_2_tourist",
+        "assets_pack_costumes_2_traveler",
+        "assets_pack_costumes_2_vacationer",
+        "assets_pack_costumes_2_vampirion",
+        "assets_pack_costumes_2_worker",
+        "assets_pack_costumes_2_workout",
+        "assets_pack_costumes_2_cybersec",
+        "assets_pack_costumes_2_warrior",
+        "assets_pack_costumes_2_pirate",
+        "assets_pack_costumes_2_spring",
+        "assets_pack_costumes_2_luchador",
+        "assets_pack_costumes_2_beachgoer",
+        "assets_pack_costumes_2_crominion",
+        "assets_pack_costumes_2_legionary",
+        "assets_pack_costumes_2_cowboy",
+        "assets_pack_costumes_2_sorceress",
+        "assets_pack_costumes_2_thief",
+        "assets_pack_costumes_2_mime",
+        "assets_pack_costumes_2_reindeer",
+        "assets_pack_costumes_2_doctor",
+        "assets_pack_costumes_2_polar",
+        "assets_pack_costumes_2_hockey",
+        "assets_pack_costumes_2_grenadier",
+        "assets_pack_costumes_2_dj",
+        "assets_pack_costumes_2_viking",
+        "assets_pack_costumes_2_fluffycorn",
+        "assets_pack_costumes_2_bob",
+        "assets_pack_costumes_2_bob_king",
+        "assets_pack_costumes_2_stuart_icecream",
+        "assets_pack_costumes_2_woodminion",
+        "assets_pack_costumes_2_gardener",
+        "assets_pack_costumes_2_bob_engineer",
+        "assets_pack_costumes_2_egyptian",
+        "assets_pack_costumes_2_stuart_shortstop",
+        "assets_pack_costumes_2_deepdiver",
+        "assets_pack_costumes_2_kingsguard",
+        "assets_pack_costumes_2_bob_skeleton",
+        "assets_pack_costumes_2_beenion",
+        "assets_pack_costumes_2_carl_frigid",
+        "assets_pack_costumes_2_pilgriminion",
+        "assets_pack_costumes_2_stuart_stooart",
+        "assets_pack_costumes_2_bob_pajama",
+        "assets_pack_costumes_2_stuart_roller",
+        "assets_pack_costumes_2_stuart_lady",
+        "assets_pack_costumes_2_kevin",
+        "assets_pack_costumes_2_kevin_sporty",
+        "assets_pack_costumes_2_bob_stewardess",
+        "assets_pack_costumes_2_stuart_kungfu",
+        "assets_pack_costumes_2_mel_despicable",
+        "assets_pack_costumes_2_stuart_artist",
+        "assets_pack_costumes_2_kevin_hippie",
+        "assets_pack_costumes_2_stuart_magus",
+        "assets_pack_costumes_2_stuart_snakey",
+        "assets_pack_costumes_2_bob_holiday",
+        "assets_pack_costumes_2_carl_dragon",
+        "assets_pack_costumes_2_romantic",
+        "assets_pack_costumes_2_stuart_martialarts",
+        "assets_pack_costumes_2_dino",
+        "assets_pack_costumes_2_stuart_thong",
+        "assets_pack_costumes_2_punk",
+        "assets_pack_costumes_2_bob_anniversary",
+        "assets_pack_costumes_2_stuart_layup",
+        "assets_pack_costumes_2_phil",
+        "assets_pack_costumes_2_phil_anniversary",
+        "assets_pack_costumes_2_stuart_spelunker",
+        "assets_pack_costumes_2_ukrainian_cossack",
+        "assets_pack_costumes_2_carl_icetober",
+        "assets_pack_costumes_2_bananaman",
+        "assets_pack_costumes_2_catrina",
+        "assets_pack_costumes_2_stuart_couturier",
+        "assets_pack_costumes_2_snowman",
+        "assets_pack_costumes_2_stuart_villainfan",
+        "assets_pack_costumes_2_migrationminion",
+        "assets_pack_costumes_2_bob_zodiac",
+        "assets_pack_costumes_2_racer",
+        "assets_pack_costumes_2_bob_egg",
+        "assets_pack_costumes_2_nightgown",
+        "assets_pack_costumes_2_renfield",
+        "assets_pack_costumes_2_avlsuit"
+      ],
+      "name" : "assets_pack_costumes"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_worker"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_worker"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_renfield"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_renfield"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_macho"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_bosses_2_macho",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_macho"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_wqg_zenhei_prop"
+      ],
+      "name" : "assets_pack_language_zh_hant"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_afl"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_afl"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_pt_sans"
+      ],
+      "name" : "assets_pack_language_th"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_vampirion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_vampirion"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_pt_sans"
+      ],
+      "name" : "assets_pack_language_tr"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_hazmat"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_hazmat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_dino"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_dino"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_nanum_gothic_bold"
+      ],
+      "name" : "assets_pack_language_ko"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_bosses_2_meena"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_bosses_2_meena"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_wqy_zenhei"
+      ],
+      "name" : "assets_pack_language_zh"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_udtypos515h"
+      ],
+      "name" : "assets_pack_language_ja"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_palatino_sans_arabic_bold"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_palatino_sans_arabic_bold"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_kevin"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_kevin"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "0_bundle"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_0_bundle"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_punk"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_punk"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_quark_bold"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_quark_bold"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_leotard"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_leotard"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_carnival_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_carnival_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_nanum_gothic_bold"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_nanum_gothic_bold"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_pt_sans"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_pt_sans"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "0_bundle_mandatory"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_0_bundle_mandatory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_udtypos515h"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_udtypos515h"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_wqg_zenhei_prop"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_wqg_zenhei_prop"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_ballerina"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_ballerina"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_niko"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_niko"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_spybootcamp"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_spybootcamp"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_font_wqy_zenhei"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_font_wqy_zenhei"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_scout"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_scout"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_intros_2_update_intro"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_intros_2_cinematics_common"
+      ],
+      "name" : "assets_pack_intros_2_update_intro"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_thief"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_thief"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_maid"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_maid"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_characters_2_evil_minion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_characters_2_evil_minion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_avl"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_avl"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_bosses_2_macho"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_bosses_2_macho"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_cybersec"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_cybersec"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_shortstop"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_shortstop"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_luchador"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_luchador"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_cancan"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_cancan"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_lady"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_lady"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mom"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_mom"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_fort"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_2_fort"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_baby"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_baby"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_cupid"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_cupid"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_freedonia"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_freedonia"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_xmas"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_2_xmas"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mel_ilgru"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_mel_ilgru"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_snowman"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_snowman"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_reindeer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_reindeer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mage"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_mage"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lifeguard"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_surfer"
+      ],
+      "name" : "assets_pack_costumes_2_lifeguard"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_icetober"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_icetober"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_spydisguise"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_spydisguise"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_pier"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_pier"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_pilgriminion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_pilgriminion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_tle"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_tle"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mummy"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_mummy"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_singer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_singer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_migrationminion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_migrationminion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "app_bundle_extra"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_app_bundle_extra"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_wedding"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_wedding"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_fairy"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_fairy"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mel_despicable"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_mel_despicable"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_doctor"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_doctor"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_football"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_football"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_avl_party"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_avl_party"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_snakey"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_snakey"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_snorkeler"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_snorkeler"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_bosses_2_villaintriloquist"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_bosses_2_villaintriloquist"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_stooart"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_stooart"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_alarm"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_alarm"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_astronaut"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_astronaut"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_kevin_sporty"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_kevin"
+      ],
+      "name" : "assets_pack_costumes_2_kevin_sporty"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_santa"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_santa"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_mall"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_mall"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_minionsbeach"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_minionsbeach"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_0_bundle_mandatory",
+        "assets_pack_1_mandatory_common",
+        "assets_pack_characters_1_mandatory",
+        "assets_pack_running_areas_1_mandatory",
+        "assets_pack_bosses_1_mandatory",
+        "assets_pack_characters_2_evil_minion",
+        "assets_pack_running_areas_2_laboratory",
+        "assets_pack_app_bundle_extra",
+        "assets_pack_app_bundle_extra_odr_config",
+        "assets_pack_intros_2_update_intro",
+        "assets_pack_dio_2_prize_wheel"
+      ],
+      "name" : "assets_pack_mandatory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_ukrainian_cossack"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_ukrainian_cossack"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_soccer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_soccer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jungle"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_jungle"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_knight"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_knight"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_girl"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_girl"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_intros_2_cinematics_common"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_intros_2_cinematics_common"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_holiday"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_holiday"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_avlsuit"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_avlsuit"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_spy"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_spy"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_disco"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_disco"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_carl"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_peace_and_love"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_peace_and_love"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_sweater"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_sweater"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_brief"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_brief_base"
+      ],
+      "name" : "assets_pack_rooms_2_brief"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_se1",
+        "assets_pack_rooms_2_se2",
+        "assets_pack_rooms_2_se3",
+        "assets_pack_running_areas_2_fever_shared"
+      ],
+      "name" : "assets_pack_recommended_content"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_villainfan"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_villainfan"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_frigid"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_frigid"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_beachgoer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_beachgoer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_catrina"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_catrina"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_reveler"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_reveler"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_grenadier"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_grenadier"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_soccer_fan"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_soccer_fan"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_surfer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_surfer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bananaman"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_bananaman"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_pyramid"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_pyramid"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_sorceress"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_sorceress"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_phil_anniversary"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_phil"
+      ],
+      "name" : "assets_pack_costumes_2_phil_anniversary"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_athenian"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_athenian"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lc_kha_tzarevna"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lc_kha_tzarevna"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lc_chd_fuwa"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lc_chd_fuwa"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_elf"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_elf"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_golfer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_golfer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_dance"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_dance"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_layup"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_layup"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_anniversary"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_anniversary"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_thong"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_thong"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_se3"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_se3"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_residential"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_bosses_2_meena",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_residential"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_romantic"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_romantic"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jar"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_jar"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lc_kha_bogatyr"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lc_kha_bogatyr"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_laboratory"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_bosses_2_vector"
+      ],
+      "name" : "assets_pack_running_areas_2_laboratory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_magus"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_magus"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_kungfu"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_kungfu"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_pajama"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_pajama"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_couturier"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_couturier"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jerry_beekeeper_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_jerry"
+      ],
+      "name" : "assets_pack_costumes_2_jerry_beekeeper_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "app_bundle_extra_odr_config"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_app_bundle_extra_odr_config"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_bob_skeleton"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_bob"
+      ],
+      "name" : "assets_pack_costumes_2_bob_skeleton"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_traveler"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_traveler"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_eduardo"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_fever_shared",
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_eduardo"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_spelunker"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_spelunker"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_bosses_2_vector"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_bosses_2_vector"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_gardener"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_gardener"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_vacationer"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_vacationer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_mel"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_mel"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_fluffycorn"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_fluffycorn"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_viking"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_viking"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_boxer"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_surfer"
+      ],
+      "name" : "assets_pack_costumes_2_boxer"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_shared"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_rooms_2_shared"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jerry"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_jerry"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_tourist"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_tourist"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_se1"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_se1"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lecook"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lecook"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_evil_minion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_evil_minion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_polar"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_polar"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_crominion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_crominion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_stuart_martialarts"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_stuart_martialarts"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_referee"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_referee"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_deepdiver"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_deepdiver"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_beehive_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_beehive_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_bosses_1_mandatory"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_bosses_1_mandatory"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_legionary"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_legionary"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_cleopatra"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_cleopatra"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_fever_shared"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_2_fever_shared"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jerry_carnival_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_jerry"
+      ],
+      "name" : "assets_pack_costumes_2_jerry_carnival_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_hunter"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_hunter"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_warrior"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_warrior"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_dio_2_prize_wheel"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_dio_2_prize_wheel"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_woodminion"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_woodminion"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_frank"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_frank"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_1_mandatory_common"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_1_mandatory_common"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_se2"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_se2"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_carl_santa_hat"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_costumes_2_carl"
+      ],
+      "name" : "assets_pack_costumes_2_carl_santa_hat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_disguised"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_disguised"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_phil"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_phil"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_nightgown"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_nightgown"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_brief_base"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_brief_base"
+    },
+    {
+      "ODRAssetsDependencies" : [],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_font_pt_sans"
+      ],
+      "name" : "assets_pack_language_ru"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_sailor"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_sailor"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_prisoner"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_prisoner"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_shared"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_running_areas_2_shared"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_running_areas_2_balthazarlair"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_running_areas_2_shared"
+      ],
+      "name" : "assets_pack_running_areas_2_balthazarlair"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_striker"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_striker"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_train_station"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_train_station"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_lab_coat"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_lab_coat"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_grandpa"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_grandpa"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_jelly"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_jelly"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_dj"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_dj"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_costumes_2_workout"
+      ],
+      "ODRAssetsPacksDependencies" : [],
+      "name" : "assets_pack_costumes_2_workout"
+    },
+    {
+      "ODRAssetsDependencies" : [
+        "asset_rooms_2_placeholder"
+      ],
+      "ODRAssetsPacksDependencies" : [
+        "assets_pack_rooms_2_shared"
+      ],
+      "name" : "assets_pack_rooms_2_placeholder"
+    }
+  ],
+  "AppBundleAssets" : {
+    "ODRAssetsDependencies" : [],
+    "ODRAssetsPacksDependencies" : [
+      "assets_pack_font_udtypos515h_android",
+      "assets_pack_font_palatino_sans_arabic_bold",
+      "assets_pack_font_quark_bold",
+      "assets_pack_0_bundle",
+      "assets_pack_0_bundle_mandatory",
+      "assets_pack_characters_1_mandatory",
+      "assets_pack_intros_2_update_intro",
+      "assets_pack_running_areas_2_laboratory",
+      "assets_pack_rooms_2_placeholder",
+      "assets_pack_rooms_2_brief_base",
+      "assets_pack_rooms_2_inventing",
+      "assets_pack_costumes_2_referee",
+      "assets_pack_costumes_2_baby",
+      "assets_pack_costumes_2_disguised",
+      "assets_pack_costumes_2_girl",
+      "assets_pack_costumes_2_grandpa",
+      "assets_pack_costumes_2_hunter",
+      "assets_pack_costumes_2_starfish",
+      "assets_pack_costumes_2_traveler",
+      "assets_pack_costumes_2_astronaut",
+      "assets_pack_costumes_2_evil_minion",
+      "assets_pack_dio_2_prize_wheel",
+      "assets_pack_running_areas_2_fever_shared",
+      "assets_pack_running_areas_2_shared"
+    ]
+  },
+  "ODRAssets" : [
+    {
+      "download_profile" : "",
+      "name" : "0_bundle",
+      "manhattanAsset" : "dlc_0_bundle"
+    },
+    {
+      "download_profile" : "",
+      "name" : "0_bundle_mandatory",
+      "manhattanAsset" : "dlc_0_bundle_mandatory"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_1_mandatory_common",
+      "manhattanAsset" : "dlc_1_mandatory_common"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_characters_1_mandatory",
+      "manhattanAsset" : "dlc_ch_1_mandatory"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_1_mandatory",
+      "manhattanAsset" : "dlc_ra_1_mandat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_bosses_1_mandatory",
+      "manhattanAsset" : "dlc_boss_1_mandatory"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_shared",
+      "manhattanAsset" : "dlc_rooms_2_shared"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_placeholder",
+      "manhattanAsset" : "dlc_rooms_2_placeholder"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_armory",
+      "manhattanAsset" : "dlc_rooms_2_armory"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_inventing",
+      "manhattanAsset" : "dlc_rooms_2_inventing"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_omniscience",
+      "manhattanAsset" : "dlc_rooms_2_omniscience"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_tle",
+      "manhattanAsset" : "dlc_rooms_2_tle"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_train_station",
+      "manhattanAsset" : "dlc_rooms_2_train_station"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_brief_base",
+      "manhattanAsset" : "dlc_rooms_2_brief_base"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_brief",
+      "manhattanAsset" : "dlc_rooms_2_brief"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_se1",
+      "manhattanAsset" : "dlc_rooms_2_se1"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_se2",
+      "manhattanAsset" : "dlc_rooms_2_se2"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_se3",
+      "manhattanAsset" : "dlc_rooms_2_se3"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_rooms_2_spybootcamp",
+      "manhattanAsset" : "dlc_rooms_2_spybootcamp"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_dio_2_prize_wheel",
+      "manhattanAsset" : "dlc_dio_2_prize_wheel"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_characters_2_evil_minion",
+      "manhattanAsset" : "dlc_ch_2_evil_minion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_afl",
+      "manhattanAsset" : "dlc_mc_2_afl"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_alarm",
+      "manhattanAsset" : "dlc_mc_2_alarm"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_astronaut",
+      "manhattanAsset" : "dlc_mc_2_astronaut"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_athenian",
+      "manhattanAsset" : "dlc_mc_2_athenian"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_baby",
+      "manhattanAsset" : "dlc_mc_2_baby"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_ballerina",
+      "manhattanAsset" : "dlc_mc_2_ballerina"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_barker",
+      "manhattanAsset" : "dlc_mc_2_barker"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_boxer",
+      "manhattanAsset" : "dlc_mc_2_boxer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bride",
+      "manhattanAsset" : "dlc_mc_2_bride"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_cancan",
+      "manhattanAsset" : "dlc_mc_2_cancan"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl",
+      "manhattanAsset" : "dlc_mc_2_carl"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_beehive_hat",
+      "manhattanAsset" : "dlc_mc_2_carl_beehive_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_carnival_hat",
+      "manhattanAsset" : "dlc_mc_2_carl_carnival_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_santa_hat",
+      "manhattanAsset" : "dlc_mc_2_carl_santa_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_cleopatra",
+      "manhattanAsset" : "dlc_mc_2_cleopatra"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_cupid",
+      "manhattanAsset" : "dlc_mc_2_cupid"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_dad",
+      "manhattanAsset" : "dlc_mc_2_dad"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_dance",
+      "manhattanAsset" : "dlc_mc_2_dance"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_disco",
+      "manhattanAsset" : "dlc_mc_2_disco"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_disguised",
+      "manhattanAsset" : "dlc_mc_2_disguised"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_easterbunny",
+      "manhattanAsset" : "dlc_mc_2_easterbunny"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_elf",
+      "manhattanAsset" : "dlc_mc_2_elf"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_elmariachi",
+      "manhattanAsset" : "dlc_mc_2_elmariachi"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_evil_minion",
+      "manhattanAsset" : "dlc_mc_2_evil_minion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_fairy",
+      "manhattanAsset" : "dlc_mc_2_fairy"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_firefighter",
+      "manhattanAsset" : "dlc_mc_2_firefighter"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_football",
+      "manhattanAsset" : "dlc_mc_2_football"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_frank",
+      "manhattanAsset" : "dlc_mc_2_frank"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_ghost",
+      "manhattanAsset" : "dlc_mc_2_ghost"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_girl",
+      "manhattanAsset" : "dlc_mc_2_girl"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_golfer",
+      "manhattanAsset" : "dlc_mc_2_golfer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_grandpa",
+      "manhattanAsset" : "dlc_mc_2_grandpa"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_grinch",
+      "manhattanAsset" : "dlc_mc_2_grinch"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_hazmat",
+      "manhattanAsset" : "dlc_mc_2_hazmat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_hunter",
+      "manhattanAsset" : "dlc_mc_2_hunter"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jar",
+      "manhattanAsset" : "dlc_mc_2_jar"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jelly",
+      "manhattanAsset" : "dlc_mc_2_jelly"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jerry",
+      "manhattanAsset" : "dlc_mc_2_jerry"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jerry_beekeeper_hat",
+      "manhattanAsset" : "dlc_mc_2_jerry_beekeeper_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jerry_carnival_hat",
+      "manhattanAsset" : "dlc_mc_2_jerry_carnival_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jerry_santa_hat",
+      "manhattanAsset" : "dlc_mc_2_jerry_santa_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jogger",
+      "manhattanAsset" : "dlc_mc_2_jogger"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_jungle",
+      "manhattanAsset" : "dlc_mc_2_jungle"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_knight",
+      "manhattanAsset" : "dlc_mc_2_knight"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lab_coat",
+      "manhattanAsset" : "dlc_mc_2_lab_coat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lc_chd_fuwa",
+      "manhattanAsset" : "dlc_mc_2_lc_chd_fuwa"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lc_kha_bogatyr",
+      "manhattanAsset" : "dlc_mc_2_lc_kha_bogatyr"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lc_kha_tzarevna",
+      "manhattanAsset" : "dlc_mc_2_lc_kha_tzarevna"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lecook",
+      "manhattanAsset" : "dlc_mc_2_lecook"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_leotard",
+      "manhattanAsset" : "dlc_mc_2_leotard"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lifeguard",
+      "manhattanAsset" : "dlc_mc_2_lifeguard"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_lucy",
+      "manhattanAsset" : "dlc_mc_2_lucy"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mage",
+      "manhattanAsset" : "dlc_mc_2_mage"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_magnate",
+      "manhattanAsset" : "dlc_mc_2_magnate"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_maid",
+      "manhattanAsset" : "dlc_mc_2_maid"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mel",
+      "manhattanAsset" : "dlc_mc_2_mel"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mel_ilgru",
+      "manhattanAsset" : "dlc_mc_2_mel_ilgru"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mom",
+      "manhattanAsset" : "dlc_mc_2_mom"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mummy",
+      "manhattanAsset" : "dlc_mc_2_mummy"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_niko",
+      "manhattanAsset" : "dlc_mc_2_niko"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_ninja",
+      "manhattanAsset" : "dlc_mc_2_ninja"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_peace_and_love",
+      "manhattanAsset" : "dlc_mc_2_peace_and_love"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_prisoner",
+      "manhattanAsset" : "dlc_mc_2_prisoner"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_referee",
+      "manhattanAsset" : "dlc_mc_2_referee"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_reveler",
+      "manhattanAsset" : "dlc_mc_2_reveler"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_sailor",
+      "manhattanAsset" : "dlc_mc_2_sailor"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_santa",
+      "manhattanAsset" : "dlc_mc_2_santa"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_scout",
+      "manhattanAsset" : "dlc_mc_2_scout"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_singer",
+      "manhattanAsset" : "dlc_mc_2_singer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_skater",
+      "manhattanAsset" : "dlc_mc_2_skater"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_snorkeler",
+      "manhattanAsset" : "dlc_mc_2_snorkeler"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_snowboarder",
+      "manhattanAsset" : "dlc_mc_2_snowboarder"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_soccer",
+      "manhattanAsset" : "dlc_mc_2_soccer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_soccer_fan",
+      "manhattanAsset" : "dlc_mc_2_soccer_fan"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_spy",
+      "manhattanAsset" : "dlc_mc_2_spy"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_spydisguise",
+      "manhattanAsset" : "dlc_mc_2_spydisguise"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_starfish",
+      "manhattanAsset" : "dlc_mc_2_starfish"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stereo",
+      "manhattanAsset" : "dlc_mc_2_stereo"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_striker",
+      "manhattanAsset" : "dlc_mc_2_striker"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_superhero",
+      "manhattanAsset" : "dlc_mc_2_superhero"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_surfer",
+      "manhattanAsset" : "dlc_mc_2_surfer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_sweater",
+      "manhattanAsset" : "dlc_mc_2_sweater"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_tortilla_chip_hat",
+      "manhattanAsset" : "dlc_mc_2_tortilla_chip_hat"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_tourist",
+      "manhattanAsset" : "dlc_mc_2_tourist"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_traveler",
+      "manhattanAsset" : "dlc_mc_2_traveler"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_vacationer",
+      "manhattanAsset" : "dlc_mc_2_vacationer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_vampirion",
+      "manhattanAsset" : "dlc_mc_2_vampirion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_worker",
+      "manhattanAsset" : "dlc_mc_2_worker"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_workout",
+      "manhattanAsset" : "dlc_mc_2_workout"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_cybersec",
+      "manhattanAsset" : "dlc_mc_2_cybersec"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_warrior",
+      "manhattanAsset" : "dlc_mc_2_warrior"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_pirate",
+      "manhattanAsset" : "dlc_mc_2_pirate"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_spring",
+      "manhattanAsset" : "dlc_mc_2_spring"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_luchador",
+      "manhattanAsset" : "dlc_mc_2_luchador"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_beachgoer",
+      "manhattanAsset" : "dlc_mc_2_beachgoer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_crominion",
+      "manhattanAsset" : "dlc_mc_2_crominion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_legionary",
+      "manhattanAsset" : "dlc_mc_2_legionary"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_cowboy",
+      "manhattanAsset" : "dlc_mc_2_cowboy"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_sorceress",
+      "manhattanAsset" : "dlc_mc_2_sorceress"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_thief",
+      "manhattanAsset" : "dlc_mc_2_thief"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mime",
+      "manhattanAsset" : "dlc_mc_2_mime"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_reindeer",
+      "manhattanAsset" : "dlc_mc_2_reindeer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_doctor",
+      "manhattanAsset" : "dlc_mc_2_doctor"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_polar",
+      "manhattanAsset" : "dlc_mc_2_polar"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_hockey",
+      "manhattanAsset" : "dlc_mc_2_hockey"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_grenadier",
+      "manhattanAsset" : "dlc_mc_2_grenadier"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_dj",
+      "manhattanAsset" : "dlc_mc_2_dj"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_viking",
+      "manhattanAsset" : "dlc_mc_2_viking"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_fluffycorn",
+      "manhattanAsset" : "dlc_mc_2_fluffycorn"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob",
+      "manhattanAsset" : "dlc_mc_2_bob"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_king",
+      "manhattanAsset" : "dlc_mc_2_bob_king"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_icecream",
+      "manhattanAsset" : "dlc_mc_2_stuart_icecream"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_woodminion",
+      "manhattanAsset" : "dlc_mc_2_woodminion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_gardener",
+      "manhattanAsset" : "dlc_mc_2_gardener"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_engineer",
+      "manhattanAsset" : "dlc_mc_2_bob_engineer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_egyptian",
+      "manhattanAsset" : "dlc_mc_2_egyptian"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_shortstop",
+      "manhattanAsset" : "dlc_mc_2_stuart_shortstop"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_deepdiver",
+      "manhattanAsset" : "dlc_mc_2_deepdiver"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_kingsguard",
+      "manhattanAsset" : "dlc_mc_2_kingsguard"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_skeleton",
+      "manhattanAsset" : "dlc_mc_2_bob_skeleton"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_beenion",
+      "manhattanAsset" : "dlc_mc_2_beenion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_frigid",
+      "manhattanAsset" : "dlc_mc_2_carl_frigid"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_pilgriminion",
+      "manhattanAsset" : "dlc_mc_2_pilgriminion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_stooart",
+      "manhattanAsset" : "dlc_mc_2_stuart_stooart"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_pajama",
+      "manhattanAsset" : "dlc_mc_2_bob_pajama"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_roller",
+      "manhattanAsset" : "dlc_mc_2_stuart_roller"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_lady",
+      "manhattanAsset" : "dlc_mc_2_stuart_lady"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_kevin",
+      "manhattanAsset" : "dlc_mc_2_kevin"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_kevin_sporty",
+      "manhattanAsset" : "dlc_mc_2_kevin_sporty"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_stewardess",
+      "manhattanAsset" : "dlc_mc_2_bob_stewardess"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_kungfu",
+      "manhattanAsset" : "dlc_mc_2_stuart_kungfu"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_mel_despicable",
+      "manhattanAsset" : "dlc_mc_2_mel_despicable"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_artist",
+      "manhattanAsset" : "dlc_mc_2_stuart_artist"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_kevin_hippie",
+      "manhattanAsset" : "dlc_mc_2_kevin_hippie"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_magus",
+      "manhattanAsset" : "dlc_mc_2_stuart_magus"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_snakey",
+      "manhattanAsset" : "dlc_mc_2_stuart_snakey"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_holiday",
+      "manhattanAsset" : "dlc_mc_2_bob_holiday"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_dragon",
+      "manhattanAsset" : "dlc_mc_2_carl_dragon"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_romantic",
+      "manhattanAsset" : "dlc_mc_2_romantic"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_martialarts",
+      "manhattanAsset" : "dlc_mc_2_stuart_martialarts"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_dino",
+      "manhattanAsset" : "dlc_mc_2_dino"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_thong",
+      "manhattanAsset" : "dlc_mc_2_stuart_thong"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_punk",
+      "manhattanAsset" : "dlc_mc_2_punk"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_anniversary",
+      "manhattanAsset" : "dlc_mc_2_bob_anniversary"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_layup",
+      "manhattanAsset" : "dlc_mc_2_stuart_layup"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_phil",
+      "manhattanAsset" : "dlc_mc_2_phil"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_phil_anniversary",
+      "manhattanAsset" : "dlc_mc_2_phil_anniversary"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_spelunker",
+      "manhattanAsset" : "dlc_mc_2_stuart_spelunker"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_ukrainian_cossack",
+      "manhattanAsset" : "dlc_mc_2_ukrainian_cossack"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_carl_icetober",
+      "manhattanAsset" : "dlc_mc_2_carl_icetober"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bananaman",
+      "manhattanAsset" : "dlc_mc_2_bananaman"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_catrina",
+      "manhattanAsset" : "dlc_mc_2_catrina"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_couturier",
+      "manhattanAsset" : "dlc_mc_2_stuart_couturier"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_snowman",
+      "manhattanAsset" : "dlc_mc_2_snowman"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_stuart_villainfan",
+      "manhattanAsset" : "dlc_mc_2_stuart_villainfan"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_migrationminion",
+      "manhattanAsset" : "dlc_mc_2_migrationminion"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_zodiac",
+      "manhattanAsset" : "dlc_mc_2_bob_zodiac"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_racer",
+      "manhattanAsset" : "dlc_mc_2_racer"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_bob_egg",
+      "manhattanAsset" : "dlc_mc_2_bob_egg"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_nightgown",
+      "manhattanAsset" : "dlc_mc_2_nightgown"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_renfield",
+      "manhattanAsset" : "dlc_mc_2_renfield"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_costumes_2_avlsuit",
+      "manhattanAsset" : "dlc_mc_2_avlsuit"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_generic_proj",
+      "manhattanAsset" : "dlc_ra_2_gen_prj"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_laboratory",
+      "manhattanAsset" : "dlc_ra_2_lab"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_residential",
+      "manhattanAsset" : "dlc_ra_2_res"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_residential_night",
+      "manhattanAsset" : "dlc_ra_2_rnt"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_volcano",
+      "manhattanAsset" : "dlc_ra_2_volcano"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_macho",
+      "manhattanAsset" : "dlc_ra_2_macho"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_minionsbeach",
+      "manhattanAsset" : "dlc_ra_2_beach"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_mall",
+      "manhattanAsset" : "dlc_ra_2_mall"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_avl",
+      "manhattanAsset" : "dlc_ra_2_avl"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_avl_party",
+      "manhattanAsset" : "dlc_ra_2_avl_party"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_amusementpark",
+      "manhattanAsset" : "dlc_ra_2_amu"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_fort",
+      "manhattanAsset" : "dlc_ra_2_fort"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_arctic",
+      "manhattanAsset" : "dlc_ra_2_arctic"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_wedding",
+      "manhattanAsset" : "dlc_ra_2_wedding"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_eduardo",
+      "manhattanAsset" : "dlc_ra_2_eduardo"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_pier",
+      "manhattanAsset" : "dlc_ra_2_pier"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_pyramid",
+      "manhattanAsset" : "dlc_ra_2_pyramid"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_balthazarlair",
+      "manhattanAsset" : "dlc_ra_2_balthazarlair"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_prison",
+      "manhattanAsset" : "dlc_ra_2_prison"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_xmas",
+      "manhattanAsset" : "dlc_ra_2_xmas"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_freedonia",
+      "manhattanAsset" : "dlc_ra_2_freedonia"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_shared",
+      "manhattanAsset" : "dlc_ra_2_shared"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_running_areas_2_fever_shared",
+      "manhattanAsset" : "dlc_ra_2_fever"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_bosses_2_vector",
+      "manhattanAsset" : "dlc_boss_2_vector"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_bosses_2_meena",
+      "manhattanAsset" : "dlc_boss_2_meena"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_bosses_2_macho",
+      "manhattanAsset" : "dlc_boss_2_macho"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_bosses_2_villaintriloquist",
+      "manhattanAsset" : "dlc_boss_2_villaintriloq"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_intros_2_cinematics_common",
+      "manhattanAsset" : "dlc_intros_2_cinematics_common"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_intros_2_update_intro",
+      "manhattanAsset" : "dlc_intros_2_update_intro"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_wqy_zenhei",
+      "manhattanAsset" : "dlc_reboot_font_zh"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_wqg_zenhei_prop",
+      "manhattanAsset" : "dlc_reboot_font_zh_hant"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_udtypos515h",
+      "manhattanAsset" : "dlc_reboot_font_ja"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_pt_sans",
+      "manhattanAsset" : "dlc_reboot_font_tr_ru"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_nanum_gothic_bold",
+      "manhattanAsset" : "dlc_reboot_font_ko"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_udtypos515h_android",
+      "manhattanAsset" : "dlc_reboot_android_font_unicode"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_quark_bold",
+      "manhattanAsset" : "dlc_reboot_font_quark_bold"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_font_palatino_sans_arabic_bold",
+      "manhattanAsset" : "dlc_reboot_font_palat_sans_arab_bold"
+    },
+    {
+      "download_profile" : "",
+      "name" : "asset_uiart_2_scrapbook",
+      "manhattanAsset" : "dlc_uiart_2_scrapbook"
+    },
+    {
+      "download_profile" : "",
+      "name" : "app_bundle_extra",
+      "manhattanAsset" : "app_bundle_extra"
+    },
+    {
+      "download_profile" : "",
+      "name" : "app_bundle_extra_odr_config",
+      "manhattanAsset" : "bundle_odr_config"
+    }
+  ]
+}

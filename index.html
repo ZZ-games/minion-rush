@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>androidrecomp</title>
+<script>
+// Cross-origin isolation: if SharedArrayBuffer is missing (host didn't send COOP/COEP), register a service
+// worker that adds the headers and reload once so a threaded build also runs on static hosts (e.g. *.pages.dev).
+(function () {
+  if (window.crossOriginIsolated || typeof SharedArrayBuffer !== 'undefined') return;
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+  if (sessionStorage.getItem('coiReloaded')) return;   // only one reload attempt, avoid loops
+  navigator.serviceWorker.register('coi-sw.js').then(function (reg) {
+    reg.addEventListener('updatefound', function () {});
+    if (navigator.serviceWorker.controller) return;
+    sessionStorage.setItem('coiReloaded', '1');
+    window.location.reload();
+  }).catch(function () {});
+})();
+</script>
+<style>
+  html,body{margin:0;height:100%;background:#111;color:#ddd;font:13px/1.4 ui-monospace,monospace}
+  #wrap{display:flex;flex-direction:column;height:100%}
+  canvas{flex:1;min-height:0;width:100%;background:#000;outline:0}
+  pre#log{height:22%;margin:0;padding:6px 8px;overflow:auto;background:#161616;border-top:1px solid #333}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <pre id="log"></pre>
+</div>
+<script>
+  var logEl = document.getElementById('log');
+  var canvas = document.getElementById('canvas');
+  /* the log is also kept in localStorage: if the tab freezes and has to be closed, the next load shows it */
+  var KEY = 'androidrecomp-log', saved = [];
+  try {
+    var prev = localStorage.getItem(KEY);
+    if (prev) logEl.textContent = '----- log of the previous run (it did not finish cleanly) -----\n' + prev +
+                                  '\n----- new run -----\n';
+  } catch (e) {}
+  /* Every line also goes to the dev server (/__log), so the complete log survives a tab that hangs after a
+   * trap - which is exactly when it is needed. Failures are ignored: a static host has no /__log. */
+  var relayQ = [], relayT = 0;
+  function relayFlush() {
+    relayT = 0;
+    if (!relayQ.length) return;
+    var body = relayQ.join('\n') + '\n'; relayQ = [];
+    try { fetch('/__log', {method: 'POST', body: body, keepalive: true}).catch(function () {}); } catch (e) {}
+  }
+  function addLog(t) {
+    logEl.textContent += t + '\n'; logEl.scrollTop = logEl.scrollHeight;
+    saved.push(t); if (saved.length > 400) saved.splice(0, 100);
+    try { localStorage.setItem(KEY, saved.join('\n')); } catch (e) {}
+    relayQ.push(t);
+    if (!relayT) relayT = setTimeout(relayFlush, 200);
+    if (relayQ.length > 200) relayFlush();
+  }
+  var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
+  function fitCanvas() {          /* real pixel size, so the game sees the right surface size */
+    var r = window.devicePixelRatio || 1;
+    cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
+    try { canvas.width = pxW; canvas.height = pxH; } catch (e) {}   /* throws once transferred to OffscreenCanvas */
+    try { if (Module._arecomp_resize) Module._arecomp_resize(pxW, pxH); } catch (e) {}
+  }
+  fitCanvas();
+  var rzT;
+  window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(fitCanvas, 150); });
+
+  /* ---- input: pointer (mouse+touch unified) and keyboard -> exported C. Coords are mapped to surface pixels.
+   * Action codes match the Android/Titan native: 0 down, 1 up, 3 move. */
+  function sendPointer(action, e, id) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = pxW / (rect.width || 1), sy = pxH / (rect.height || 1);
+    var x = Math.round((e.clientX - rect.left) * sx), y = Math.round((e.clientY - rect.top) * sy);
+    try { if (Module._arecomp_input_pointer) Module._arecomp_input_pointer(action, x, y, id | 0); } catch (err) {}
+  }
+  var downId = -1;
+  canvas.addEventListener('pointerdown', function (e) { canvas.focus(); downId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} sendPointer(0, e, e.pointerId); e.preventDefault(); });
+  canvas.addEventListener('pointermove', function (e) { if (e.pointerId === downId || e.pressure > 0 || e.buttons) sendPointer(3, e, e.pointerId); });
+  function up(e) { if (e.pointerId === downId) downId = -1; sendPointer(1, e, e.pointerId); }
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('keydown', function (e) { try { if (Module._arecomp_input_key) Module._arecomp_input_key(1, e.keyCode); } catch (x) {} });
+  canvas.addEventListener('keyup', function (e) { try { if (Module._arecomp_input_key) Module._arecomp_input_key(0, e.keyCode); } catch (x) {} });
+  canvas.style.touchAction = 'none';
+  if (typeof SharedArrayBuffer === 'undefined' || !self.crossOriginIsolated)
+    addLog('[web] note: this page is not cross-origin isolated, so a build with threads cannot start. Open it with ' +
+           'the PLAY button of AndroidRecomp (its server sends the COOP/COEP headers threads need).');
+  var crashed = false;
+  window.addEventListener('beforeunload', function () { if (!crashed) try { localStorage.removeItem(KEY); } catch (e) {} });
+  function crash(what) {
+    if (crashed) return; crashed = true;
+    var s = String(what || 'unknown'), tail = saved.slice(-14);
+    /* A guest trap and a worker that died before it could report look very different, but Emscripten reports
+     * both as one JS error; the native report is already on the log, so use it to classify and keep the tail. */
+    var isNative = /NATIVE TRAP|NULL indirect call|indirect call to unknown|guest state:|native abort|\babort:/i.test(s) ||
+                   tail.some(function (l) { return /\[arecomp\] (NATIVE TRAP|NULL indirect call|indirect call to unknown)/.test(l); });
+    var isWorker = !isNative && (/then is not a function|mailbox|Atomics|pthread|worker|\[object ErrorEvent\]/i.test(s) ||
+                                tail.some(function (l) { return /worker sent an error/.test(l); }));
+    addLog('[web] ERROR: ' + s);
+    if (isNative) addLog('[web] classification: NATIVE CRASH in the guest - the [arecomp] report above is the real fault');
+    else if (isWorker) addLog('[web] classification: WORKER COMMUNICATION FAILURE (secondary) - a guest thread died before it could report; the last [arecomp] line is where it stopped');
+    else addLog('[web] classification: page-level error, not a guest trap');
+    if (tail.length) {
+      addLog('[web] last native messages before the failure:');
+      for (var i = 0; i < tail.length; i++) addLog('    ' + tail[i]);
+    }
+    try { if (Module._arecomp_dump_recent) Module._arecomp_dump_recent(); } catch (e) {}
+    try { addLog('[web] frames rendered before the error: ' + Module._arecomp_frame_count()); } catch (e) {}
+    addLog('[web] copy this whole log and send it');
+  }
+  window.addEventListener('error', function (e) { crash((e.error && e.error.stack) || e.message); });
+  window.addEventListener('unhandledrejection', function (e) { crash((e.reason && e.reason.stack) || String(e.reason)); });
+  /* URL parameters become guest environment variables: ?ar.assets=off -> ARECOMP_ASSETS=off. Lets a flag be
+   * tested from a plain URL instead of a rebuild, and keeps the defaults unchanged. */
+  var arEnv = {};
+  try {
+    new URLSearchParams(location.search).forEach(function (v, k) {
+      if (k.indexOf('ar.') === 0) arEnv['ARECOMP_' + k.slice(3).toUpperCase()] = v;
+    });
+  } catch (e) {}
+  var Module = {
+    canvas: canvas,
+    ENV: arEnv,
+    print: function (t) { console.log(t); addLog(t); },
+    printErr: function (t) { console.warn(t); addLog(t); },
+    /* An abort() reached from the guest is a native fault, not a page error: name it as one and keep whatever
+     * reason the runtime managed to print before aborting. */
+    onAbort: function (w) { crash('native abort in the guest: ' + (w || 'no reason given (see the [arecomp] lines above)')); },
+  };
+  /* heartbeat: says whether frames keep coming (if the tab freezes, the last log line is where it got stuck) */
+  var lastFrames = -1, still = 0;
+  setInterval(function () {
+    if (crashed || !Module._arecomp_frame_count) return;
+    var f; try { f = Module._arecomp_frame_count(); } catch (e) { return; }   /* not ready yet */
+    document.title = 'androidrecomp · frame ' + f;
+    if (f === lastFrames && f > 0) { if (++still === 5) addLog('[web] no new frame for 5 s (frame ' + f + ')'); }
+    else still = 0;
+    lastFrames = f;
+  }, 1000);
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>

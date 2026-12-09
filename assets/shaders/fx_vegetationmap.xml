@@ -1,0 +1,221 @@
+<technique name="Fx_vegetationMap.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+		<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+		<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+		<var name="inWorldMatrix" 			type="mat4"		val="matrix.world"/>
+
+		<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+		<var name="inCameraPosWS" 			type="vec3" 	val="camera.position" />
+		<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+		<var name="inCameraPosOS" 							val="camera.positionOS"/>
+
+		<var name="uvMultiplier" 	 		type="float"	val="1.0"/>
+
+		<var name="amplitude" 	 			type="float"	val="0.2" />
+		
+		<!-- 
+		<var name="inTime" 									val="driver.time"/> 
+		<var name="swaySpeed" 	 			type="float"	val="2.0"/>
+		<var name="swayScale" 	 			type="float"	val="10.0"/>
+		<var name="swayAmount" 	 			type="float"	val="0.025"/>
+		<var name="swayHeightExponent" 	 	type="float"	val="3.0"/>
+		-->
+		
+		<var name="overbright" 				type="float" 	val="1.0"	min="-2.0" 		max="2.0"/>
+    </uniforms>
+	
+    <attributes>
+		<var name="inPos" val="mesh.positions"/>
+		<var name="inNormal" val="mesh.normals"/>
+		<var name="inTangent" val="mesh.tangents0"/>
+		<var name="inUV0" val="mesh.uv0"/>
+		<var name="inUV1" val="mesh.uv1"/>
+		<var name="inColors" val="mesh.colors"/>
+    </attributes>
+	
+	<samplers>
+		<var name="alphaMap"/>
+		<var name="lowProfileDiffuseMap"/>
+		<var name="lightMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[		
+			#ifdef HOST_CLARA
+				#define HAS_PARALLAX_EFFECT
+				#define HAS_SWAYING_VEGETATION
+			#endif
+            #undef HAS_SWAYING_VEGETATION
+
+			attribute vec4 inPos;
+			#ifdef HAS_PARALLAX_EFFECT
+				attribute vec4 inNormal;
+				attribute vec4 inTangent;
+			#endif
+
+			attribute vec2 inUV0;
+			attribute vec2 inUV1;
+			attribute vec4 inColors;
+			
+			#ifdef HAS_CURVATURE 
+				#include "curvature.vs"
+				
+				uniform highp vec3 inCameraFront;
+				uniform highp vec2 inCurvatureParams;
+
+				uniform highp mat4 inViewProjMatrix;
+				uniform highp mat4 inWorldMatrix;
+				
+				uniform highp vec3 inCameraPosWS;
+			#else //HAS_CURVATURE
+				uniform mat4 inWorldViewProjMatrix;		
+			#endif //HAS_CURVATURE
+
+			#ifdef HAS_PARALLAX_EFFECT
+				uniform highp vec3 inCameraPosOS;
+				
+				uniform highp float uvMultiplier;
+				
+				uniform highp float amplitude;
+				
+				#ifdef HAS_SWAYING_VEGETATION
+					uniform highp float inTime;
+					
+					uniform highp float swayScale;
+					uniform highp float swaySpeed;
+					uniform highp float swayAmount;
+					
+					varying highp vec2 v_swayVectorTS;
+				#endif
+			#endif
+			
+			varying highp vec2 v_uv;
+			varying highp vec2 v_uvLightmap;
+			#ifdef HAS_PARALLAX_EFFECT
+				varying highp vec2 v_uvDisplacementVector;
+			#endif
+			varying lowp vec3 v_tintColor;
+
+			void main()
+			{
+				#ifdef HAS_CURVATURE
+					highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+					posW = computeCurvature(posW, inCameraPosWS, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+					gl_Position = inViewProjMatrix * posW;
+				#else //HAS_CURVATURE
+					gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+				#endif //HAS_CURVATURE
+								
+				v_uvLightmap = inUV1;
+				
+				#ifdef HAS_PARALLAX_EFFECT
+					v_uv = inUV0 * uvMultiplier;
+				
+					highp vec3 n  = normalize(inNormal.xyz);
+					highp vec3 t  = normalize(inTangent.xyz);
+					highp vec3 b  = cross(n, t) * -inTangent.w;
+					
+					highp vec3 viewDirOS = normalize(inPos.xyz - inCameraPosOS);
+					highp vec3 viewDirTS = vec3( dot(t, viewDirOS), dot(b, viewDirOS), dot(n, viewDirOS) );
+					
+					#ifdef HAS_SWAYING_VEGETATION
+						v_swayVectorTS = swayAmount * normalize( vec3(cos(inPos.x*swayScale+inTime*swaySpeed), cos(inPos.y*swayScale+inTime*swaySpeed), 1.0 ) ).xy;
+					#endif
+					
+					v_uvDisplacementVector = viewDirTS.xy * amplitude * inColors.a;
+				#else
+					v_uv = inUV0;
+				#endif
+				
+				v_tintColor = inColors.rgb;
+			}
+		]]>
+      </vshader>
+      <fshader>
+		<![CDATA[
+			#ifdef HOST_CLARA
+				#define HAS_PARALLAX_EFFECT
+				#define HAS_SWAYING_VEGETATION
+                #define VEGETATION_NUM_SAMPLES 16
+			#endif
+            #undef HAS_SWAYING_VEGETATION
+
+			varying highp vec2 v_uv;
+			varying highp vec2 v_uvLightmap;
+			#ifdef HAS_PARALLAX_EFFECT
+				varying highp vec2 v_uvDisplacementVector;
+			#endif
+			varying lowp vec3 v_tintColor;
+			
+			#ifdef HAS_PARALLAX_EFFECT
+				#ifdef HAS_SWAYING_VEGETATION
+					varying highp vec2 v_swayVectorTS;
+					uniform highp float swayHeightExponent;
+				#endif
+				
+				uniform sampler2D alphaMap;
+			#else
+				uniform sampler2D lowProfileDiffuseMap;
+			#endif
+			
+			uniform sampler2D lightMap;			
+			
+			uniform lowp float overbright;
+
+
+			void main()
+			{	
+				lowp vec3 finalRGB;
+				
+				#ifdef HAS_PARALLAX_EFFECT
+					finalRGB = texture2D(alphaMap, v_uv).rgb;
+				
+					// Multiplying by the Z scales down the displacement when the camera too gets close to the grass.
+					// This also helps to hide the displacement distortions that happen due to low tesselation.
+					highp vec2 nuv = v_uvDisplacementVector * gl_FragCoord.z;
+										
+					#define SAMPLESINV (1.0 / float(VEGETATION_NUM_SAMPLES))
+					
+					for ( highp float ifloat = 1.0; ifloat >= SAMPLESINV; ifloat -= SAMPLESINV ) {
+						highp float p = 1.0 - ifloat;						
+						highp float m = ifloat - SAMPLESINV;
+						
+						highp vec2 layerUV = v_uv + (nuv * p);
+				
+						#ifdef HAS_SWAYING_VEGETATION
+							highp vec2 swayUVOffset = v_swayVectorTS.xy * pow( m, swayHeightExponent );
+							layerUV += swayUVOffset;
+						#endif
+						
+						lowp vec4 layerColor = texture2D(alphaMap, layerUV);
+						
+						highp float thresh = step(m, layerColor.a);						
+
+						if ( thresh > 0.0 ) {
+							finalRGB = layerColor.rgb;
+							break;
+						}
+					}
+				#else
+					finalRGB = texture2D(lowProfileDiffuseMap, v_uv).rgb;
+				#endif
+				
+				lowp vec4 LM = texture2D(lightMap, v_uvLightmap);
+				
+				lowp vec4 Complete = vec4( finalRGB * v_tintColor * LM.rgb * overbright, 1.0 );
+				
+				gl_FragColor = Complete;
+			}
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>
+

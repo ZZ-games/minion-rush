@@ -1,0 +1,68 @@
+<technique name="color3D" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inColor" val="mesh.colors"/>
+		</attributes>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+
+		<shader>
+			  <vshader>
+				<![CDATA[
+				
+					#ifdef HAS_CURVATURE
+						#include "curvature.vs"
+						uniform highp vec3 inCameraFront;
+						uniform highp vec3 inCameraPos;
+						uniform highp vec2 inCurvatureParams;
+
+						uniform highp mat4 inViewProjMatrix;
+						uniform highp mat4 inWorldMatrix;
+					#else //HAS_CURVATURE
+						uniform mat4 inWorldViewProjMatrix;		
+					#endif //HAS_CURVATURE
+
+					attribute vec4 inPos;
+					attribute vec4 inColor;
+					
+					varying lowp vec4 color;
+					
+					void main()
+					{
+						#ifdef HAS_CURVATURE
+							highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+							posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+							gl_Position = inViewProjMatrix * posW;
+						#else //HAS_CURVATURE
+							gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+						#endif //HAS_CURVATURE
+
+						color = inColor;
+					}
+					]]>
+			  </vshader>
+			  <fshader>
+				<![CDATA[
+					varying lowp vec4 color;
+					void main()
+					{
+						gl_FragColor = color;
+					}
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

@@ -1,0 +1,29 @@
+{
+	"loggers"  :
+	[
+		{
+			"ids" : [ "*" ],
+			"default_level" : "LVL_ALL"
+		}
+	],
+	"writers"  :
+	[
+		{
+			"id" : "console",
+			"type" : "ConsoleWriter",
+			"decorations" : [ "TIME", "TOPIC", "LEVEL" ],
+			"default_level" : "LVL_INFO"
+		},
+		{
+			"id" : "file",
+			"type" : "FileWriter",
+			"decorations" : [ "TIME", "TOPIC", "LEVEL" ],
+			"default_level" : "LVL_VERBOSE",
+			"parameters" :
+			{
+				"filename" : "$(caches)manhattan.log",
+				"immediate_flush" : true
+			}
+		}
+	]
+}

@@ -1,0 +1,122 @@
+<technique name="Fx_particle_smokeCloud_complex.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="fracTime" 								val="driver.wraptime"/>
+			<var name="uvMult" 					type="float" 	val="1"/>
+			<var name="varMulti" 				type="float" 	val="1"/>
+			<var name="varSpeed" 				type="float" 	val="1"/>
+			<var name="X_speed" 				type="float" 	val="0"/>
+			<var name="Y_speed" 				type="float" 	val="0"/>
+			<var name="density" 				type="float" 	val="1"/>
+			<var name="TintColor"      			type="vec3" 	val="1.0 1.0 1.0"/> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inTexCoords0" val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="smokeMap"/>
+		<var name="variationMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				//Fx_particle_smokeCloud_complex.xml
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+					
+
+				attribute vec4 		inPos;
+				attribute vec2 		inTexCoords0;
+				
+				uniform highp 	float fracTime;
+				uniform	mediump float X_speed;
+				uniform mediump float Y_speed;
+				uniform mediump float uvMult;
+				uniform mediump float varMulti;
+				uniform mediump float varSpeed;
+				
+				
+				varying highp vec2 	uv;
+				varying highp vec2 	uvMov1;
+				varying highp vec2 	uvMov2;
+				varying highp vec2 	uvMov3;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					highp vec2 xyCoord1 	= fract(vec2(fracTime * X_speed, fracTime * Y_speed));
+					highp vec2 xyCoord2 	= fract(vec2(fracTime * X_speed * 0.5, fracTime * Y_speed * 0.5));
+					highp vec2 xyCoord3 	= fract(vec2(fracTime * X_speed * varSpeed, fracTime * Y_speed * varSpeed));
+					
+					uv 			= inTexCoords0;
+					uvMov1			= inTexCoords0 * uvMult + xyCoord1;
+					uvMov2			= inTexCoords0 * (uvMult*0.7) + xyCoord2;
+					uvMov3			= inTexCoords0 * varMulti + xyCoord3;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//Fx_particle_smokeCloud_complex.xml
+				uniform sampler2D diffuseMap;
+				uniform sampler2D smokeMap;
+				uniform sampler2D variationMap;
+				uniform lowp vec3 TintColor;
+				uniform lowp float density;
+				
+				varying highp vec2 uv;
+				varying highp vec2 	uvMov1;
+				varying highp vec2 	uvMov2;
+				varying highp vec2 	uvMov3;
+				
+				void main()
+				{							
+					lowp vec4 DF 	   = texture2D(diffuseMap, uv);
+					lowp vec4 SM1 	   = texture2D(smokeMap, uvMov1);
+					lowp vec4 SM2	   = texture2D(smokeMap, uvMov2);
+					lowp vec4 VAR 	   = texture2D(variationMap, uvMov3);
+					
+					lowp vec4 SM = (SM1 * SM2 * 2.0);
+					
+					lowp float Alpha = min(DF.r * VAR.r * SM.a * density,1.0);
+					
+					lowp vec4 Complete = SM * vec4(TintColor,1.0);
+					
+					gl_FragColor = vec4(Complete.rgb, Alpha);
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+    
+		
+</technique>

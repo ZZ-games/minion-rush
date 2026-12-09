@@ -1,0 +1,44 @@
+<technique name="sprite2d_curvecorrection" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inProj2DMatrix" val="matrix.proj2d.2vec3"/>
+			<var name="inPalette" type="int" />
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+			<var name="inVtxColor" val="mesh.colors"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+			<var name="correctionMap"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#define USE_2D
+					#define USE_VERTEX_COLOR
+					#include "sprite.vs"
+				]]>
+			</vshader>
+
+			<fshader>
+				<![CDATA[
+					#define USE_VERTEX_COLOR
+					
+					#ifdef HAS_CURVE_CORRECTION
+						#define USE_CURVE_CORRECTION
+					#endif 
+					
+					#include "sprite.fs"
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

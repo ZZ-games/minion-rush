@@ -1,0 +1,128 @@
+<technique version="100">
+  <pass name="pass0" target="GLES2.0">
+   <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	 <uniforms>
+		<var name="vpRatio0" val="rendertarget.ratio.previous"/>
+		<var name="fracTime" 				val="driver.wraptime"/>
+		
+		<var name="lightningShakeFrequency" 		type="float" 	val="66.0"/>
+		<var name="lightningShakeOffset" 		type="float" 	val="0.015"/>
+		
+		<var name="lightningFrequency" 		type="float" 	val="4.0"/>
+		<var name="lightningFlickerAmount" 		type="float" 	val="0.25"/>
+		<var name="lightningFlickerFrequency" 		type="float" 	val="47.0"/>
+					
+		<var name="maskMultiplier" 			type="float" 	val="1" min="0" max="4"/>
+		
+		<var name="uvDistortion" 			type="float" 	val="1"/>
+
+		<!--<var name="flashFrequency" 			type="float" 	val="1"/>-->
+		<!--<var name="flashThreshold" 			type="float" 	val="0.4" min="0" max="1"/>-->
+    </uniforms>
+	<samplers>
+		<var name="colorBuffer" val="previous"/>
+		<var name="lightningTexture" wrapS="clamp" wrapT="clamp"/>
+		<var name="screenMaskTexture" wrapS="clamp" wrapT="clamp"/>
+	</samplers>
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				uniform highp vec2 vpRatio0;
+				
+				uniform highp float lightningShakeFrequency;
+				uniform highp float lightningShakeOffset;
+				
+				uniform highp float lightningFrequency;
+				uniform highp float lightningFlickerAmount;
+				uniform highp float lightningFlickerFrequency;
+									
+				uniform highp float fracTime;
+
+				// uniform highp float flashFrequency;
+				// uniform highp float flashThreshold;
+				
+				varying highp vec2 v_quadUV;
+				varying highp vec2 v_screenUV;
+				varying highp vec2 v_uvMov0;
+
+				// varying lowp float v_flashOnOff;
+				varying lowp float v_lightningThreshold;
+				
+				
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					v_quadUV = vec2( inUV0.x, 1.0 - inUV0.y );
+					v_screenUV = inUV0 * vpRatio0;
+					
+					highp vec2 quadUVNormalized = inUV0 * 2.0 - 1.0;					
+					highp vec2 randomDir = vec2(cos(-fracTime*lightningShakeFrequency), sin(fracTime*lightningShakeFrequency*1.11));
+					randomDir = normalize( randomDir );
+					highp vec2 uvVariation = lightningShakeOffset * vec2( quadUVNormalized.x * randomDir.y - quadUVNormalized.y * randomDir.x, quadUVNormalized.x * randomDir.x + quadUVNormalized.y * randomDir.y );
+					v_uvMov0 = quadUVNormalized + uvVariation;
+					v_uvMov0 *= 0.85;
+					v_uvMov0 = v_uvMov0 * 0.5 + 0.5;
+					v_uvMov0.y = 1.0 - v_uvMov0.y;
+					
+					
+					highp float DEBUG_maxLightningStayMultip = 0.5;
+					highp float DEBUG_minLightning = 0.3;
+					v_lightningThreshold = 1.0 - clamp( min((sin(fracTime * lightningFrequency) * 0.5 + 0.5) * DEBUG_maxLightningStayMultip + DEBUG_minLightning, 1.0) + lightningFlickerAmount * cos(fracTime * lightningFlickerFrequency), 0.0, 1.0 );
+					
+					// v_flashOnOff = step(cos(fracTime * flashFrequency * 113.0) * sin(fracTime * flashFrequency * 51.0), flashThreshold*0.3 * 2.0 - 1.0);
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+		
+				varying highp vec2 v_quadUV;
+				varying highp vec2 v_screenUV;
+				varying highp vec2 v_uvMov0;
+
+				// varying lowp float v_flashOnOff;
+				varying lowp float v_lightningThreshold;
+				
+				uniform lowp float maskMultiplier;
+				
+				uniform sampler2D colorBuffer;
+
+				uniform sampler2D lightningTexture;
+				uniform sampler2D screenMaskTexture;
+				
+				uniform mediump float uvDistortion; // This variable is updated from the engine for fadingIn/out .... totally hardcoded 
+
+				void main()
+				{
+					lowp vec3 BUFF = texture2D( colorBuffer, v_screenUV ).rgb;
+					lowp vec4 LIGHTNING = texture2D( lightningTexture, v_uvMov0 );
+					lowp vec3 MASK = texture2D( screenMaskTexture, v_quadUV ).rgb;
+					
+					lowp vec3 Complete;
+					
+					// NOTA: el color buffer ya deberia tener el color mapping de la escena aplicado. 
+					// Si no, estaremos trabajando con un colorbuffer diferente al de fotogramas anteriores.
+					
+					lowp vec3 lightningContrib = LIGHTNING.rgb * step(v_lightningThreshold, LIGHTNING.a);
+					
+					Complete = BUFF;
+					// Complete *= MASK * maskMultiplier;
+					Complete = mix( BUFF, MASK * BUFF, maskMultiplier * uvDistortion );
+					// Complete = mix( BUFF, MASK * maskMultiplier * BUFF, v_flashOnOff ); // uncomment to have flashing effect.
+					
+					Complete += lightningContrib;
+
+					gl_FragColor.rgb = Complete;
+				}				
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

@@ -1,0 +1,221 @@
+<technique name="Fx_liquidTube.xml" version="100">
+
+	<pass name="passBackFaces" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			
+			<var name="liquidAnimationFactor" 	type="float"	val="0.0" />
+			<var name="liquidBorderFade" 		type="float"	val="0.05" />			
+			
+			<var name="tintColor"     			type="vec4" 	val="1.0 1.0 1.0 1.0" 	tooltip="The alpha channel can be used to change the opacity of the liquid globally." /> 
+			
+			<var name="colorWhenEmpty"     		type="vec4" 	val="1.0 1.0 1.0 0.0" 	tooltip="This color will be used for the empty parts of the tube." /> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="true" face="front"/>
+		<depthTest val="true"/>
+		<depthWrite val="true"/>
+	</renderstate>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				//Fx_liquidTube.xml - passBackFaces
+				attribute vec4 		inPos;
+				attribute vec2 		inUV0;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+				
+				varying highp float v_liquidLevelPosition;
+				varying highp float v_liquidLevelStart;
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					v_liquidLevelPosition = inUV0.y - inUV0.x;
+					v_liquidLevelStart = inUV0.x;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//Fx_liquidTube.xml - passBackFaces
+				uniform highp float liquidAnimationFactor;
+				uniform highp float liquidBorderFade;
+				uniform lowp vec4 tintColor;
+				uniform lowp vec4 colorWhenEmpty;
+				
+				varying highp float v_liquidLevelPosition;
+				varying highp float v_liquidLevelStart;
+
+				void main()
+				{		
+					highp float value = liquidAnimationFactor - v_liquidLevelStart;					
+					highp float liquidLevelFactor = smoothstep( value, value - liquidBorderFade - 0.0001, 1.0 - v_liquidLevelPosition );					
+					gl_FragColor = mix( colorWhenEmpty, tintColor, liquidLevelFactor );
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+  
+
+
+	<pass name="passFrontFaces" target="GLES2.0">
+    	<uniforms>
+			<var name="inViewProjMatrix" 						val="matrix.viewproj"/>
+			<var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+			<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			<var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+			<var name="inCameraPos" 			type="vec3" 	val="camera.position" />
+			<var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+			<var name="inWrapTime"				type="float"	val="driver.wrapTime" />
+			
+			<var name="liquidAnimationFactor" 	type="float"	val="0.0" />
+			<var name="liquidBorderFade" 		type="float"	val="0.05" />			
+			
+			<var name="UVMultiplierBaseMap"		type="float" 	val="1.0" />
+			<var name="UVMultiplierDetailMap"	type="float" 	val="1.0" />
+			<var name="UVSpeedBaseMap"			type="vec2"		val="0.13 0.97" />
+			<var name="UVSpeedDetailMap"		type="vec2"		val="0.43 0.089" />
+			
+			<var name="tintColor"     			type="vec4" 	val="1.0 1.0 1.0 1.0" 	tooltip="The alpha channel can be used to change the opacity of the liquid globally." /> 
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+      <var name="inUV0" val="mesh.uv0"/>
+	  <var name="inUV1" val="mesh.uv1"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseBaseMap" tooltip="The alpha channel masks the liquid volume." />
+		<var name="diffuseDetailMap" tooltip="This map is painted over the base map, using the alpha channel as mask." />
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+	<renderstate>
+		<culling val="true" face="back"/>
+		<depthTest val="true"/>
+		<depthWrite val="true"/>
+	</renderstate>
+    
+	<shader>
+      <vshader>
+        <![CDATA[
+				//Fx_liquidTube.xml - passFrontFaces
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				attribute vec2 inUV1;
+				
+				uniform mediump float UVMultiplierBaseMap;
+				uniform mediump float UVMultiplierDetailMap;
+				
+				uniform highp vec2 UVSpeedBaseMap;
+				uniform highp vec2 UVSpeedDetailMap;
+				
+				#ifdef HAS_CURVATURE
+					#include "curvature.vs"
+					uniform highp vec3 inCameraFront;
+					uniform highp vec3 inCameraPos;
+					uniform highp vec2 inCurvatureParams;
+
+					uniform highp mat4 inViewProjMatrix;
+					uniform highp mat4 inWorldMatrix;
+				#else //HAS_CURVATURE
+					uniform mat4 inWorldViewProjMatrix;		
+				#endif //HAS_CURVATURE
+				
+				uniform highp float inWrapTime;
+								
+				varying highp float v_liquidLevelPosition;
+				varying highp float v_liquidLevelStart;
+
+				varying highp vec2 v_animatedUVBaseMap;
+				varying highp vec2 v_animatedUVDetailMap;				
+				
+				void main()
+				{
+					#ifdef HAS_CURVATURE
+						highp vec4 posW = inWorldMatrix * vec4(inPos.xyz, 1.0);
+						posW = computeCurvature(posW, inCameraPos, inCameraFront, inCurvatureParams.x, inCurvatureParams.y);
+						gl_Position = inViewProjMatrix * posW;
+					#else //HAS_CURVATURE
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+					#endif //HAS_CURVATURE
+					
+					v_liquidLevelPosition = inUV0.y- inUV0.x;
+					v_liquidLevelStart = inUV0.x;
+					
+					v_animatedUVBaseMap = ( inUV1 + inWrapTime * UVSpeedBaseMap ) * UVMultiplierBaseMap;
+					v_animatedUVDetailMap = ( inUV1 + inWrapTime * UVSpeedDetailMap ) * UVMultiplierDetailMap;					
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				//Fx_liquidTube.xml - passFrontFaces
+				uniform sampler2D diffuseBaseMap;
+				uniform sampler2D diffuseDetailMap;
+				uniform highp float liquidAnimationFactor;
+				uniform highp float liquidBorderFade;
+				uniform lowp vec4 tintColor;
+				
+				varying highp float v_liquidLevelPosition;
+				varying highp float v_liquidLevelStart;
+				
+				varying highp vec2 v_animatedUVBaseMap;
+				varying highp vec2 v_animatedUVDetailMap;				
+				
+				void main()
+				{							
+					lowp vec3 DF_BASE = jetAlphaTexture2D( diffuseBaseMap, v_animatedUVBaseMap ).xyz;
+					lowp vec4 DF_DETAIL = jetAlphaTexture2D( diffuseDetailMap, v_animatedUVDetailMap );
+					
+					lowp vec3 detailOverBase_rgb = mix( DF_BASE.rgb, DF_DETAIL.rgb, DF_DETAIL.a );
+
+					highp float value = liquidAnimationFactor - v_liquidLevelStart;					
+					highp float liquidLevelFactor = smoothstep( value, value - liquidBorderFade - 0.0001, 1.0 - v_liquidLevelPosition );
+					
+					lowp vec4 Complete = vec4( detailOverBase_rgb * tintColor.rgb, tintColor.a * liquidLevelFactor );
+					
+					gl_FragColor = Complete;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+		
+</technique>
+

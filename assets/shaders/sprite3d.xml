@@ -1,0 +1,34 @@
+<technique name="sprite3d" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					#define USE_3D
+					#include "sprite.vs"
+				]]>
+			</vshader>
+
+			<fshader>
+				<![CDATA[
+					#include "sprite.fs"
+				]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

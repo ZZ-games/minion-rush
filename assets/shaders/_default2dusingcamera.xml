@@ -1,0 +1,53 @@
+<technique name="default2d" version="100">
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+			<var name="inWorldViewProjMatrix" val="matrix.worldviewproj"/>
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inUV0" val="mesh.uv0"/>
+			<var name="inVtxColor" val="mesh.colors"/>
+		</attributes>
+		<samplers>
+			<var name="texture0"/>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					uniform mat4 inWorldViewProjMatrix;
+					attribute vec3 inPos;
+					attribute vec2 inUV0;
+					attribute vec4 inVtxColor;
+					varying mediump vec2 uv0;
+					varying lowp vec4 vtxColor;
+
+					void main()
+					{
+						gl_Position = inWorldViewProjMatrix * vec4(inPos, 1.0);
+
+						uv0 = inUV0;
+						vtxColor = inVtxColor;
+					}
+				]]>
+			</vshader>
+			<fshader>
+			<![CDATA[
+				varying mediump vec2 uv0;
+				varying lowp vec4 vtxColor;
+				uniform sampler2D texture0;
+				void main()
+				{
+					lowp vec4 color = jetAlphaTexture2D(texture0, uv0);
+					gl_FragColor = vtxColor*color;
+				}
+			]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

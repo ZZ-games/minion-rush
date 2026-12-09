@@ -1,0 +1,46 @@
+<technique name="primitive2world" version="100">
+
+	<pass name="pass0" target="GLES2.0">
+		<uniforms>
+    	 	<var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+			
+		</uniforms>
+		<attributes>
+			<var name="inPos" val="mesh.positions"/>
+			<var name="inVtxColor" val="mesh.colors"/>
+		</attributes>
+		<samplers>
+		</samplers>
+		<renderstate>
+			<culling val="false"/>
+			<depthTest val="false"/>
+			<depthWrite val="false"/>
+		</renderstate>
+		<rendertarget val="default"/>
+		<shader>
+			<vshader>
+				<![CDATA[
+					uniform mat4 inWorldViewProjMatrix;		
+					attribute vec3 inPos;
+					attribute vec4 inVtxColor;
+					varying lowp vec4 vtxColor;
+
+					void main()
+					{
+						gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+						vtxColor = inVtxColor;
+					}
+				]]>
+			</vshader>
+			<fshader>
+			<![CDATA[
+				varying lowp vec4 vtxColor;
+				void main()
+				{
+					gl_FragColor = vtxColor;
+				}
+			]]>
+			</fshader>
+		</shader>
+	</pass>
+</technique>

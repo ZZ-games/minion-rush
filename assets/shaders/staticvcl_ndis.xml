@@ -1,0 +1,74 @@
+<technique name="staticVCL_Ndis.xml" version="100">
+
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inViewProjMatrix" 							val="matrix.viewproj"/>
+      <var name="inWorldMatrix" 			type="mat4" 	val="matrix.world"/>
+      <var name="inWorldViewProjMatrix" 					val="matrix.worldviewproj"/>
+      <var name="inCameraFront" 			type="vec3" 	val="camera.front" />
+      <var name="inCameraPos" 				type="vec3" 	val="camera.position" />
+      <var name="inCurvatureParams" 		type="vec2" 	val="$CurvatureParams" />
+
+	  <var name="inWorldViewITMatrix" 	val="matrix.worldViewIT"/>
+
+	  <var name="inFogColor" 			type="vec4" 	val="fog.color" />
+	  <var name="inFogStart" 			type="float" 	val="fog.start" />
+	  <var name="inFogRangeI" 			type="float" 	val="fog.rangeI" />
+	
+      <var name="VC_exposure" 			type="float" 	val="2.0"/>
+	  <var name="overbright" 			type="float" 	val="1.0"/>
+	  
+	  <var name="reflectionColor" 		type="vec3" 	val="1.0 1.0 1.0"/> 
+	  <var name="reflectionAmount" 		type="float" 	val="1.0" 	min="-2.0" 	max="2.0"/>
+	  <var name="reflectionBend" 		type="float" 	val="0.5" 	min="-2.0" 	max="2.0"/>
+  
+	  <var name="inFeverModeFactor"		type="float"	val="$FeverModeFactor" />
+	  <var name="feverDarkeningFactor"	type="float"	val="0.5" min="0" max="1"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" 		val="mesh.positions"/>
+      <var name="inNormal" 		val="mesh.normals"/>
+	  <var name="inTangent" 	val="mesh.tangents0"/>
+	  <var name="inColors" 		val="mesh.colors"/>
+	  <var name="inUV0" 		val="mesh.uv0"/>
+    </attributes>
+	
+	<samplers>
+		<var name="diffuseMap"/>
+		<var name="normalMap"/>
+		<var name="reflectionMap"/>
+	</samplers>
+
+	<rendertarget val="default"/>
+	
+    <shader>
+      <vshader>
+        <![CDATA[
+		#define USE_FOG						
+		#define USE_VCOLOR_LM							
+
+		#ifdef HAS_NDIS
+			#define USE_NDIS //require: [float:reflectionAmount]+[float:reflectionBend]+[smp:reflectionMap]
+		#endif //HAS_NDIS
+		
+		#include "_inc_staticobjuber.vs"
+		]]>
+      </vshader>
+      <fshader>
+        <![CDATA[				
+		#define USE_FOG							
+		#define USE_VCOLOR_LM			
+		#define USE_FEVERMODE
+
+		#ifdef HAS_NDIS
+			#define USE_NDIS //require: [float:reflectionAmount]+[float:reflectionBend]+[smp:reflectionMap]
+		#endif //HAS_NDIS
+
+		#include "_inc_staticobjuber.fs"
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+
+</technique>

@@ -1,0 +1,157 @@
+<technique name="postfx_layer_radialBlur.xml" version="100">
+  <rendertargets>
+	<target name="blurBuffer" screenRatio="0.5" format="T888"/>
+  </rendertargets>
+
+  <pass name="pass0" target="GLES2.0">
+    <uniforms>
+		<var name="vpRatio" val="rendertarget.ratio.previous"/>
+		<var name="vpSize" val="rendertarget.size.previous"/>
+		<var name="shift" type="float" 	val="1"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="texture0" val="previous"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+      <blend src="one" dst="zero"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+    <rendertarget val="blurBuffer" clear="true"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+					
+				uniform highp vec2 vpRatio;
+				uniform highp vec2 vpSize;
+				uniform lowp float shift;
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+				varying highp vec2 uv3;
+				varying highp vec2 uv4;
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					
+					highp vec2 uv = inUV0;
+					highp vec2 invPixel = vpRatio * (2.0/vpSize);
+					lowp float shift2 = shift;
+					uv0 = uv * vpRatio;
+					
+					uv1 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2) * vpRatio;
+					shift2 = shift2 * 2.0;
+					uv2 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2) * vpRatio;
+					shift2 = shift2 * 1.5;
+					uv3 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2) * vpRatio;
+					shift2 = shift2 * 1.25;
+					uv4 = (uv + vec2((shift2 * 0.5),(shift2 * 0.5))) * (1.0 - shift2) * vpRatio;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+				varying highp vec2 uv3;
+				varying highp vec2 uv4;
+				
+				uniform sampler2D texture0;
+
+				void main()
+				{
+					lowp vec4 color;
+					color  = texture2D(texture0, uv0) * 0.20;
+					color += texture2D(texture0, uv1) * 0.20;
+					color += texture2D(texture0, uv2) * 0.20;
+					color += texture2D(texture0, uv3) * 0.20;
+					color += texture2D(texture0, uv4) * 0.20;
+					gl_FragColor = color;
+				}
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+
+  <pass name="combineBlurs" target="GLES2.0">
+    <uniforms>
+		<var name="vpRatio0" val="rendertarget.ratio.previous"/>
+		<var name="vpRatio1" val="rendertarget.ratio.blurBuffer"/>
+    </uniforms>
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+	  <var name="inUV0" val="mesh.uv0"/>
+    </attributes>
+	<samplers>
+		<var name="colorBuffer"     val="previous"/>
+		<var name="blurredBuffer"     val="blurBuffer"/>
+
+		<var name="maskMap"/>
+	</samplers>
+
+    <renderstate>
+      <culling val="back"/>
+      <blend src="one" dst="zero"/>
+	  <depthWrite val="false"/>
+    </renderstate>
+
+    <rendertarget val="default"/>
+    <shader>
+      <vshader>
+        <![CDATA[
+				uniform highp vec2 vpRatio0;
+				uniform highp vec2 vpRatio1;
+				attribute vec4 inPos;
+				attribute vec2 inUV0;
+				
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+
+				void main()
+				{
+					gl_Position = vec4(inPos.xyz, 1.0);
+					highp vec2 uv = inUV0;
+					
+					uv0 = uv * vpRatio0;
+					uv1 = uv * vpRatio1;
+					uv2 = uv;
+					uv2.y = 1.0 - uv2.y;
+				}
+			   ]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+				varying highp vec2 uv0;
+				varying highp vec2 uv1;
+				varying highp vec2 uv2;
+
+				uniform lowp sampler2D colorBuffer;
+				uniform lowp sampler2D blurredBuffer;
+				uniform lowp sampler2D maskMap;
+
+				void main()
+				{
+					lowp vec4 color = texture2D(colorBuffer, uv0);
+					lowp vec4 blur = texture2D(blurredBuffer, uv1);
+					lowp vec4 mk = texture2D(maskMap, uv2);
+					
+					lowp vec3 Complete = mix(color, blur, 1.0-mk.r).rgb;
+					
+					gl_FragColor.rgb = Complete;
+					//gl_FragColor.rgb = vec4(1.0,0.5,0.0,1.0);
+				}	
+			   ]]>
+      </fshader>
+    </shader>
+  </pass>
+</technique>

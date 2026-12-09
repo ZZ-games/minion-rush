@@ -1,0 +1,45 @@
+<technique name="char_fake_shadowcast.xml" version="100">
+	<pass name="pass0" target="GLES2.0">
+    <uniforms>
+      <var name="inWorldViewProjMatrix" 				val="matrix.worldviewproj"/>
+    </uniforms>
+	
+    <attributes>
+      <var name="inPos" val="mesh.positions"/>
+    </attributes>
+	
+	<samplers>
+	</samplers>
+
+	<rendertarget val="default"/>
+
+	<shader>
+      <vshader>
+        <![CDATA[
+			// char_fake_shadowcast.xml
+			attribute vec4 		inPos;
+			
+			uniform mat4 		inWorldViewProjMatrix;
+			
+			void main()
+			{
+				gl_Position = inWorldViewProjMatrix * vec4(inPos.xyz, 1.0);
+			}
+		]]>
+      </vshader>
+      <fshader>
+        <![CDATA[
+			// char_fake_shadowcast.xml
+			
+			void main()
+			{									
+				gl_FragColor 		= vec4(1.0,0.5,0.0,1.0);		
+			}
+		]]>
+      </fshader>
+    </shader>
+  </pass>
+  
+      #include "_inc_shadowmap.pass"
+	  
+</technique>

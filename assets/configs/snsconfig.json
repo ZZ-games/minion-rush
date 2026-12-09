@@ -1,0 +1,26 @@
+{
+	"snsConfig": {
+		"Win32": {
+			"Ldap": 1,
+			"Facebook": {
+				"appID": "134079133419718",
+				"appSecret": "<appSecret>"
+			}
+		},
+		"iPhone": {
+			"Facebook": 1,
+			"GameCenter": 1,
+			"AppleSignIn": 1
+		},
+		"AppleTV": {
+			"GameCenter": 1
+		},
+		"Android": {
+			"Facebook": {
+				"appID": "134079133419718",
+				"gameExtension": "dme2"
+			},
+			"GameAPI" : 1
+		}
+	}
+}
