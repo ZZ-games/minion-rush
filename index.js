@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmph9hkkpz0.js
+// include: C:\Users\Light\AppData\Local\Temp\tmplmqa4_d8.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmph9hkkpz0.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmplmqa4_d8.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-09 00:24:45");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-09 07:58:02");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -556,7 +556,7 @@ function initMemory() {
       // https://github.com/emscripten-core/emscripten/issues/14130
       // And in the pthreads case we definitely need to emit a maximum. So
       // always emit one.
-      "maximum": 65536,
+      "maximum": 32768,
       "shared": true
     });
   }
@@ -695,7 +695,6 @@ async function createWasm() {
   // performing other necessary setup
   function receiveInstance(instance, module) {
     wasmExports = instance.exports;
-    wasmExports = applySignatureConversions(wasmExports);
     registerTLSInit(wasmExports["_emscripten_tls_init"]);
     assignWasmExports(wasmExports);
     // We now have the Wasm module loaded up, keep a reference to the compiled module so we can post it to the workers.
@@ -850,16 +849,16 @@ var stackAlloc = sz => __emscripten_stack_alloc(sz);
   var bufSize = 8 * callArgs.length * 2;
   var sp = stackSave();
   var args = stackAlloc(bufSize);
-  var b = ((args) >>> 3);
+  var b = ((args) >> 3);
   for (var arg of callArgs) {
     if (typeof arg === "bigint") {
       // The prefix is non-zero to indicate a bigint.
-      (growMemViews(), HEAP64)[b++ >>> 0] = 1n;
-      (growMemViews(), HEAP64)[b++ >>> 0] = arg;
+      (growMemViews(), HEAP64)[b++] = 1n;
+      (growMemViews(), HEAP64)[b++] = arg;
     } else {
       // The prefix is zero to indicate a JS Number.
-      (growMemViews(), HEAP64)[b++ >>> 0] = 0n;
-      (growMemViews(), HEAPF64)[b++ >>> 0] = arg;
+      (growMemViews(), HEAP64)[b++] = 0n;
+      (growMemViews(), HEAPF64)[b++] = arg;
     }
   }
   var rtn = __emscripten_run_js_on_main_thread(funcIndex, emAsmAddr, bufSize, args, proxyMode);
@@ -945,7 +944,7 @@ var PThread = {
   },
   clearMailboxAwait: pthread_ptr => {
     if (!waitAsyncPolyfilled) {
-      Atomics.notify((growMemViews(), HEAP32), ((pthread_ptr) >>> 2));
+      Atomics.notify((growMemViews(), HEAP32), ((pthread_ptr) >> 2));
     }
   },
   terminateRuntime: () => {
@@ -1112,8 +1111,8 @@ var addOnPostRun = cb => onPostRuns.push(cb);
 /** @type {!Uint32Array} */ var HEAPU32;
 
 function establishStackSpace(pthread_ptr) {
-  var stackHigh = (growMemViews(), HEAPU32)[(((pthread_ptr) + (48)) >>> 2) >>> 0];
-  var stackSize = (growMemViews(), HEAPU32)[(((pthread_ptr) + (52)) >>> 2) >>> 0];
+  var stackHigh = (growMemViews(), HEAPU32)[(((pthread_ptr) + (48)) >> 2)];
+  var stackSize = (growMemViews(), HEAPU32)[(((pthread_ptr) + (52)) >> 2)];
   var stackLow = stackHigh - stackSize;
   // Set stack limits used by `emscripten/stack.h` function.  These limits are
   // cached in wasm-side globals to make checks as fast as possible.
@@ -1180,17 +1179,7 @@ function pthreadCreateProxied(pthread_ptr, attr, startRoutine, arg) {
 
 var _emscripten_has_threading_support = () => !!globalThis.SharedArrayBuffer;
 
-var INT53_MAX = 9007199254740992;
-
-var INT53_MIN = -9007199254740992;
-
-var bigintToI53Checked = num => (num < INT53_MIN || num > INT53_MAX) ? NaN : Number(num);
-
-function ___pthread_create_js(pthread_ptr, attr, startRoutine, arg) {
-  pthread_ptr >>>= 0;
-  attr >>>= 0;
-  startRoutine >>>= 0;
-  arg >>>= 0;
+var ___pthread_create_js = (pthread_ptr, attr, startRoutine, arg) => {
   if (!_emscripten_has_threading_support()) {
     return 6;
   }
@@ -1225,7 +1214,7 @@ function ___pthread_create_js(pthread_ptr, attr, startRoutine, arg) {
   // We are the main thread, so we have the pthread warmup pool in this
   // thread and can fire off JS thread creation directly ourselves.
   return spawnThread(threadParams);
-}
+};
 
 var PATH = {
   isAbs: path => path.charAt(0) === "/",
@@ -1381,7 +1370,6 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder;
    * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
    * @return {string}
    */ var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
-  idx >>>= 0;
   var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
   // When using conditional TextDecoder, skip it for short strings as the overhead of the native call is not worth it.
   if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
@@ -1445,7 +1433,6 @@ var lengthBytesUTF8 = str => {
 };
 
 var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
-  outIdx >>>= 0;
   // Parameter maxBytesToWrite is not optional. Negative values, 0, null,
   // undefined and false each don't write out any bytes.
   if (!(maxBytesToWrite > 0)) return 0;
@@ -1459,29 +1446,29 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
     var u = str.codePointAt(i);
     if (u <= 127) {
       if (outIdx >= endIdx) break;
-      heap[outIdx++ >>> 0] = u;
+      heap[outIdx++] = u;
     } else if (u <= 2047) {
       if (outIdx + 1 >= endIdx) break;
-      heap[outIdx++ >>> 0] = 192 | (u >> 6);
-      heap[outIdx++ >>> 0] = 128 | (u & 63);
+      heap[outIdx++] = 192 | (u >> 6);
+      heap[outIdx++] = 128 | (u & 63);
     } else if (u <= 65535) {
       if (outIdx + 2 >= endIdx) break;
-      heap[outIdx++ >>> 0] = 224 | (u >> 12);
-      heap[outIdx++ >>> 0] = 128 | ((u >> 6) & 63);
-      heap[outIdx++ >>> 0] = 128 | (u & 63);
+      heap[outIdx++] = 224 | (u >> 12);
+      heap[outIdx++] = 128 | ((u >> 6) & 63);
+      heap[outIdx++] = 128 | (u & 63);
     } else {
       if (outIdx + 3 >= endIdx) break;
-      heap[outIdx++ >>> 0] = 240 | (u >> 18);
-      heap[outIdx++ >>> 0] = 128 | ((u >> 12) & 63);
-      heap[outIdx++ >>> 0] = 128 | ((u >> 6) & 63);
-      heap[outIdx++ >>> 0] = 128 | (u & 63);
+      heap[outIdx++] = 240 | (u >> 18);
+      heap[outIdx++] = 128 | ((u >> 12) & 63);
+      heap[outIdx++] = 128 | ((u >> 6) & 63);
+      heap[outIdx++] = 128 | (u & 63);
       // Gotcha: if codePoint is over 0xFFFF, it is represented as a surrogate pair in UTF-16.
       // We need to manually skip over the second code unit for correct iteration.
       i++;
     }
   }
   // Null-terminate the pointer to the buffer.
-  heap[outIdx >>> 0] = 0;
+  heap[outIdx] = 0;
   return outIdx - startIdx;
 };
 
@@ -1946,7 +1933,7 @@ var MEMFS = {
               contents = Array.prototype.slice.call(contents, position, position + length);
             }
           }
-          (growMemViews(), HEAP8).set(contents, ptr >>> 0);
+          (growMemViews(), HEAP8).set(contents, ptr);
         }
       }
       return {
@@ -3740,10 +3727,8 @@ var FS = {
    *   string will cut short at that byte index.
    * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
    * @return {string}
-   */ var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
-  ptr >>>= 0;
-  return ptr ? UTF8ArrayToString((growMemViews(), HEAPU8), ptr, maxBytesToRead, ignoreNul) : "";
-};
+   */ var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => ptr ? UTF8ArrayToString((growMemViews(), 
+HEAPU8), ptr, maxBytesToRead, ignoreNul) : "";
 
 var SYSCALLS = {
   currentUmask: 18,
@@ -3768,39 +3753,39 @@ var SYSCALLS = {
     return dir + "/" + path;
   },
   writeStat(buf, stat) {
-    (growMemViews(), HEAPU32)[((buf) >>> 2) >>> 0] = stat.dev;
-    (growMemViews(), HEAPU32)[(((buf) + (4)) >>> 2) >>> 0] = stat.mode;
-    (growMemViews(), HEAPU32)[(((buf) + (8)) >>> 2) >>> 0] = stat.nlink;
-    (growMemViews(), HEAPU32)[(((buf) + (12)) >>> 2) >>> 0] = stat.uid;
-    (growMemViews(), HEAPU32)[(((buf) + (16)) >>> 2) >>> 0] = stat.gid;
-    (growMemViews(), HEAPU32)[(((buf) + (20)) >>> 2) >>> 0] = stat.rdev;
-    (growMemViews(), HEAP64)[(((buf) + (24)) >>> 3) >>> 0] = BigInt(stat.size);
-    (growMemViews(), HEAP32)[(((buf) + (32)) >>> 2) >>> 0] = 4096;
-    (growMemViews(), HEAP32)[(((buf) + (36)) >>> 2) >>> 0] = stat.blocks;
+    (growMemViews(), HEAPU32)[((buf) >> 2)] = stat.dev;
+    (growMemViews(), HEAPU32)[(((buf) + (4)) >> 2)] = stat.mode;
+    (growMemViews(), HEAPU32)[(((buf) + (8)) >> 2)] = stat.nlink;
+    (growMemViews(), HEAPU32)[(((buf) + (12)) >> 2)] = stat.uid;
+    (growMemViews(), HEAPU32)[(((buf) + (16)) >> 2)] = stat.gid;
+    (growMemViews(), HEAPU32)[(((buf) + (20)) >> 2)] = stat.rdev;
+    (growMemViews(), HEAP64)[(((buf) + (24)) >> 3)] = BigInt(stat.size);
+    (growMemViews(), HEAP32)[(((buf) + (32)) >> 2)] = 4096;
+    (growMemViews(), HEAP32)[(((buf) + (36)) >> 2)] = stat.blocks;
     var atime = stat.atime.getTime();
     var mtime = stat.mtime.getTime();
     var ctime = stat.ctime.getTime();
-    (growMemViews(), HEAP64)[(((buf) + (40)) >>> 3) >>> 0] = BigInt(Math.floor(atime / 1e3));
-    (growMemViews(), HEAPU32)[(((buf) + (48)) >>> 2) >>> 0] = (atime % 1e3) * 1e3 * 1e3;
-    (growMemViews(), HEAP64)[(((buf) + (56)) >>> 3) >>> 0] = BigInt(Math.floor(mtime / 1e3));
-    (growMemViews(), HEAPU32)[(((buf) + (64)) >>> 2) >>> 0] = (mtime % 1e3) * 1e3 * 1e3;
-    (growMemViews(), HEAP64)[(((buf) + (72)) >>> 3) >>> 0] = BigInt(Math.floor(ctime / 1e3));
-    (growMemViews(), HEAPU32)[(((buf) + (80)) >>> 2) >>> 0] = (ctime % 1e3) * 1e3 * 1e3;
-    (growMemViews(), HEAP64)[(((buf) + (88)) >>> 3) >>> 0] = BigInt(stat.ino);
+    (growMemViews(), HEAP64)[(((buf) + (40)) >> 3)] = BigInt(Math.floor(atime / 1e3));
+    (growMemViews(), HEAPU32)[(((buf) + (48)) >> 2)] = (atime % 1e3) * 1e3 * 1e3;
+    (growMemViews(), HEAP64)[(((buf) + (56)) >> 3)] = BigInt(Math.floor(mtime / 1e3));
+    (growMemViews(), HEAPU32)[(((buf) + (64)) >> 2)] = (mtime % 1e3) * 1e3 * 1e3;
+    (growMemViews(), HEAP64)[(((buf) + (72)) >> 3)] = BigInt(Math.floor(ctime / 1e3));
+    (growMemViews(), HEAPU32)[(((buf) + (80)) >> 2)] = (ctime % 1e3) * 1e3 * 1e3;
+    (growMemViews(), HEAP64)[(((buf) + (88)) >> 3)] = BigInt(stat.ino);
     return 0;
   },
   writeStatFs(buf, stats) {
-    (growMemViews(), HEAPU32)[(((buf) + (4)) >>> 2) >>> 0] = stats.bsize;
-    (growMemViews(), HEAPU32)[(((buf) + (60)) >>> 2) >>> 0] = stats.bsize;
-    (growMemViews(), HEAP64)[(((buf) + (8)) >>> 3) >>> 0] = BigInt(stats.blocks);
-    (growMemViews(), HEAP64)[(((buf) + (16)) >>> 3) >>> 0] = BigInt(stats.bfree);
-    (growMemViews(), HEAP64)[(((buf) + (24)) >>> 3) >>> 0] = BigInt(stats.bavail);
-    (growMemViews(), HEAP64)[(((buf) + (32)) >>> 3) >>> 0] = BigInt(stats.files);
-    (growMemViews(), HEAP64)[(((buf) + (40)) >>> 3) >>> 0] = BigInt(stats.ffree);
-    (growMemViews(), HEAPU32)[(((buf) + (48)) >>> 2) >>> 0] = stats.fsid;
-    (growMemViews(), HEAPU32)[(((buf) + (64)) >>> 2) >>> 0] = stats.flags;
+    (growMemViews(), HEAPU32)[(((buf) + (4)) >> 2)] = stats.bsize;
+    (growMemViews(), HEAPU32)[(((buf) + (60)) >> 2)] = stats.bsize;
+    (growMemViews(), HEAP64)[(((buf) + (8)) >> 3)] = BigInt(stats.blocks);
+    (growMemViews(), HEAP64)[(((buf) + (16)) >> 3)] = BigInt(stats.bfree);
+    (growMemViews(), HEAP64)[(((buf) + (24)) >> 3)] = BigInt(stats.bavail);
+    (growMemViews(), HEAP64)[(((buf) + (32)) >> 3)] = BigInt(stats.files);
+    (growMemViews(), HEAP64)[(((buf) + (40)) >> 3)] = BigInt(stats.ffree);
+    (growMemViews(), HEAPU32)[(((buf) + (48)) >> 2)] = stats.fsid;
+    (growMemViews(), HEAPU32)[(((buf) + (64)) >> 2)] = stats.flags;
     // ST_NOSUID
-    (growMemViews(), HEAPU32)[(((buf) + (56)) >>> 2) >>> 0] = stats.namelen;
+    (growMemViews(), HEAPU32)[(((buf) + (56)) >> 2)] = stats.namelen;
   },
   doMsync(addr, stream, len, flags, offset) {
     if (!FS.isFile(stream.node.mode)) {
@@ -3810,7 +3795,7 @@ var SYSCALLS = {
       // MAP_PRIVATE calls need not to be synced back to underlying fs
       return 0;
     }
-    var buffer = (growMemViews(), HEAPU8).subarray(addr >>> 0, addr + len >>> 0);
+    var buffer = (growMemViews(), HEAPU8).subarray(addr, addr + len);
     FS.msync(stream, buffer, offset, len, flags);
   },
   getStreamFromFD(fd) {
@@ -3826,7 +3811,6 @@ var SYSCALLS = {
 
 function ___syscall_chdir(path) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(3, 0, 1, path);
-  path >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     FS.chdir(path);
@@ -3871,7 +3855,6 @@ function ___syscall_dup3(fd, newfd, flags) {
 
 function ___syscall_faccessat(dirfd, path, amode, flags) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(6, 0, 1, dirfd, path, amode, flags);
-  path >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
@@ -3902,7 +3885,7 @@ function ___syscall_faccessat(dirfd, path, amode, flags) {
 
 var syscallGetVarargI = () => {
   // the `+` prepended here is necessary to convince the JSCompiler that varargs is indeed a number.
-  var ret = (growMemViews(), HEAP32)[((+SYSCALLS.varargs) >>> 2) >>> 0];
+  var ret = (growMemViews(), HEAP32)[((+SYSCALLS.varargs) >> 2)];
   SYSCALLS.varargs += 4;
   return ret;
 };
@@ -3913,7 +3896,6 @@ var syscallGetVarargP = syscallGetVarargI;
 
 function ___syscall_fcntl64(fd, cmd, varargs) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(7, 0, 1, fd, cmd, varargs);
-  varargs >>>= 0;
   SYSCALLS.varargs = varargs;
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
@@ -3953,7 +3935,7 @@ function ___syscall_fcntl64(fd, cmd, varargs) {
         var arg = syscallGetVarargP();
         var offset = 0;
         // We're always unlocked.
-        (growMemViews(), HEAP16)[(((arg) + (offset)) >>> 1) >>> 0] = 2;
+        (growMemViews(), HEAP16)[(((arg) + (offset)) >> 1)] = 2;
         return 0;
       }
 
@@ -3974,7 +3956,6 @@ function ___syscall_fcntl64(fd, cmd, varargs) {
 
 function ___syscall_fstat64(fd, buf) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(8, 0, 1, fd, buf);
-  buf >>>= 0;
   try {
     return SYSCALLS.writeStat(buf, FS.fstat(fd));
   } catch (e) {
@@ -3982,6 +3963,12 @@ function ___syscall_fstat64(fd, buf) {
     return -e.errno;
   }
 }
+
+var INT53_MAX = 9007199254740992;
+
+var INT53_MIN = -9007199254740992;
+
+var bigintToI53Checked = num => (num < INT53_MIN || num > INT53_MAX) ? NaN : Number(num);
 
 function ___syscall_ftruncate64(fd, length) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(9, 0, 1, fd, length);
@@ -4001,8 +3988,6 @@ HEAPU8), outPtr, maxBytesToWrite);
 
 function ___syscall_getcwd(buf, size) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(10, 0, 1, buf, size);
-  buf >>>= 0;
-  size >>>= 0;
   try {
     if (!size) return -28;
     var cwd = FS.cwd();
@@ -4018,8 +4003,6 @@ function ___syscall_getcwd(buf, size) {
 
 function ___syscall_getdents64(fd, dirp, count) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(11, 0, 1, fd, dirp, count);
-  dirp >>>= 0;
-  count >>>= 0;
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     stream.getdents ||= FS.readdir(stream.path);
@@ -4059,10 +4042,10 @@ function ___syscall_getdents64(fd, dirp, count) {
         FS.isLink(child.mode) ? 10 : // symbolic link.
         8;
       }
-      (growMemViews(), HEAP64)[((dirp + pos) >>> 3) >>> 0] = BigInt(id);
-      (growMemViews(), HEAP64)[(((dirp + pos) + (8)) >>> 3) >>> 0] = BigInt((idx + 1) * struct_size);
-      (growMemViews(), HEAP16)[(((dirp + pos) + (16)) >>> 1) >>> 0] = 280;
-      (growMemViews(), HEAP8)[(dirp + pos) + (18) >>> 0] = type;
+      (growMemViews(), HEAP64)[((dirp + pos) >> 3)] = BigInt(id);
+      (growMemViews(), HEAP64)[(((dirp + pos) + (8)) >> 3)] = BigInt((idx + 1) * struct_size);
+      (growMemViews(), HEAP16)[(((dirp + pos) + (16)) >> 1)] = 280;
+      (growMemViews(), HEAP8)[(dirp + pos) + (18)] = type;
       stringToUTF8(name, dirp + pos + 19, 256);
       pos += struct_size;
     }
@@ -4076,7 +4059,6 @@ function ___syscall_getdents64(fd, dirp, count) {
 
 function ___syscall_ioctl(fd, op, varargs) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, fd, op, varargs);
-  varargs >>>= 0;
   SYSCALLS.varargs = varargs;
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
@@ -4093,12 +4075,12 @@ function ___syscall_ioctl(fd, op, varargs) {
         if (stream.tty.ops.ioctl_tcgets) {
           var termios = stream.tty.ops.ioctl_tcgets(stream);
           var argp = syscallGetVarargP();
-          (growMemViews(), HEAP32)[((argp) >>> 2) >>> 0] = termios.c_iflag || 0;
-          (growMemViews(), HEAP32)[(((argp) + (4)) >>> 2) >>> 0] = termios.c_oflag || 0;
-          (growMemViews(), HEAP32)[(((argp) + (8)) >>> 2) >>> 0] = termios.c_cflag || 0;
-          (growMemViews(), HEAP32)[(((argp) + (12)) >>> 2) >>> 0] = termios.c_lflag || 0;
+          (growMemViews(), HEAP32)[((argp) >> 2)] = termios.c_iflag || 0;
+          (growMemViews(), HEAP32)[(((argp) + (4)) >> 2)] = termios.c_oflag || 0;
+          (growMemViews(), HEAP32)[(((argp) + (8)) >> 2)] = termios.c_cflag || 0;
+          (growMemViews(), HEAP32)[(((argp) + (12)) >> 2)] = termios.c_lflag || 0;
           for (var i = 0; i < 32; i++) {
-            (growMemViews(), HEAP8)[(argp + i) + (17) >>> 0] = termios.c_cc[i] || 0;
+            (growMemViews(), HEAP8)[(argp + i) + (17)] = termios.c_cc[i] || 0;
           }
           return 0;
         }
@@ -4120,13 +4102,13 @@ function ___syscall_ioctl(fd, op, varargs) {
         if (!stream.tty) return -59;
         if (stream.tty.ops.ioctl_tcsets) {
           var argp = syscallGetVarargP();
-          var c_iflag = (growMemViews(), HEAP32)[((argp) >>> 2) >>> 0];
-          var c_oflag = (growMemViews(), HEAP32)[(((argp) + (4)) >>> 2) >>> 0];
-          var c_cflag = (growMemViews(), HEAP32)[(((argp) + (8)) >>> 2) >>> 0];
-          var c_lflag = (growMemViews(), HEAP32)[(((argp) + (12)) >>> 2) >>> 0];
+          var c_iflag = (growMemViews(), HEAP32)[((argp) >> 2)];
+          var c_oflag = (growMemViews(), HEAP32)[(((argp) + (4)) >> 2)];
+          var c_cflag = (growMemViews(), HEAP32)[(((argp) + (8)) >> 2)];
+          var c_lflag = (growMemViews(), HEAP32)[(((argp) + (12)) >> 2)];
           var c_cc = [];
           for (var i = 0; i < 32; i++) {
-            c_cc.push((growMemViews(), HEAP8)[(argp + i) + (17) >>> 0]);
+            c_cc.push((growMemViews(), HEAP8)[(argp + i) + (17)]);
           }
           return stream.tty.ops.ioctl_tcsets(stream.tty, op, {
             c_iflag,
@@ -4143,7 +4125,7 @@ function ___syscall_ioctl(fd, op, varargs) {
       {
         if (!stream.tty) return -59;
         var argp = syscallGetVarargP();
-        (growMemViews(), HEAP32)[((argp) >>> 2) >>> 0] = 0;
+        (growMemViews(), HEAP32)[((argp) >> 2)] = 0;
         return 0;
       }
 
@@ -4168,8 +4150,8 @@ function ___syscall_ioctl(fd, op, varargs) {
         if (stream.tty.ops.ioctl_tiocgwinsz) {
           var winsize = stream.tty.ops.ioctl_tiocgwinsz(stream.tty);
           var argp = syscallGetVarargP();
-          (growMemViews(), HEAP16)[((argp) >>> 1) >>> 0] = winsize[0];
-          (growMemViews(), HEAP16)[(((argp) + (2)) >>> 1) >>> 0] = winsize[1];
+          (growMemViews(), HEAP16)[((argp) >> 1)] = winsize[0];
+          (growMemViews(), HEAP16)[(((argp) + (2)) >> 1)] = winsize[1];
         }
         return 0;
       }
@@ -4200,8 +4182,6 @@ function ___syscall_ioctl(fd, op, varargs) {
 
 function ___syscall_lstat64(path, buf) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, path, buf);
-  path >>>= 0;
-  buf >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     return SYSCALLS.writeStat(buf, FS.lstat(path));
@@ -4213,7 +4193,6 @@ function ___syscall_lstat64(path, buf) {
 
 function ___syscall_mkdirat(dirfd, path, mode) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 0, 1, dirfd, path, mode);
-  path >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
@@ -4228,8 +4207,6 @@ function ___syscall_mkdirat(dirfd, path, mode) {
 
 function ___syscall_newfstatat(dirfd, path, buf, flags) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 0, 1, dirfd, path, buf, flags);
-  path >>>= 0;
-  buf >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     var nofollow = flags & 256;
@@ -4245,8 +4222,6 @@ function ___syscall_newfstatat(dirfd, path, buf, flags) {
 
 function ___syscall_openat(dirfd, path, flags, varargs) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 0, 1, dirfd, path, flags, varargs);
-  path >>>= 0;
-  varargs >>>= 0;
   SYSCALLS.varargs = varargs;
   try {
     path = SYSCALLS.getStr(path);
@@ -4274,10 +4249,10 @@ var pollOne = (fd, events) => {
 var doPollSync = (fds, nfds) => {
   var count = 0;
   for (var i = 0, pollfd = fds; i < nfds; i++, pollfd += 8) {
-    var revents = pollOne((growMemViews(), HEAP32)[((pollfd) >>> 2) >>> 0], (growMemViews(), 
-    HEAP16)[(((pollfd) + (4)) >>> 1) >>> 0]);
+    var revents = pollOne((growMemViews(), HEAP32)[((pollfd) >> 2)], (growMemViews(), 
+    HEAP16)[(((pollfd) + (4)) >> 1)]);
     if (revents) count++;
-    (growMemViews(), HEAP16)[(((pollfd) + (6)) >>> 1) >>> 0] = revents;
+    (growMemViews(), HEAP16)[(((pollfd) + (6)) >> 1)] = revents;
   }
   return count;
 };
@@ -4289,10 +4264,10 @@ var doPollAsync = (fds, nfds, timeout) => new Promise(resolve => {
   function derive() {
     var count = 0;
     for (var i = 0, pollfd = fds; i < nfds; i++, pollfd += 8) {
-      var revents = pollOne((growMemViews(), HEAP32)[((pollfd) >>> 2) >>> 0], (growMemViews(), 
-      HEAP16)[(((pollfd) + (4)) >>> 1) >>> 0]);
+      var revents = pollOne((growMemViews(), HEAP32)[((pollfd) >> 2)], (growMemViews(), 
+      HEAP16)[(((pollfd) + (4)) >> 1)]);
       if (revents) count++;
-      (growMemViews(), HEAP16)[(((pollfd) + (6)) >>> 1) >>> 0] = revents;
+      (growMemViews(), HEAP16)[(((pollfd) + (6)) >> 1)] = revents;
     }
     return count;
   }
@@ -4313,7 +4288,7 @@ var doPollAsync = (fds, nfds, timeout) => new Promise(resolve => {
       if (c) finish(c);
     }
     for (var i = 0, pollfd = fds; i < nfds; i++, pollfd += 8) {
-      var stream = FS.getStream((growMemViews(), HEAP32)[((pollfd) >>> 2) >>> 0]);
+      var stream = FS.getStream((growMemViews(), HEAP32)[((pollfd) >> 2)]);
       if (stream) regs.push(stream.node.addListener(recheck));
     }
     if (timeout > 0) timer = setTimeout(() => finish(0), timeout);
@@ -4322,7 +4297,6 @@ var doPollAsync = (fds, nfds, timeout) => new Promise(resolve => {
 
 function ___syscall_poll(fds, nfds, timeout) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 0, 2, fds, nfds, timeout);
-  fds >>>= 0;
   try {
     const isAsyncContext = PThread.currentProxiedOperationCallerThread;
     // When proxied from a worker (PTHREADS) or able to suspend (ASYNCIFY/JSPI),
@@ -4342,7 +4316,6 @@ function ___syscall_poll(fds, nfds, timeout) {
 
 function ___syscall_poll_nonblocking(fds, nfds) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fds, nfds);
-  fds >>>= 0;
   try {
     return doPollSync(fds, nfds);
   } catch (e) {
@@ -4353,20 +4326,17 @@ function ___syscall_poll_nonblocking(fds, nfds) {
 
 function ___syscall_readlinkat(dirfd, path, buf, bufsize) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 0, 1, dirfd, path, buf, bufsize);
-  path >>>= 0;
-  buf >>>= 0;
-  bufsize >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
     if (bufsize <= 0) return -28;
     var ret = FS.readlink(path);
     var len = Math.min(bufsize, lengthBytesUTF8(ret));
-    var endChar = (growMemViews(), HEAP8)[buf + len >>> 0];
+    var endChar = (growMemViews(), HEAP8)[buf + len];
     stringToUTF8(ret, buf, bufsize + 1);
     // readlink is one of the rare functions that write out a C string, but does never append a null to the output buffer(!)
     // stringToUTF8() always appends a null byte, so restore the character under the null byte after the write.
-    (growMemViews(), HEAP8)[buf + len >>> 0] = endChar;
+    (growMemViews(), HEAP8)[buf + len] = endChar;
     return len;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -4376,8 +4346,6 @@ function ___syscall_readlinkat(dirfd, path, buf, bufsize) {
 
 function ___syscall_renameat(olddirfd, oldpath, newdirfd, newpath) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, olddirfd, oldpath, newdirfd, newpath);
-  oldpath >>>= 0;
-  newpath >>>= 0;
   try {
     oldpath = SYSCALLS.getStr(oldpath);
     newpath = SYSCALLS.getStr(newpath);
@@ -4393,7 +4361,6 @@ function ___syscall_renameat(olddirfd, oldpath, newdirfd, newpath) {
 
 function ___syscall_rmdir(path) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(21, 0, 1, path);
-  path >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     FS.rmdir(path);
@@ -4406,8 +4373,6 @@ function ___syscall_rmdir(path) {
 
 function ___syscall_stat64(path, buf) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(22, 0, 1, path, buf);
-  path >>>= 0;
-  buf >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     return SYSCALLS.writeStat(buf, FS.stat(path));
@@ -4429,8 +4394,7 @@ function ___syscall_umask(mask) {
   }
 }
 
-function ___syscall_uname(buf) {
-  buf >>>= 0;
+var ___syscall_uname = buf => {
   if (!buf) {
     return -21;
   }
@@ -4441,11 +4405,10 @@ function ___syscall_uname(buf) {
   copyString(195, "#1");
   copyString(260, "wasm32");
   return 0;
-}
+};
 
 function ___syscall_unlinkat(dirfd, path, flags) {
   if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(24, 0, 1, dirfd, path, flags);
-  path >>>= 0;
   try {
     path = SYSCALLS.getStr(path);
     path = SYSCALLS.calculateAt(dirfd, path);
@@ -4465,8 +4428,7 @@ function ___syscall_unlinkat(dirfd, path, flags) {
 
 var __abort_js = () => abort("");
 
-function __emscripten_init_main_thread_js(tb) {
-  tb >>>= 0;
+var __emscripten_init_main_thread_js = tb => {
   var can_block = !ENVIRONMENT_IS_WEB;
   // Feature detect whether the main thread can block.
   try {
@@ -4478,7 +4440,7 @@ function __emscripten_init_main_thread_js(tb) {
   // to access this value will read the wrong value, but that is UB anyway.
   __emscripten_thread_init(tb, /*is_main=*/ !ENVIRONMENT_IS_WORKER, /*is_runtime=*/ 1, can_block, /*default_stacksize=*/ 4194304, /*start_profiling=*/ false);
   PThread.threadInitTLS();
-}
+};
 
 var handleException = e => {
   // Certain exception types we do not treat as errors since they are used for
@@ -4522,8 +4484,7 @@ var callUserCallback = (func, ...args) => {
   }
 };
 
-function __emscripten_thread_mailbox_await(pthread_ptr) {
-  pthread_ptr >>>= 0;
+var __emscripten_thread_mailbox_await = pthread_ptr => {
   if (!waitAsyncPolyfilled) {
     // Wait on the pthread's initial self-pointer field because it is easy and
     // safe to access from sending threads that need to notify the waiting
@@ -4531,12 +4492,12 @@ function __emscripten_thread_mailbox_await(pthread_ptr) {
     // Note: Under wasm64 only the low 32-bit of the pthread_ptr are
     // read/compared here, but we don't actually care about the exact values
     // here as long as they match.
-    var wait = Atomics.waitAsync((growMemViews(), HEAP32), ((pthread_ptr) >>> 2), pthread_ptr);
+    var wait = Atomics.waitAsync((growMemViews(), HEAP32), ((pthread_ptr) >> 2), pthread_ptr);
     wait.value.then(checkMailbox);
     var waitingAsync = pthread_ptr + 112;
-    Atomics.store((growMemViews(), HEAP32), ((waitingAsync) >>> 2), 1);
+    Atomics.store((growMemViews(), HEAP32), ((waitingAsync) >> 2), 1);
   }
-}
+};
 
 var checkMailbox = () => {
   // checkMailbox can be called after the pthread has shut down. See
@@ -4556,9 +4517,7 @@ var checkMailbox = () => {
   });
 };
 
-function __emscripten_notify_mailbox_postmessage(targetThread, currThreadId) {
-  targetThread >>>= 0;
-  currThreadId >>>= 0;
+var __emscripten_notify_mailbox_postmessage = (targetThread, currThreadId) => {
   if (targetThread == currThreadId) {
     setTimeout(checkMailbox);
   } else if (ENVIRONMENT_IS_PTHREAD) {
@@ -4575,7 +4534,7 @@ function __emscripten_notify_mailbox_postmessage(targetThread, currThreadId) {
       cmd: 4
     });
   }
-}
+};
 
 var GLctx;
 
@@ -4609,7 +4568,10 @@ var registerPreMainLoop = f => {
 };
 
 var webglBufferSubData = (target, offset, size, data, src = (growMemViews(), HEAPU8)) => {
-  GLctx.bufferSubData(target, offset, src.subarray(data, data + size));
+  if (true) {
+    size && GLctx.bufferSubData(target, offset, src, data, size);
+    return;
+  }
 };
 
 var GL = {
@@ -4661,7 +4623,7 @@ var GL = {
       } else {
         GL.recordError(1282);
       }
-      (growMemViews(), HEAP32)[(((buffers) + (i * 4)) >>> 2) >>> 0] = id;
+      (growMemViews(), HEAP32)[(((buffers) + (i * 4)) >> 2)] = id;
     }
   },
   MAX_TEMP_BUFFER_SIZE: 2097152,
@@ -4764,8 +4726,8 @@ var GL = {
   getSource: (shader, count, string, length) => {
     var source = "";
     for (var i = 0; i < count; ++i) {
-      var len = length ? (growMemViews(), HEAPU32)[(((length) + (i * 4)) >>> 2) >>> 0] : undefined;
-      source += UTF8ToString((growMemViews(), HEAPU32)[(((string) + (i * 4)) >>> 2) >>> 0], len);
+      var len = length ? (growMemViews(), HEAPU32)[(((length) + (i * 4)) >> 2)] : undefined;
+      source += UTF8ToString((growMemViews(), HEAPU32)[(((string) + (i * 4)) >> 2)], len);
     }
     return source;
   },
@@ -4999,7 +4961,7 @@ var GL = {
     // with pthreads a context is a location in memory with some synchronized
     // data between threads
     var handle = _malloc(8);
-    (growMemViews(), HEAPU32)[(((handle) + (4)) >>> 2) >>> 0] = _pthread_self();
+    (growMemViews(), HEAPU32)[(((handle) + (4)) >> 2)] = _pthread_self();
     // the thread pointer of the thread that owns the control of the context
     var context = {
       handle,
@@ -5104,27 +5066,22 @@ var __emscripten_proxied_gl_context_activated_from_main_browser_thread = context
 
 var proxiedJSCallArgs = [];
 
-function __emscripten_receive_on_main_thread_js(funcIndex, emAsmAddr, callingThread, bufSize, args, ctx, ctxArgs) {
-  emAsmAddr >>>= 0;
-  callingThread >>>= 0;
-  args >>>= 0;
-  ctx >>>= 0;
-  ctxArgs >>>= 0;
+var __emscripten_receive_on_main_thread_js = (funcIndex, emAsmAddr, callingThread, bufSize, args, ctx, ctxArgs) => {
   // Sometimes we need to backproxy events to the calling thread (e.g.
   // HTML5 DOM events handlers such as
   // emscripten_set_mousemove_callback()), so keep track in a globally
   // accessible variable about the thread that initiated the proxying.
   proxiedJSCallArgs.length = 0;
-  var b = ((args) >>> 3);
-  var end = ((args + bufSize) >>> 3);
+  var b = ((args) >> 3);
+  var end = ((args + bufSize) >> 3);
   while (b < end) {
     var arg;
-    if ((growMemViews(), HEAP64)[b++ >>> 0]) {
+    if ((growMemViews(), HEAP64)[b++]) {
       // It's a BigInt.
-      arg = (growMemViews(), HEAP64)[b++ >>> 0];
+      arg = (growMemViews(), HEAP64)[b++];
     } else {
       // It's a Number.
-      arg = (growMemViews(), HEAPF64)[b++ >>> 0];
+      arg = (growMemViews(), HEAPF64)[b++];
     }
     proxiedJSCallArgs.push(arg);
   }
@@ -5139,10 +5096,9 @@ function __emscripten_receive_on_main_thread_js(funcIndex, emAsmAddr, callingThr
     return;
   }
   return rtn;
-}
+};
 
-function __emscripten_thread_cleanup(thread) {
-  thread >>>= 0;
+var __emscripten_thread_cleanup = thread => {
   // Called when a thread needs to be cleaned up so it can be reused.
   // A thread is considered reusable when it either returns from its
   // entry point, calls pthread_exit, or acts upon a cancellation.
@@ -5152,10 +5108,9 @@ function __emscripten_thread_cleanup(thread) {
     cmd: 6,
     thread
   });
-}
+};
 
-function __emscripten_thread_set_strongref(thread) {
-  thread >>>= 0;
+var __emscripten_thread_set_strongref = thread => {
   // Called when a thread needs to be strongly referenced.
   // Currently only used for:
   // - keeping the "main" thread alive in PROXY_TO_PTHREAD mode;
@@ -5169,25 +5124,24 @@ function __emscripten_thread_set_strongref(thread) {
     // `unref` it.
     worker.strongref = 1;
   }
-}
+};
 
 function __gmtime_js(time, tmPtr) {
   time = bigintToI53Checked(time);
-  tmPtr >>>= 0;
   var date = new Date(time * 1e3);
   if (isNaN(date.getTime())) {
     return 1;
   }
-  (growMemViews(), HEAP32)[((tmPtr) >>> 2) >>> 0] = date.getUTCSeconds();
-  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >>> 2) >>> 0] = date.getUTCMinutes();
-  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >>> 2) >>> 0] = date.getUTCHours();
-  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >>> 2) >>> 0] = date.getUTCDate();
-  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >>> 2) >>> 0] = date.getUTCMonth();
-  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >>> 2) >>> 0] = date.getUTCFullYear() - 1900;
-  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >>> 2) >>> 0] = date.getUTCDay();
+  (growMemViews(), HEAP32)[((tmPtr) >> 2)] = date.getUTCSeconds();
+  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)] = date.getUTCMinutes();
+  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >> 2)] = date.getUTCHours();
+  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)] = date.getUTCDate();
+  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >> 2)] = date.getUTCMonth();
+  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] = date.getUTCFullYear() - 1900;
+  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >> 2)] = date.getUTCDay();
   var start = Date.UTC(date.getUTCFullYear(), 0, 1, 0, 0, 0, 0);
   var yday = ((date.getTime() - start) / (1e3 * 60 * 60 * 24)) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >>> 2) >>> 0] = yday;
+  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >> 2)] = yday;
   return 0;
 }
 
@@ -5207,44 +5161,42 @@ var ydayFromDate = date => {
 
 function __localtime_js(time, tmPtr) {
   time = bigintToI53Checked(time);
-  tmPtr >>>= 0;
   var date = new Date(time * 1e3);
   if (isNaN(date.getTime())) {
     return 1;
   }
-  (growMemViews(), HEAP32)[((tmPtr) >>> 2) >>> 0] = date.getSeconds();
-  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >>> 2) >>> 0] = date.getMinutes();
-  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >>> 2) >>> 0] = date.getHours();
-  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >>> 2) >>> 0] = date.getDate();
-  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >>> 2) >>> 0] = date.getMonth();
-  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >>> 2) >>> 0] = date.getFullYear() - 1900;
-  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >>> 2) >>> 0] = date.getDay();
+  (growMemViews(), HEAP32)[((tmPtr) >> 2)] = date.getSeconds();
+  (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)] = date.getMinutes();
+  (growMemViews(), HEAP32)[(((tmPtr) + (8)) >> 2)] = date.getHours();
+  (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)] = date.getDate();
+  (growMemViews(), HEAP32)[(((tmPtr) + (16)) >> 2)] = date.getMonth();
+  (growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] = date.getFullYear() - 1900;
+  (growMemViews(), HEAP32)[(((tmPtr) + (24)) >> 2)] = date.getDay();
   var yday = ydayFromDate(date) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >>> 2) >>> 0] = yday;
-  (growMemViews(), HEAP32)[(((tmPtr) + (36)) >>> 2) >>> 0] = -(date.getTimezoneOffset() * 60);
+  (growMemViews(), HEAP32)[(((tmPtr) + (28)) >> 2)] = yday;
+  (growMemViews(), HEAP32)[(((tmPtr) + (36)) >> 2)] = -(date.getTimezoneOffset() * 60);
   // Attention: DST is in December in South, and some regions don't have DST at all.
   var start = new Date(date.getFullYear(), 0, 1);
   var summerOffset = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
   var winterOffset = start.getTimezoneOffset();
   var dst = (summerOffset != winterOffset && date.getTimezoneOffset() == Math.min(winterOffset, summerOffset)) | 0;
-  (growMemViews(), HEAP32)[(((tmPtr) + (32)) >>> 2) >>> 0] = dst;
+  (growMemViews(), HEAP32)[(((tmPtr) + (32)) >> 2)] = dst;
   return 0;
 }
 
 var __mktime_js = function(tmPtr) {
-  tmPtr >>>= 0;
   var ret = ((() => {
-    var date = new Date((growMemViews(), HEAP32)[(((tmPtr) + (20)) >>> 2) >>> 0] + 1900, (growMemViews(), 
-    HEAP32)[(((tmPtr) + (16)) >>> 2) >>> 0], (growMemViews(), HEAP32)[(((tmPtr) + (12)) >>> 2) >>> 0], (growMemViews(), 
-    HEAP32)[(((tmPtr) + (8)) >>> 2) >>> 0], (growMemViews(), HEAP32)[(((tmPtr) + (4)) >>> 2) >>> 0], (growMemViews(), 
-    HEAP32)[((tmPtr) >>> 2) >>> 0], 0);
+    var date = new Date((growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] + 1900, (growMemViews(), 
+    HEAP32)[(((tmPtr) + (16)) >> 2)], (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)], (growMemViews(), 
+    HEAP32)[(((tmPtr) + (8)) >> 2)], (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)], (growMemViews(), 
+    HEAP32)[((tmPtr) >> 2)], 0);
     if (isNaN(date.getTime())) {
       return -1;
     }
     // There's an ambiguous hour when the time goes back; the tm_isdst field is
     // used to disambiguate it.  Date() basically guesses, so we fix it up if it
     // guessed wrong, or fill in tm_isdst with the guess if it's -1.
-    var dst = (growMemViews(), HEAP32)[(((tmPtr) + (32)) >>> 2) >>> 0];
+    var dst = (growMemViews(), HEAP32)[(((tmPtr) + (32)) >> 2)];
     var guessedOffset = date.getTimezoneOffset();
     var start = new Date(date.getFullYear(), 0, 1);
     var summerOffset = new Date(date.getFullYear(), 6, 1).getTimezoneOffset();
@@ -5263,28 +5215,24 @@ var __mktime_js = function(tmPtr) {
         return -1;
       }
     }
-    (growMemViews(), HEAP32)[(((tmPtr) + (32)) >>> 2) >>> 0] = dst;
-    (growMemViews(), HEAP32)[(((tmPtr) + (24)) >>> 2) >>> 0] = date.getDay();
+    (growMemViews(), HEAP32)[(((tmPtr) + (32)) >> 2)] = dst;
+    (growMemViews(), HEAP32)[(((tmPtr) + (24)) >> 2)] = date.getDay();
     var yday = ydayFromDate(date) | 0;
-    (growMemViews(), HEAP32)[(((tmPtr) + (28)) >>> 2) >>> 0] = yday;
+    (growMemViews(), HEAP32)[(((tmPtr) + (28)) >> 2)] = yday;
     // To match expected behavior, update fields from date
-    (growMemViews(), HEAP32)[((tmPtr) >>> 2) >>> 0] = date.getSeconds();
-    (growMemViews(), HEAP32)[(((tmPtr) + (4)) >>> 2) >>> 0] = date.getMinutes();
-    (growMemViews(), HEAP32)[(((tmPtr) + (8)) >>> 2) >>> 0] = date.getHours();
-    (growMemViews(), HEAP32)[(((tmPtr) + (12)) >>> 2) >>> 0] = date.getDate();
-    (growMemViews(), HEAP32)[(((tmPtr) + (16)) >>> 2) >>> 0] = date.getMonth();
-    (growMemViews(), HEAP32)[(((tmPtr) + (20)) >>> 2) >>> 0] = date.getYear();
+    (growMemViews(), HEAP32)[((tmPtr) >> 2)] = date.getSeconds();
+    (growMemViews(), HEAP32)[(((tmPtr) + (4)) >> 2)] = date.getMinutes();
+    (growMemViews(), HEAP32)[(((tmPtr) + (8)) >> 2)] = date.getHours();
+    (growMemViews(), HEAP32)[(((tmPtr) + (12)) >> 2)] = date.getDate();
+    (growMemViews(), HEAP32)[(((tmPtr) + (16)) >> 2)] = date.getMonth();
+    (growMemViews(), HEAP32)[(((tmPtr) + (20)) >> 2)] = date.getYear();
     // Return time in seconds
     return date.getTime() / 1e3;
   }))();
   return BigInt(ret);
 };
 
-var __tzset_js = function(timezone, daylight, std_name, dst_name) {
-  timezone >>>= 0;
-  daylight >>>= 0;
-  std_name >>>= 0;
-  dst_name >>>= 0;
+var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   // TODO: Use (malleable) environment variables instead of system settings.
   var currentYear = (new Date).getFullYear();
   var winter = new Date(currentYear, 0, 1);
@@ -5303,8 +5251,8 @@ var __tzset_js = function(timezone, daylight, std_name, dst_name) {
   // Coordinated Universal Time (UTC) and local standard time."), the same
   // as returned by stdTimezoneOffset.
   // See http://pubs.opengroup.org/onlinepubs/009695399/functions/tzset.html
-  (growMemViews(), HEAPU32)[((timezone) >>> 2) >>> 0] = stdTimezoneOffset * 60;
-  (growMemViews(), HEAP32)[((daylight) >>> 2) >>> 0] = Number(winterOffset != summerOffset);
+  (growMemViews(), HEAPU32)[((timezone) >> 2)] = stdTimezoneOffset * 60;
+  (growMemViews(), HEAP32)[((daylight) >> 2)] = Number(winterOffset != summerOffset);
   var extractZone = timezoneOffset => {
     // Why inverse sign?
     // Read here https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset
@@ -5384,35 +5332,35 @@ var AR_ASSETS = {
   if (type.endsWith("*")) type = "*";
   switch (type) {
    case "i1":
-    (growMemViews(), HEAP8)[ptr >>> 0] = value;
+    (growMemViews(), HEAP8)[ptr] = value;
     break;
 
    case "i8":
-    (growMemViews(), HEAP8)[ptr >>> 0] = value;
+    (growMemViews(), HEAP8)[ptr] = value;
     break;
 
    case "i16":
-    (growMemViews(), HEAP16)[((ptr) >>> 1) >>> 0] = value;
+    (growMemViews(), HEAP16)[((ptr) >> 1)] = value;
     break;
 
    case "i32":
-    (growMemViews(), HEAP32)[((ptr) >>> 2) >>> 0] = value;
+    (growMemViews(), HEAP32)[((ptr) >> 2)] = value;
     break;
 
    case "i64":
-    (growMemViews(), HEAP64)[((ptr) >>> 3) >>> 0] = BigInt(value);
+    (growMemViews(), HEAP64)[((ptr) >> 3)] = BigInt(value);
     break;
 
    case "float":
-    (growMemViews(), HEAPF32)[((ptr) >>> 2) >>> 0] = value;
+    (growMemViews(), HEAPF32)[((ptr) >> 2)] = value;
     break;
 
    case "double":
-    (growMemViews(), HEAPF64)[((ptr) >>> 3) >>> 0] = value;
+    (growMemViews(), HEAPF64)[((ptr) >> 3)] = value;
     break;
 
    case "*":
-    (growMemViews(), HEAPU32)[((ptr) >>> 2) >>> 0] = value;
+    (growMemViews(), HEAPU32)[((ptr) >> 2)] = value;
     break;
 
    default:
@@ -5454,7 +5402,7 @@ function _ar_asset_getall(assetPtr, lenPtr) {
       setValue(lenPtr, -2, "i32");
       return 1;
     }
-    if (n) (growMemViews(), HEAPU8).set(src, ptr >>> 0);
+    if (n) (growMemViews(), HEAPU8).set(src, ptr);
     setValue(lenPtr, n, "i32");
     return ptr;
   } catch (e) {
@@ -5500,6 +5448,59 @@ function _ar_asset_list(dirPtr, outPtr, cap) {
   }
 }
 
+function _ar_audio_open(ring, frames, idx) {
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(25, 0, 1, ring, frames, idx);
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || typeof AudioWorkletNode === "undefined") {
+      console.warn("[audio] no AudioWorklet");
+      return 0;
+    }
+    var buf = (growMemViews(), HEAPU8).buffer;
+    if (ring + frames * 8 > buf.byteLength) {
+      console.warn("[audio] ring outside the shared buffer");
+      return 0;
+    }
+    var ctx = new AC({
+      latencyHint: "interactive"
+    });
+    var code = "class ArRing extends AudioWorkletProcessor{" + "constructor(o){super();var d=o.processorOptions;this.f=new Float32Array(d.buf,d.ring,d.frames*2);" + "this.i=new Uint32Array(d.buf,d.idx,2);this.n=d.frames;}" + "process(ins,outs){var o=outs[0],L=o[0],R=o[1]||o[0],m=L.length;" + "var w=Atomics.load(this.i,0),r=Atomics.load(this.i,1),av=(w-r)>>>0,k=av<m?av:m,j,p;" + "for(j=0;j<k;j++){p=((r+j)%this.n)*2;L[j]=this.f[p];R[j]=this.f[p+1];}" + "for(j=k;j<m;j++){L[j]=0;R[j]=0;}" + "Atomics.store(this.i,1,(r+k)>>>0);return true;}}" + "registerProcessor('ar-ring',ArRing);";
+    var url = URL.createObjectURL(new Blob([ code ], {
+      type: "application/javascript"
+    }));
+    ctx.audioWorklet.addModule(url).then(function() {
+      var node = new AudioWorkletNode(ctx, "ar-ring", {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [ 2 ],
+        processorOptions: {
+          buf,
+          ring,
+          idx,
+          frames
+        }
+      });
+      node.connect(ctx.destination);
+    }).catch(function(e) {
+      console.error("[audio] worklet failed: " + e);
+    });
+    var resume = function() {
+      if (ctx.state !== "running") ctx.resume().catch(function() {});
+    };
+    [ "pointerdown", "touchend", "keydown" ].forEach(function(t) {
+      window.addEventListener(t, resume, true);
+    });
+    document.addEventListener("visibilitychange", function() {
+      if (document.hidden) ctx.suspend().catch(function() {}); else resume();
+    });
+    window.__arAudio = ctx;
+    return ctx.sampleRate | 0;
+  } catch (e) {
+    console.error("[audio] " + e);
+    return 0;
+  }
+}
+
 var ARNet = {
   socket: null,
   next: 1,
@@ -5508,14 +5509,14 @@ var ARNet = {
 };
 
 function _ar_net_cancel(id) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(25, 0, 1, id);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(26, 0, 1, id);
   delete ARNet.pending[id];
   if (ARNet.socket) ARNet.socket.close();
   ARNet.failed = true;
 }
 
 function _ar_net_result(id, p, capacity) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(26, 0, 1, id, p, capacity);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(27, 0, 1, id, p, capacity);
   var entry = ARNet.pending[id];
   if (!entry || ARNet.failed) {
     delete ARNet.pending[id];
@@ -5526,19 +5527,19 @@ function _ar_net_result(id, p, capacity) {
     delete ARNet.pending[id];
     return -1;
   }
-  (growMemViews(), HEAPU8).set(entry.reply, p >>> 0 >>> 0);
+  (growMemViews(), HEAPU8).set(entry.reply, p >>> 0);
   delete ARNet.pending[id];
   return entry.reply.length;
 }
 
 function _ar_net_start(op, a, b, c, p, n) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(27, 0, 1, op, a, b, c, p, n);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(28, 0, 1, op, a, b, c, p, n);
   if (ARNet.failed) return -1;
   var id = ARNet.next++, packet = new Uint8Array(20 + n), view = new DataView(packet.buffer);
   [ id, op, a, b, c ].forEach(function(v, i) {
     view.setInt32(i * 4, v, true);
   });
-  packet.set((growMemViews(), HEAPU8).subarray(p >>> 0 >>> 0, (p >>> 0) + n >>> 0), 20);
+  packet.set((growMemViews(), HEAPU8).subarray(p >>> 0, (p >>> 0) + n), 20);
   ARNet.pending[id] = {
     packet,
     reply: null
@@ -5586,7 +5587,6 @@ var checkWasiClock = clock_id => clock_id >= 0 && clock_id <= 3;
 
 function _clock_time_get(clk_id, ignored_precision, ptime) {
   ignored_precision = bigintToI53Checked(ignored_precision);
-  ptime >>>= 0;
   if (!checkWasiClock(clk_id)) {
     return 28;
   }
@@ -5601,16 +5601,13 @@ function _clock_time_get(clk_id, ignored_precision, ptime) {
   }
   // "now" is in ms, and wasi times are in ns.
   var nsec = Math.round(now * 1e6);
-  (growMemViews(), HEAP64)[((ptime) >>> 3) >>> 0] = BigInt(nsec);
+  (growMemViews(), HEAP64)[((ptime) >> 3)] = BigInt(nsec);
   return 0;
 }
 
 var _emscripten_check_blocking_allowed = () => {};
 
-function _emscripten_err(str) {
-  str >>>= 0;
-  return err(UTF8ToString(str));
-}
+var _emscripten_err = str => err(UTF8ToString(str));
 
 var runtimeKeepalivePush = () => {
   runtimeKeepaliveCounter += 1;
@@ -5637,8 +5634,8 @@ var getCanvasSizeCallingThread = (target, width, height) => {
   var canvas = findCanvasEventTarget(target);
   if (!canvas) return -4;
   if (!canvas.controlTransferredOffscreen) {
-    (growMemViews(), HEAP32)[((width) >>> 2) >>> 0] = canvas.width;
-    (growMemViews(), HEAP32)[((height) >>> 2) >>> 0] = canvas.height;
+    (growMemViews(), HEAP32)[((width) >> 2)] = canvas.width;
+    (growMemViews(), HEAP32)[((height) >> 2)] = canvas.height;
   } else {
     return -4;
   }
@@ -5646,30 +5643,25 @@ var getCanvasSizeCallingThread = (target, width, height) => {
 };
 
 function getCanvasSizeMainThread(target, width, height) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(28, 0, 1, target, width, height);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(29, 0, 1, target, width, height);
   return getCanvasSizeCallingThread(target, width, height);
 }
 
-function _emscripten_get_canvas_element_size(target, width, height) {
-  target >>>= 0;
-  width >>>= 0;
-  height >>>= 0;
+var _emscripten_get_canvas_element_size = (target, width, height) => {
   var canvas = findCanvasEventTarget(target);
   if (canvas) {
     return getCanvasSizeCallingThread(target, width, height);
   }
   return getCanvasSizeMainThread(target, width, height);
-}
+};
 
 var getHeapMax = () => // Stay one Wasm page short of 4GB: while e.g. Chrome is able to allocate
 // full 4GB Wasm memories, the size will wrap back to 0 bytes in Wasm side
 // for any code that deals with heap sizes, which would require special
 // casing all heap size related code to treat 0 specially.
-4294901760;
+2147483648;
 
-function _emscripten_get_heap_max() {
-  return getHeapMax();
-}
+var _emscripten_get_heap_max = () => getHeapMax();
 
 var _emscripten_glActiveTexture = x0 => GLctx.activeTexture(x0);
 
@@ -5683,10 +5675,9 @@ var _emscripten_glBeginQuery = (target, id) => {
 
 var _emscripten_glBeginTransformFeedback = x0 => GLctx.beginTransformFeedback(x0);
 
-function _emscripten_glBindAttribLocation(program, index, name) {
-  name >>>= 0;
+var _emscripten_glBindAttribLocation = (program, index, name) => {
   GLctx.bindAttribLocation(GL.programs[program], index, UTF8ToString(name));
-}
+};
 
 var _emscripten_glBindBuffer = (target, buffer) => {
   // Calling glBindBuffer with an unknown buffer will implicitly create a
@@ -5724,11 +5715,9 @@ var _emscripten_glBindBufferBase = (target, index, buffer) => {
   GLctx.bindBufferBase(target, index, GL.buffers[buffer]);
 };
 
-function _emscripten_glBindBufferRange(target, index, buffer, offset, ptrsize) {
-  offset >>>= 0;
-  ptrsize >>>= 0;
+var _emscripten_glBindBufferRange = (target, index, buffer, offset, ptrsize) => {
   GLctx.bindBufferRange(target, index, GL.buffers[buffer], offset, ptrsize);
-}
+};
 
 var _emscripten_glBindFramebuffer = (target, framebuffer) => {
   // defaultFbo may not be present if 'renderViaOffscreenBackBuffer' was not enabled during context creation time,
@@ -5771,22 +5760,22 @@ var _emscripten_glBlendFuncSeparate = (x0, x1, x2, x3) => GLctx.blendFuncSeparat
 
 var _emscripten_glBlitFramebuffer = (x0, x1, x2, x3, x4, x5, x6, x7, x8, x9) => GLctx.blitFramebuffer(x0, x1, x2, x3, x4, x5, x6, x7, x8, x9);
 
-function _emscripten_glBufferData(target, size, data, usage) {
-  size >>>= 0;
-  data >>>= 0;
-  // N.b. here first form specifies a heap subarray, second form an integer
-  // size, so the ?: code here is polymorphic. It is advised to avoid
-  // randomly mixing both uses in calling code, to avoid any potential JS
-  // engine JIT issues.
-  GLctx.bufferData(target, data ? (growMemViews(), HEAPU8).subarray(data >>> 0, data + size >>> 0) : size, usage);
-}
+var _emscripten_glBufferData = (target, size, data, usage) => {
+  if (true) {
+    // If size is zero, WebGL would interpret uploading the whole input
+    // arraybuffer (starting from given offset), which would not make sense in
+    // WebAssembly, so avoid uploading if size is zero. However we must still
+    // call bufferData to establish a backing storage of zero bytes.
+    if (data && size) {
+      GLctx.bufferData(target, (growMemViews(), HEAPU8), usage, data, size);
+    } else {
+      GLctx.bufferData(target, size, usage);
+    }
+    return;
+  }
+};
 
-function _emscripten_glBufferSubData(target, offset, size, data) {
-  offset >>>= 0;
-  size >>>= 0;
-  data >>>= 0;
-  return webglBufferSubData(target, offset, size, data);
-}
+var _emscripten_glBufferSubData = (target, offset, size, data) => webglBufferSubData(target, offset, size, data);
 
 var _emscripten_glCheckFramebufferStatus = x0 => GLctx.checkFramebufferStatus(x0);
 
@@ -5794,20 +5783,17 @@ var _emscripten_glClear = x0 => GLctx.clear(x0);
 
 var _emscripten_glClearBufferfi = (x0, x1, x2, x3) => GLctx.clearBufferfi(x0, x1, x2, x3);
 
-function _emscripten_glClearBufferfv(buffer, drawbuffer, value) {
-  value >>>= 0;
-  GLctx.clearBufferfv(buffer, drawbuffer, (growMemViews(), HEAPF32), ((value) >>> 2));
-}
+var _emscripten_glClearBufferfv = (buffer, drawbuffer, value) => {
+  GLctx.clearBufferfv(buffer, drawbuffer, (growMemViews(), HEAPF32), ((value) >> 2));
+};
 
-function _emscripten_glClearBufferiv(buffer, drawbuffer, value) {
-  value >>>= 0;
-  GLctx.clearBufferiv(buffer, drawbuffer, (growMemViews(), HEAP32), ((value) >>> 2));
-}
+var _emscripten_glClearBufferiv = (buffer, drawbuffer, value) => {
+  GLctx.clearBufferiv(buffer, drawbuffer, (growMemViews(), HEAP32), ((value) >> 2));
+};
 
-function _emscripten_glClearBufferuiv(buffer, drawbuffer, value) {
-  value >>>= 0;
-  GLctx.clearBufferuiv(buffer, drawbuffer, (growMemViews(), HEAPU32), ((value) >>> 2));
-}
+var _emscripten_glClearBufferuiv = (buffer, drawbuffer, value) => {
+  GLctx.clearBufferuiv(buffer, drawbuffer, (growMemViews(), HEAPU32), ((value) >> 2));
+};
 
 var _emscripten_glClearColor = (x0, x1, x2, x3) => GLctx.clearColor(x0, x1, x2, x3);
 
@@ -5815,15 +5801,14 @@ var _emscripten_glClearDepthf = x0 => GLctx.clearDepth(x0);
 
 var _emscripten_glClearStencil = x0 => GLctx.clearStencil(x0);
 
-function _emscripten_glClientWaitSync(sync, flags, timeout) {
-  sync >>>= 0;
+var _emscripten_glClientWaitSync = (sync, flags, timeout) => {
   // WebGL2 vs GLES3 differences: in GLES3, the timeout parameter is a uint64, where 0xFFFFFFFFFFFFFFFFULL means GL_TIMEOUT_IGNORED.
   // In JS, there's no 64-bit value types, so instead timeout is taken to be signed, and GL_TIMEOUT_IGNORED is given value -1.
   // Inherently the value accepted in the timeout is lossy, and can't take in arbitrary u64 bit pattern (but most likely doesn't matter)
   // See https://www.khronos.org/registry/webgl/specs/latest/2.0/#5.15
   timeout = Number(timeout);
   return GLctx.clientWaitSync(GL.syncs[sync], flags, timeout);
-}
+};
 
 var _emscripten_glColorMask = (red, green, blue, alpha) => {
   GLctx.colorMask(!!red, !!green, !!blue, !!alpha);
@@ -5833,8 +5818,7 @@ var _emscripten_glCompileShader = shader => {
   GLctx.compileShader(GL.shaders[shader]);
 };
 
-function _emscripten_glCompressedTexImage2D(target, level, internalFormat, width, height, border, imageSize, data) {
-  data >>>= 0;
+var _emscripten_glCompressedTexImage2D = (target, level, internalFormat, width, height, border, imageSize, data) => {
   // `data` may be null here, which means "allocate uninitialized space but
   // don't upload" in GLES parlance, but `compressedTexImage2D` requires the
   // final data parameter, so we simply pass a heap view starting at zero
@@ -5845,49 +5829,43 @@ function _emscripten_glCompressedTexImage2D(target, level, internalFormat, width
       GLctx.compressedTexImage2D(target, level, internalFormat, width, height, border, imageSize, data);
       return;
     }
+    GLctx.compressedTexImage2D(target, level, internalFormat, width, height, border, (growMemViews(), 
+    HEAPU8), data, imageSize);
+    return;
   }
-  GLctx.compressedTexImage2D(target, level, internalFormat, width, height, border, (growMemViews(), 
-  HEAPU8).subarray(data >>> 0, data + imageSize >>> 0));
-}
+};
 
-function _emscripten_glCompressedTexImage3D(target, level, internalFormat, width, height, depth, border, imageSize, data) {
-  data >>>= 0;
+var _emscripten_glCompressedTexImage3D = (target, level, internalFormat, width, height, depth, border, imageSize, data) => {
   if (GLctx.currentPixelUnpackBufferBinding) {
     GLctx.compressedTexImage3D(target, level, internalFormat, width, height, depth, border, imageSize, data);
   } else {
     GLctx.compressedTexImage3D(target, level, internalFormat, width, height, depth, border, (growMemViews(), 
     HEAPU8), data, imageSize);
   }
-}
+};
 
-function _emscripten_glCompressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data) {
-  data >>>= 0;
+var _emscripten_glCompressedTexSubImage2D = (target, level, xoffset, yoffset, width, height, format, imageSize, data) => {
   if (true) {
     if (GLctx.currentPixelUnpackBufferBinding || !imageSize) {
       GLctx.compressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, imageSize, data);
       return;
     }
+    GLctx.compressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, (growMemViews(), 
+    HEAPU8), data, imageSize);
+    return;
   }
-  GLctx.compressedTexSubImage2D(target, level, xoffset, yoffset, width, height, format, (growMemViews(), 
-  HEAPU8).subarray(data >>> 0, data + imageSize >>> 0));
-}
+};
 
-function _emscripten_glCompressedTexSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, imageSize, data) {
-  data >>>= 0;
+var _emscripten_glCompressedTexSubImage3D = (target, level, xoffset, yoffset, zoffset, width, height, depth, format, imageSize, data) => {
   if (GLctx.currentPixelUnpackBufferBinding) {
     GLctx.compressedTexSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, imageSize, data);
   } else {
     GLctx.compressedTexSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, (growMemViews(), 
     HEAPU8), data, imageSize);
   }
-}
+};
 
-function _emscripten_glCopyBufferSubData(x0, x1, x2, x3, x4) {
-  x2 >>>= 0;
-  x3 >>>= 0;
-  x4 >>>= 0;
-  return GLctx.copyBufferSubData(x0, x1, x2, x3, x4);
-}
+var _emscripten_glCopyBufferSubData = (x0, x1, x2, x3, x4) => GLctx.copyBufferSubData(x0, x1, x2, x3, x4);
 
 var _emscripten_glCopyTexImage2D = (x0, x1, x2, x3, x4, x5, x6, x7) => GLctx.copyTexImage2D(x0, x1, x2, x3, x4, x5, x6, x7);
 
@@ -5916,10 +5894,9 @@ var _emscripten_glCreateShader = shaderType => {
 
 var _emscripten_glCullFace = x0 => GLctx.cullFace(x0);
 
-function _emscripten_glDeleteBuffers(n, buffers) {
-  buffers >>>= 0;
+var _emscripten_glDeleteBuffers = (n, buffers) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((buffers) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((buffers) + (i * 4)) >> 2)];
     var buffer = GL.buffers[id];
     // From spec: "glDeleteBuffers silently ignores 0's and names that do not
     // correspond to existing buffer objects."
@@ -5932,12 +5909,11 @@ function _emscripten_glDeleteBuffers(n, buffers) {
     if (id == GLctx.currentPixelPackBufferBinding) GLctx.currentPixelPackBufferBinding = 0;
     if (id == GLctx.currentPixelUnpackBufferBinding) GLctx.currentPixelUnpackBufferBinding = 0;
   }
-}
+};
 
-function _emscripten_glDeleteFramebuffers(n, framebuffers) {
-  framebuffers >>>= 0;
+var _emscripten_glDeleteFramebuffers = (n, framebuffers) => {
   for (var i = 0; i < n; ++i) {
-    var id = (growMemViews(), HEAP32)[(((framebuffers) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((framebuffers) + (i * 4)) >> 2)];
     var framebuffer = GL.framebuffers[id];
     if (!framebuffer) continue;
     // GL spec: "glDeleteFramebuffers silently ignores 0s and names that do not correspond to existing framebuffer objects".
@@ -5945,7 +5921,7 @@ function _emscripten_glDeleteFramebuffers(n, framebuffers) {
     framebuffer.name = 0;
     GL.framebuffers[id] = null;
   }
-}
+};
 
 var _emscripten_glDeleteProgram = id => {
   if (!id) return;
@@ -5961,22 +5937,20 @@ var _emscripten_glDeleteProgram = id => {
   GL.programs[id] = null;
 };
 
-function _emscripten_glDeleteQueries(n, ids) {
-  ids >>>= 0;
+var _emscripten_glDeleteQueries = (n, ids) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((ids) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((ids) + (i * 4)) >> 2)];
     var query = GL.queries[id];
     if (!query) continue;
     // GL spec: "unused names in ids are ignored, as is the name zero."
     GLctx.deleteQuery(query);
     GL.queries[id] = null;
   }
-}
+};
 
-function _emscripten_glDeleteRenderbuffers(n, renderbuffers) {
-  renderbuffers >>>= 0;
+var _emscripten_glDeleteRenderbuffers = (n, renderbuffers) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((renderbuffers) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((renderbuffers) + (i * 4)) >> 2)];
     var renderbuffer = GL.renderbuffers[id];
     if (!renderbuffer) continue;
     // GL spec: "glDeleteRenderbuffers silently ignores 0s and names that do not correspond to existing renderbuffer objects".
@@ -5984,19 +5958,18 @@ function _emscripten_glDeleteRenderbuffers(n, renderbuffers) {
     renderbuffer.name = 0;
     GL.renderbuffers[id] = null;
   }
-}
+};
 
-function _emscripten_glDeleteSamplers(n, samplers) {
-  samplers >>>= 0;
+var _emscripten_glDeleteSamplers = (n, samplers) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((samplers) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((samplers) + (i * 4)) >> 2)];
     var sampler = GL.samplers[id];
     if (!sampler) continue;
     GLctx.deleteSampler(sampler);
     sampler.name = 0;
     GL.samplers[id] = null;
   }
-}
+};
 
 var _emscripten_glDeleteShader = id => {
   if (!id) return;
@@ -6011,8 +5984,7 @@ var _emscripten_glDeleteShader = id => {
   GL.shaders[id] = null;
 };
 
-function _emscripten_glDeleteSync(id) {
-  id >>>= 0;
+var _emscripten_glDeleteSync = id => {
   if (!id) return;
   var sync = GL.syncs[id];
   if (!sync) {
@@ -6023,12 +5995,11 @@ function _emscripten_glDeleteSync(id) {
   GLctx.deleteSync(sync);
   sync.name = 0;
   GL.syncs[id] = null;
-}
+};
 
-function _emscripten_glDeleteTextures(n, textures) {
-  textures >>>= 0;
+var _emscripten_glDeleteTextures = (n, textures) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((textures) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((textures) + (i * 4)) >> 2)];
     var texture = GL.textures[id];
     // GL spec: "glDeleteTextures silently ignores 0s and names that do not
     // correspond to existing textures".
@@ -6037,12 +6008,11 @@ function _emscripten_glDeleteTextures(n, textures) {
     texture.name = 0;
     GL.textures[id] = null;
   }
-}
+};
 
-function _emscripten_glDeleteTransformFeedbacks(n, ids) {
-  ids >>>= 0;
+var _emscripten_glDeleteTransformFeedbacks = (n, ids) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((ids) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((ids) + (i * 4)) >> 2)];
     var transformFeedback = GL.transformFeedbacks[id];
     if (!transformFeedback) continue;
     // GL spec: "unused names in ids are ignored, as is the name zero."
@@ -6050,16 +6020,15 @@ function _emscripten_glDeleteTransformFeedbacks(n, ids) {
     transformFeedback.name = 0;
     GL.transformFeedbacks[id] = null;
   }
-}
+};
 
-function _emscripten_glDeleteVertexArrays(n, vaos) {
-  vaos >>>= 0;
+var _emscripten_glDeleteVertexArrays = (n, vaos) => {
   for (var i = 0; i < n; i++) {
-    var id = (growMemViews(), HEAP32)[(((vaos) + (i * 4)) >>> 2) >>> 0];
+    var id = (growMemViews(), HEAP32)[(((vaos) + (i * 4)) >> 2)];
     GLctx.deleteVertexArray(GL.vaos[id]);
     GL.vaos[id] = null;
   }
-}
+};
 
 var _emscripten_glDepthFunc = x0 => GLctx.depthFunc(x0);
 
@@ -6094,17 +6063,15 @@ var _emscripten_glDrawArraysInstanced = (mode, first, count, primcount) => {
 
 var tempFixedLengthArray = [];
 
-function _emscripten_glDrawBuffers(n, bufs) {
-  bufs >>>= 0;
+var _emscripten_glDrawBuffers = (n, bufs) => {
   var bufArray = tempFixedLengthArray[n];
   for (var i = 0; i < n; i++) {
-    bufArray[i] = (growMemViews(), HEAP32)[(((bufs) + (i * 4)) >>> 2) >>> 0];
+    bufArray[i] = (growMemViews(), HEAP32)[(((bufs) + (i * 4)) >> 2)];
   }
   GLctx.drawBuffers(bufArray);
-}
+};
 
-function _emscripten_glDrawElements(mode, count, type, indices) {
-  indices >>>= 0;
+var _emscripten_glDrawElements = (mode, count, type, indices) => {
   var buf;
   var vertexes = 0;
   if (!GLctx.currentElementArrayBufferBinding) {
@@ -6150,23 +6117,21 @@ function _emscripten_glDrawElements(mode, count, type, indices) {
   if (!GLctx.currentElementArrayBufferBinding) {
     GLctx.bindBuffer(34963, null);
   }
-}
+};
 
-function _emscripten_glDrawElementsInstanced(mode, count, type, indices, primcount) {
-  indices >>>= 0;
+var _emscripten_glDrawElementsInstanced = (mode, count, type, indices, primcount) => {
   GLctx.drawElementsInstanced(mode, count, type, indices, primcount);
-}
+};
 
 var _glDrawElements = _emscripten_glDrawElements;
 
-function _emscripten_glDrawRangeElements(mode, start, end, count, type, indices) {
-  indices >>>= 0;
+var _emscripten_glDrawRangeElements = (mode, start, end, count, type, indices) => {
   // TODO: This should be a trivial pass-through function registered at the bottom of this page as
   // glFuncs[6][1] += ' drawRangeElements';
   // but due to https://bugzil.la/1202427,
   // we work around by ignoring the range.
   _glDrawElements(mode, count, type, indices);
-}
+};
 
 var _emscripten_glEnable = x0 => GLctx.enable(x0);
 
@@ -6180,7 +6145,7 @@ var _emscripten_glEndQuery = x0 => GLctx.endQuery(x0);
 
 var _emscripten_glEndTransformFeedback = () => GLctx.endTransformFeedback();
 
-function _emscripten_glFenceSync(condition, flags) {
+var _emscripten_glFenceSync = (condition, flags) => {
   var sync = GLctx.fenceSync(condition, flags);
   if (sync) {
     var id = GL.getNewId(GL.syncs);
@@ -6189,7 +6154,7 @@ function _emscripten_glFenceSync(condition, flags) {
     return id;
   }
   return 0;
-}
+};
 
 var _emscripten_glFinish = () => GLctx.finish();
 
@@ -6260,9 +6225,7 @@ var emscriptenWebGLValidateMapBufferTarget = target => {
   }
 };
 
-function _emscripten_glFlushMappedBufferRange(target, offset, length) {
-  offset >>>= 0;
-  length >>>= 0;
+var _emscripten_glFlushMappedBufferRange = (target, offset, length) => {
   if (!emscriptenWebGLValidateMapBufferTarget(target)) {
     GL.recordError(1280);
     err("GL_INVALID_ENUM in glFlushMappedBufferRange");
@@ -6285,7 +6248,7 @@ function _emscripten_glFlushMappedBufferRange(target, offset, length) {
     return;
   }
   webglBufferSubData(target, mapping.offset, length, mapping.mem + offset);
-}
+};
 
 var _emscripten_glFramebufferRenderbuffer = (target, attachment, renderbuffertarget, renderbuffer) => {
   GLctx.framebufferRenderbuffer(target, attachment, renderbuffertarget, GL.renderbuffers[renderbuffer]);
@@ -6301,45 +6264,37 @@ var _emscripten_glFramebufferTextureLayer = (target, attachment, texture, level,
 
 var _emscripten_glFrontFace = x0 => GLctx.frontFace(x0);
 
-function _emscripten_glGenBuffers(n, buffers) {
-  buffers >>>= 0;
+var _emscripten_glGenBuffers = (n, buffers) => {
   GL.genObject(n, buffers, "createBuffer", GL.buffers);
-}
+};
 
-function _emscripten_glGenFramebuffers(n, ids) {
-  ids >>>= 0;
+var _emscripten_glGenFramebuffers = (n, ids) => {
   GL.genObject(n, ids, "createFramebuffer", GL.framebuffers);
-}
+};
 
-function _emscripten_glGenQueries(n, ids) {
-  ids >>>= 0;
+var _emscripten_glGenQueries = (n, ids) => {
   GL.genObject(n, ids, "createQuery", GL.queries);
-}
+};
 
-function _emscripten_glGenRenderbuffers(n, renderbuffers) {
-  renderbuffers >>>= 0;
+var _emscripten_glGenRenderbuffers = (n, renderbuffers) => {
   GL.genObject(n, renderbuffers, "createRenderbuffer", GL.renderbuffers);
-}
+};
 
-function _emscripten_glGenSamplers(n, samplers) {
-  samplers >>>= 0;
+var _emscripten_glGenSamplers = (n, samplers) => {
   GL.genObject(n, samplers, "createSampler", GL.samplers);
-}
+};
 
-function _emscripten_glGenTextures(n, textures) {
-  textures >>>= 0;
+var _emscripten_glGenTextures = (n, textures) => {
   GL.genObject(n, textures, "createTexture", GL.textures);
-}
+};
 
-function _emscripten_glGenTransformFeedbacks(n, ids) {
-  ids >>>= 0;
+var _emscripten_glGenTransformFeedbacks = (n, ids) => {
   GL.genObject(n, ids, "createTransformFeedback", GL.transformFeedbacks);
-}
+};
 
-function _emscripten_glGenVertexArrays(n, arrays) {
-  arrays >>>= 0;
+var _emscripten_glGenVertexArrays = (n, arrays) => {
   GL.genObject(n, arrays, "createVertexArray", GL.vaos);
-}
+};
 
 var _emscripten_glGenerateMipmap = x0 => GLctx.generateMipmap(x0);
 
@@ -6349,45 +6304,30 @@ var __glGetActiveAttribOrUniform = (funcName, program, index, bufSize, length, s
   if (info) {
     // If an error occurs, nothing will be written to length, size and type and name.
     var numBytesWrittenExclNull = name && stringToUTF8(info.name, name, bufSize);
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
-    if (size) (growMemViews(), HEAP32)[((size) >>> 2) >>> 0] = info.size;
-    if (type) (growMemViews(), HEAP32)[((type) >>> 2) >>> 0] = info.type;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
+    if (size) (growMemViews(), HEAP32)[((size) >> 2)] = info.size;
+    if (type) (growMemViews(), HEAP32)[((type) >> 2)] = info.type;
   }
 };
 
-function _emscripten_glGetActiveAttrib(program, index, bufSize, length, size, type, name) {
-  length >>>= 0;
-  size >>>= 0;
-  type >>>= 0;
-  name >>>= 0;
-  return __glGetActiveAttribOrUniform("getActiveAttrib", program, index, bufSize, length, size, type, name);
-}
+var _emscripten_glGetActiveAttrib = (program, index, bufSize, length, size, type, name) => __glGetActiveAttribOrUniform("getActiveAttrib", program, index, bufSize, length, size, type, name);
 
-function _emscripten_glGetActiveUniform(program, index, bufSize, length, size, type, name) {
-  length >>>= 0;
-  size >>>= 0;
-  type >>>= 0;
-  name >>>= 0;
-  return __glGetActiveAttribOrUniform("getActiveUniform", program, index, bufSize, length, size, type, name);
-}
+var _emscripten_glGetActiveUniform = (program, index, bufSize, length, size, type, name) => __glGetActiveAttribOrUniform("getActiveUniform", program, index, bufSize, length, size, type, name);
 
-function _emscripten_glGetActiveUniformBlockName(program, uniformBlockIndex, bufSize, length, uniformBlockName) {
-  length >>>= 0;
-  uniformBlockName >>>= 0;
+var _emscripten_glGetActiveUniformBlockName = (program, uniformBlockIndex, bufSize, length, uniformBlockName) => {
   program = GL.programs[program];
   var result = GLctx.getActiveUniformBlockName(program, uniformBlockIndex);
   if (!result) return;
   // If an error occurs, nothing will be written to uniformBlockName or length.
   if (uniformBlockName && bufSize > 0) {
     var numBytesWrittenExclNull = stringToUTF8(result, uniformBlockName, bufSize);
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
   } else {
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = 0;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = 0;
   }
-}
+};
 
-function _emscripten_glGetActiveUniformBlockiv(program, uniformBlockIndex, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetActiveUniformBlockiv = (program, uniformBlockIndex, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if params == null, issue a GL error to notify user about it.
@@ -6397,7 +6337,7 @@ function _emscripten_glGetActiveUniformBlockiv(program, uniformBlockIndex, pname
   program = GL.programs[program];
   if (pname == 35393) {
     var name = GLctx.getActiveUniformBlockName(program, uniformBlockIndex);
-    (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = name.length + 1;
+    (growMemViews(), HEAP32)[((params) >> 2)] = name.length + 1;
     return;
   }
   var result = GLctx.getActiveUniformBlockParameter(program, uniformBlockIndex, pname);
@@ -6405,16 +6345,14 @@ function _emscripten_glGetActiveUniformBlockiv(program, uniformBlockIndex, pname
   // If an error occurs, nothing should be written to params.
   if (pname == 35395) {
     for (var i = 0; i < result.length; i++) {
-      (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = result[i];
+      (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = result[i];
     }
   } else {
-    (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = result;
+    (growMemViews(), HEAP32)[((params) >> 2)] = result;
   }
-}
+};
 
-function _emscripten_glGetActiveUniformsiv(program, uniformCount, uniformIndices, pname, params) {
-  uniformIndices >>>= 0;
-  params >>>= 0;
+var _emscripten_glGetActiveUniformsiv = (program, uniformCount, uniformIndices, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if params == null, issue a GL error to notify user about it.
@@ -6428,41 +6366,36 @@ function _emscripten_glGetActiveUniformsiv(program, uniformCount, uniformIndices
   program = GL.programs[program];
   var ids = [];
   for (var i = 0; i < uniformCount; i++) {
-    ids.push((growMemViews(), HEAP32)[(((uniformIndices) + (i * 4)) >>> 2) >>> 0]);
+    ids.push((growMemViews(), HEAP32)[(((uniformIndices) + (i * 4)) >> 2)]);
   }
   var result = GLctx.getActiveUniforms(program, ids, pname);
   if (!result) return;
   // GL spec: If an error is generated, nothing is written out to params.
   var len = result.length;
   for (var i = 0; i < len; i++) {
-    (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = result[i];
+    (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = result[i];
   }
-}
+};
 
-function _emscripten_glGetAttachedShaders(program, maxCount, count, shaders) {
-  count >>>= 0;
-  shaders >>>= 0;
+var _emscripten_glGetAttachedShaders = (program, maxCount, count, shaders) => {
   var result = GLctx.getAttachedShaders(GL.programs[program]);
   var len = result.length;
   if (len > maxCount) {
     len = maxCount;
   }
-  (growMemViews(), HEAP32)[((count) >>> 2) >>> 0] = len;
+  (growMemViews(), HEAP32)[((count) >> 2)] = len;
   for (var i = 0; i < len; ++i) {
     var id = GL.shaders.indexOf(result[i]);
-    (growMemViews(), HEAP32)[(((shaders) + (i * 4)) >>> 2) >>> 0] = id;
+    (growMemViews(), HEAP32)[(((shaders) + (i * 4)) >> 2)] = id;
   }
-}
+};
 
-function _emscripten_glGetAttribLocation(program, name) {
-  name >>>= 0;
-  return GLctx.getAttribLocation(GL.programs[program], UTF8ToString(name));
-}
+var _emscripten_glGetAttribLocation = (program, name) => GLctx.getAttribLocation(GL.programs[program], UTF8ToString(name));
 
 var writeI53ToI64 = (ptr, num) => {
-  (growMemViews(), HEAPU32)[((ptr) >>> 2) >>> 0] = num;
-  var lower = (growMemViews(), HEAPU32)[((ptr) >>> 2) >>> 0];
-  (growMemViews(), HEAPU32)[(((ptr) + (4)) >>> 2) >>> 0] = (num - lower) / 4294967296;
+  (growMemViews(), HEAPU32)[((ptr) >> 2)] = num;
+  var lower = (growMemViews(), HEAPU32)[((ptr) >> 2)];
+  (growMemViews(), HEAPU32)[(((ptr) + (4)) >> 2)] = (num - lower) / 4294967296;
 };
 
 var webglGetExtensions = () => {
@@ -6614,15 +6547,15 @@ var emscriptenWebGLGet = (name_, p, type) => {
         for (var i = 0; i < result.length; ++i) {
           switch (type) {
            case 0:
-            (growMemViews(), HEAP32)[(((p) + (i * 4)) >>> 2) >>> 0] = result[i];
+            (growMemViews(), HEAP32)[(((p) + (i * 4)) >> 2)] = result[i];
             break;
 
            case 2:
-            (growMemViews(), HEAPF32)[(((p) + (i * 4)) >>> 2) >>> 0] = result[i];
+            (growMemViews(), HEAPF32)[(((p) + (i * 4)) >> 2)] = result[i];
             break;
 
            case 4:
-            (growMemViews(), HEAP8)[(p) + (i) >>> 0] = result[i] ? 1 : 0;
+            (growMemViews(), HEAP8)[(p) + (i)] = result[i] ? 1 : 0;
             break;
           }
         }
@@ -6652,26 +6585,22 @@ var emscriptenWebGLGet = (name_, p, type) => {
     break;
 
    case 0:
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = ret;
+    (growMemViews(), HEAP32)[((p) >> 2)] = ret;
     break;
 
    case 2:
-    (growMemViews(), HEAPF32)[((p) >>> 2) >>> 0] = ret;
+    (growMemViews(), HEAPF32)[((p) >> 2)] = ret;
     break;
 
    case 4:
-    (growMemViews(), HEAP8)[p >>> 0] = ret ? 1 : 0;
+    (growMemViews(), HEAP8)[p] = ret ? 1 : 0;
     break;
   }
 };
 
-function _emscripten_glGetBooleanv(name_, p) {
-  p >>>= 0;
-  return emscriptenWebGLGet(name_, p, 4);
-}
+var _emscripten_glGetBooleanv = (name_, p) => emscriptenWebGLGet(name_, p, 4);
 
-function _emscripten_glGetBufferParameteri64v(target, value, data) {
-  data >>>= 0;
+var _emscripten_glGetBufferParameteri64v = (target, value, data) => {
   if (!data) {
     // GLES2 specification does not specify how to behave if data is a null pointer. Since calling this function does not make sense
     // if data == null, issue a GL error to notify user about it.
@@ -6679,10 +6608,9 @@ function _emscripten_glGetBufferParameteri64v(target, value, data) {
     return;
   }
   writeI53ToI64(data, GLctx.getBufferParameter(target, value));
-}
+};
 
-function _emscripten_glGetBufferParameteriv(target, value, data) {
-  data >>>= 0;
+var _emscripten_glGetBufferParameteriv = (target, value, data) => {
   if (!data) {
     // GLES2 specification does not specify how to behave if data is a null
     // pointer. Since calling this function does not make sense if data ==
@@ -6690,23 +6618,22 @@ function _emscripten_glGetBufferParameteriv(target, value, data) {
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAP32)[((data) >>> 2) >>> 0] = GLctx.getBufferParameter(target, value);
-}
+  (growMemViews(), HEAP32)[((data) >> 2)] = GLctx.getBufferParameter(target, value);
+};
 
-function _emscripten_glGetBufferPointerv(target, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetBufferPointerv = (target, pname, params) => {
   if (pname == 35005) {
     var ptr = 0;
     var mappedBuffer = GL.mappedBuffers[emscriptenWebGLGetBufferBinding(target)];
     if (mappedBuffer) {
       ptr = mappedBuffer.mem;
     }
-    (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = ptr;
+    (growMemViews(), HEAP32)[((params) >> 2)] = ptr;
   } else {
     GL.recordError(1280);
     err("GL_INVALID_ENUM in glGetBufferPointerv");
   }
-}
+};
 
 var _emscripten_glGetError = () => {
   var error = GLctx.getError() || GL.lastError;
@@ -6714,24 +6641,17 @@ var _emscripten_glGetError = () => {
   return error;
 };
 
-function _emscripten_glGetFloatv(name_, p) {
-  p >>>= 0;
-  return emscriptenWebGLGet(name_, p, 2);
-}
+var _emscripten_glGetFloatv = (name_, p) => emscriptenWebGLGet(name_, p, 2);
 
-function _emscripten_glGetFragDataLocation(program, name) {
-  name >>>= 0;
-  return GLctx.getFragDataLocation(GL.programs[program], UTF8ToString(name));
-}
+var _emscripten_glGetFragDataLocation = (program, name) => GLctx.getFragDataLocation(GL.programs[program], UTF8ToString(name));
 
-function _emscripten_glGetFramebufferAttachmentParameteriv(target, attachment, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetFramebufferAttachmentParameteriv = (target, attachment, pname, params) => {
   var result = GLctx.getFramebufferAttachmentParameter(target, attachment, pname);
   if (result instanceof WebGLRenderbuffer || result instanceof WebGLTexture) {
     result = result.name | 0;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = result;
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = result;
+};
 
 var emscriptenWebGLGetIndexed = (target, index, data, type) => {
   if (!data) {
@@ -6788,15 +6708,15 @@ var emscriptenWebGLGetIndexed = (target, index, data, type) => {
     break;
 
    case 0:
-    (growMemViews(), HEAP32)[((data) >>> 2) >>> 0] = ret;
+    (growMemViews(), HEAP32)[((data) >> 2)] = ret;
     break;
 
    case 2:
-    (growMemViews(), HEAPF32)[((data) >>> 2) >>> 0] = ret;
+    (growMemViews(), HEAPF32)[((data) >> 2)] = ret;
     break;
 
    case 4:
-    (growMemViews(), HEAP8)[data >>> 0] = ret ? 1 : 0;
+    (growMemViews(), HEAP8)[data] = ret ? 1 : 0;
     break;
 
    default:
@@ -6804,28 +6724,17 @@ var emscriptenWebGLGetIndexed = (target, index, data, type) => {
   }
 };
 
-function _emscripten_glGetInteger64i_v(target, index, data) {
-  data >>>= 0;
-  return emscriptenWebGLGetIndexed(target, index, data, 1);
-}
+var _emscripten_glGetInteger64i_v = (target, index, data) => emscriptenWebGLGetIndexed(target, index, data, 1);
 
-function _emscripten_glGetInteger64v(name_, p) {
-  p >>>= 0;
+var _emscripten_glGetInteger64v = (name_, p) => {
   emscriptenWebGLGet(name_, p, 1);
-}
+};
 
-function _emscripten_glGetIntegeri_v(target, index, data) {
-  data >>>= 0;
-  return emscriptenWebGLGetIndexed(target, index, data, 0);
-}
+var _emscripten_glGetIntegeri_v = (target, index, data) => emscriptenWebGLGetIndexed(target, index, data, 0);
 
-function _emscripten_glGetIntegerv(name_, p) {
-  p >>>= 0;
-  return emscriptenWebGLGet(name_, p, 0);
-}
+var _emscripten_glGetIntegerv = (name_, p) => emscriptenWebGLGet(name_, p, 0);
 
-function _emscripten_glGetInternalformativ(target, internalformat, pname, bufSize, params) {
-  params >>>= 0;
+var _emscripten_glGetInternalformativ = (target, internalformat, pname, bufSize, params) => {
   if (bufSize < 0) {
     GL.recordError(1281);
     return;
@@ -6839,28 +6748,22 @@ function _emscripten_glGetInternalformativ(target, internalformat, pname, bufSiz
   var ret = GLctx.getInternalformatParameter(target, internalformat, pname);
   if (ret === null) return;
   for (var i = 0; i < ret.length && i < bufSize; ++i) {
-    (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = ret[i];
+    (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = ret[i];
   }
-}
+};
 
-function _emscripten_glGetProgramBinary(program, bufSize, length, binaryFormat, binary) {
-  length >>>= 0;
-  binaryFormat >>>= 0;
-  binary >>>= 0;
+var _emscripten_glGetProgramBinary = (program, bufSize, length, binaryFormat, binary) => {
   GL.recordError(1282);
-}
+};
 
-function _emscripten_glGetProgramInfoLog(program, maxLength, length, infoLog) {
-  length >>>= 0;
-  infoLog >>>= 0;
+var _emscripten_glGetProgramInfoLog = (program, maxLength, length, infoLog) => {
   var log = GLctx.getProgramInfoLog(GL.programs[program]);
   if (log === null) log = "(unknown error)";
   var numBytesWrittenExclNull = (maxLength > 0 && infoLog) ? stringToUTF8(log, infoLog, maxLength) : 0;
-  if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
-}
+  if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
+};
 
-function _emscripten_glGetProgramiv(program, pname, p) {
-  p >>>= 0;
+var _emscripten_glGetProgramiv = (program, pname, p) => {
   if (!p) {
     // GLES2 specification does not specify how to behave if p is a null
     // pointer. Since calling this function does not make sense if p == null,
@@ -6877,7 +6780,7 @@ function _emscripten_glGetProgramiv(program, pname, p) {
     // GL_INFO_LOG_LENGTH
     var log = GLctx.getProgramInfoLog(program);
     if (log === null) log = "(unknown error)";
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = log.length + 1;
+    (growMemViews(), HEAP32)[((p) >> 2)] = log.length + 1;
   } else if (pname == 35719) {
     if (!program.maxUniformLength) {
       var numActiveUniforms = GLctx.getProgramParameter(program, 35718);
@@ -6885,7 +6788,7 @@ function _emscripten_glGetProgramiv(program, pname, p) {
         program.maxUniformLength = Math.max(program.maxUniformLength, GLctx.getActiveUniform(program, i).name.length + 1);
       }
     }
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = program.maxUniformLength;
+    (growMemViews(), HEAP32)[((p) >> 2)] = program.maxUniformLength;
   } else if (pname == 35722) {
     if (!program.maxAttributeLength) {
       var numActiveAttributes = GLctx.getProgramParameter(program, 35721);
@@ -6893,7 +6796,7 @@ function _emscripten_glGetProgramiv(program, pname, p) {
         program.maxAttributeLength = Math.max(program.maxAttributeLength, GLctx.getActiveAttrib(program, i).name.length + 1);
       }
     }
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = program.maxAttributeLength;
+    (growMemViews(), HEAP32)[((p) >> 2)] = program.maxAttributeLength;
   } else if (pname == 35381) {
     if (!program.maxUniformBlockNameLength) {
       var numActiveUniformBlocks = GLctx.getProgramParameter(program, 35382);
@@ -6901,14 +6804,13 @@ function _emscripten_glGetProgramiv(program, pname, p) {
         program.maxUniformBlockNameLength = Math.max(program.maxUniformBlockNameLength, GLctx.getActiveUniformBlockName(program, i).length + 1);
       }
     }
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = program.maxUniformBlockNameLength;
+    (growMemViews(), HEAP32)[((p) >> 2)] = program.maxUniformBlockNameLength;
   } else {
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = GLctx.getProgramParameter(program, pname);
+    (growMemViews(), HEAP32)[((p) >> 2)] = GLctx.getProgramParameter(program, pname);
   }
-}
+};
 
-function _emscripten_glGetQueryObjectuiv(id, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetQueryObjectuiv = (id, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if p == null, issue a GL error to notify user about it.
@@ -6923,83 +6825,72 @@ function _emscripten_glGetQueryObjectuiv(id, pname, params) {
   } else {
     ret = param;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = ret;
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = ret;
+};
 
-function _emscripten_glGetQueryiv(target, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetQueryiv = (target, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if p == null, issue a GL error to notify user about it.
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = GLctx.getQuery(target, pname);
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = GLctx.getQuery(target, pname);
+};
 
-function _emscripten_glGetRenderbufferParameteriv(target, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetRenderbufferParameteriv = (target, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if params == null, issue a GL error to notify user about it.
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = GLctx.getRenderbufferParameter(target, pname);
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = GLctx.getRenderbufferParameter(target, pname);
+};
 
-function _emscripten_glGetSamplerParameterfv(sampler, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetSamplerParameterfv = (sampler, pname, params) => {
   if (!params) {
     // GLES3 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if p == null, issue a GL error to notify user about it.
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0] = GLctx.getSamplerParameter(GL.samplers[sampler], pname);
-}
+  (growMemViews(), HEAPF32)[((params) >> 2)] = GLctx.getSamplerParameter(GL.samplers[sampler], pname);
+};
 
-function _emscripten_glGetSamplerParameteriv(sampler, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetSamplerParameteriv = (sampler, pname, params) => {
   if (!params) {
     // GLES3 specification does not specify how to behave if params is a null pointer. Since calling this function does not make sense
     // if p == null, issue a GL error to notify user about it.
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = GLctx.getSamplerParameter(GL.samplers[sampler], pname);
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = GLctx.getSamplerParameter(GL.samplers[sampler], pname);
+};
 
-function _emscripten_glGetShaderInfoLog(shader, maxLength, length, infoLog) {
-  length >>>= 0;
-  infoLog >>>= 0;
+var _emscripten_glGetShaderInfoLog = (shader, maxLength, length, infoLog) => {
   var log = GLctx.getShaderInfoLog(GL.shaders[shader]);
   if (log === null) log = "(unknown error)";
   var numBytesWrittenExclNull = (maxLength > 0 && infoLog) ? stringToUTF8(log, infoLog, maxLength) : 0;
-  if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
-}
+  if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
+};
 
-function _emscripten_glGetShaderPrecisionFormat(shaderType, precisionType, range, precision) {
-  range >>>= 0;
-  precision >>>= 0;
+var _emscripten_glGetShaderPrecisionFormat = (shaderType, precisionType, range, precision) => {
   var result = GLctx.getShaderPrecisionFormat(shaderType, precisionType);
-  (growMemViews(), HEAP32)[((range) >>> 2) >>> 0] = result.rangeMin;
-  (growMemViews(), HEAP32)[(((range) + (4)) >>> 2) >>> 0] = result.rangeMax;
-  (growMemViews(), HEAP32)[((precision) >>> 2) >>> 0] = result.precision;
-}
+  (growMemViews(), HEAP32)[((range) >> 2)] = result.rangeMin;
+  (growMemViews(), HEAP32)[(((range) + (4)) >> 2)] = result.rangeMax;
+  (growMemViews(), HEAP32)[((precision) >> 2)] = result.precision;
+};
 
-function _emscripten_glGetShaderSource(shader, bufSize, length, source) {
-  length >>>= 0;
-  source >>>= 0;
+var _emscripten_glGetShaderSource = (shader, bufSize, length, source) => {
   var result = GLctx.getShaderSource(GL.shaders[shader]);
   if (!result) return;
   // If an error occurs, nothing will be written to length or source.
   var numBytesWrittenExclNull = (bufSize > 0 && source) ? stringToUTF8(result, source, bufSize) : 0;
-  if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
-}
+  if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
+};
 
-function _emscripten_glGetShaderiv(shader, pname, p) {
-  p >>>= 0;
+var _emscripten_glGetShaderiv = (shader, pname, p) => {
   if (!p) {
     // GLES2 specification does not specify how to behave if p is a null
     // pointer. Since calling this function does not make sense if p == null,
@@ -7016,18 +6907,18 @@ function _emscripten_glGetShaderiv(shader, pname, p) {
     // (An empty string is falsey, so we can just check that instead of
     // looking at log.length.)
     var logLength = log ? log.length + 1 : 0;
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = logLength;
+    (growMemViews(), HEAP32)[((p) >> 2)] = logLength;
   } else if (pname == 35720) {
     // GL_SHADER_SOURCE_LENGTH
     var source = GLctx.getShaderSource(GL.shaders[shader]);
     // source may be a null, or the empty string, both of which are falsey
     // values that we report a 0 length for.
     var sourceLength = source ? source.length + 1 : 0;
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = sourceLength;
+    (growMemViews(), HEAP32)[((p) >> 2)] = sourceLength;
   } else {
-    (growMemViews(), HEAP32)[((p) >>> 2) >>> 0] = GLctx.getShaderParameter(GL.shaders[shader], pname);
+    (growMemViews(), HEAP32)[((p) >> 2)] = GLctx.getShaderParameter(GL.shaders[shader], pname);
   }
-}
+};
 
 var stringToNewUTF8 = str => {
   var size = lengthBytesUTF8(str) + 1;
@@ -7036,7 +6927,7 @@ var stringToNewUTF8 = str => {
   return ret;
 };
 
-function _emscripten_glGetString(name_) {
+var _emscripten_glGetString = name_ => {
   var ret = GL.stringCache[name_];
   if (!ret) {
     switch (name_) {
@@ -7082,9 +6973,9 @@ function _emscripten_glGetString(name_) {
     GL.stringCache[name_] = ret;
   }
   return ret;
-}
+};
 
-function _emscripten_glGetStringi(name, index) {
+var _emscripten_glGetStringi = (name, index) => {
   if (GL.currentContext.version < 2) {
     GL.recordError(1282);
     // Calling GLES3/WebGL2 function with a GLES2/WebGL1 context
@@ -7112,12 +7003,9 @@ function _emscripten_glGetStringi(name, index) {
     GL.recordError(1280);
     return 0;
   }
-}
+};
 
-function _emscripten_glGetSynciv(sync, pname, bufSize, length, values) {
-  sync >>>= 0;
-  length >>>= 0;
-  values >>>= 0;
+var _emscripten_glGetSynciv = (sync, pname, bufSize, length, values) => {
   if (bufSize < 0) {
     // GLES3 specification does not specify how to behave if bufSize < 0, however in the spec wording for glGetInternalformativ, it does say that GL_INVALID_VALUE should be raised,
     // so raise GL_INVALID_VALUE here as well.
@@ -7132,13 +7020,12 @@ function _emscripten_glGetSynciv(sync, pname, bufSize, length, values) {
   }
   var ret = GLctx.getSyncParameter(GL.syncs[sync], pname);
   if (ret !== null) {
-    (growMemViews(), HEAP32)[((values) >>> 2) >>> 0] = ret;
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = 1;
+    (growMemViews(), HEAP32)[((values) >> 2)] = ret;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = 1;
   }
-}
+};
 
-function _emscripten_glGetTexParameterfv(target, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetTexParameterfv = (target, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null
     // pointer. Since calling this function does not make sense if p == null,
@@ -7146,11 +7033,10 @@ function _emscripten_glGetTexParameterfv(target, pname, params) {
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0] = GLctx.getTexParameter(target, pname);
-}
+  (growMemViews(), HEAPF32)[((params) >> 2)] = GLctx.getTexParameter(target, pname);
+};
 
-function _emscripten_glGetTexParameteriv(target, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetTexParameteriv = (target, pname, params) => {
   if (!params) {
     // GLES2 specification does not specify how to behave if params is a null
     // pointer. Since calling this function does not make sense if p == null,
@@ -7158,36 +7044,27 @@ function _emscripten_glGetTexParameteriv(target, pname, params) {
     GL.recordError(1281);
     return;
   }
-  (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = GLctx.getTexParameter(target, pname);
-}
+  (growMemViews(), HEAP32)[((params) >> 2)] = GLctx.getTexParameter(target, pname);
+};
 
-function _emscripten_glGetTransformFeedbackVarying(program, index, bufSize, length, size, type, name) {
-  length >>>= 0;
-  size >>>= 0;
-  type >>>= 0;
-  name >>>= 0;
+var _emscripten_glGetTransformFeedbackVarying = (program, index, bufSize, length, size, type, name) => {
   program = GL.programs[program];
   var info = GLctx.getTransformFeedbackVarying(program, index);
   if (!info) return;
   // If an error occurred, the return parameters length, size, type and name will be unmodified.
   if (name && bufSize > 0) {
     var numBytesWrittenExclNull = stringToUTF8(info.name, name, bufSize);
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = numBytesWrittenExclNull;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = numBytesWrittenExclNull;
   } else {
-    if (length) (growMemViews(), HEAP32)[((length) >>> 2) >>> 0] = 0;
+    if (length) (growMemViews(), HEAP32)[((length) >> 2)] = 0;
   }
-  if (size) (growMemViews(), HEAP32)[((size) >>> 2) >>> 0] = info.size;
-  if (type) (growMemViews(), HEAP32)[((type) >>> 2) >>> 0] = info.type;
-}
+  if (size) (growMemViews(), HEAP32)[((size) >> 2)] = info.size;
+  if (type) (growMemViews(), HEAP32)[((type) >> 2)] = info.type;
+};
 
-function _emscripten_glGetUniformBlockIndex(program, uniformBlockName) {
-  uniformBlockName >>>= 0;
-  return GLctx.getUniformBlockIndex(GL.programs[program], UTF8ToString(uniformBlockName));
-}
+var _emscripten_glGetUniformBlockIndex = (program, uniformBlockName) => GLctx.getUniformBlockIndex(GL.programs[program], UTF8ToString(uniformBlockName));
 
-function _emscripten_glGetUniformIndices(program, uniformCount, uniformNames, uniformIndices) {
-  uniformNames >>>= 0;
-  uniformIndices >>>= 0;
+var _emscripten_glGetUniformIndices = (program, uniformCount, uniformNames, uniformIndices) => {
   if (!uniformIndices) {
     // GLES2 specification does not specify how to behave if uniformIndices is a null pointer. Since calling this function does not make sense
     // if uniformIndices == null, issue a GL error to notify user about it.
@@ -7201,15 +7078,15 @@ function _emscripten_glGetUniformIndices(program, uniformCount, uniformNames, un
   program = GL.programs[program];
   var names = [];
   for (var i = 0; i < uniformCount; i++) names.push(UTF8ToString((growMemViews(), 
-  HEAPU32)[(((uniformNames) + (i * 4)) >>> 2) >>> 0]));
+  HEAPU32)[(((uniformNames) + (i * 4)) >> 2)]));
   var result = GLctx.getUniformIndices(program, names);
   if (!result) return;
   // GL spec: If an error is generated, nothing is written out to uniformIndices.
   var len = result.length;
   for (var i = 0; i < len; i++) {
-    (growMemViews(), HEAP32)[(((uniformIndices) + (i * 4)) >>> 2) >>> 0] = result[i];
+    (growMemViews(), HEAP32)[(((uniformIndices) + (i * 4)) >> 2)] = result[i];
   }
-}
+};
 
 /** @suppress {checkTypes} */ var jstoi_q = str => parseInt(str);
 
@@ -7252,8 +7129,7 @@ var webglPrepareUniformLocationsBeforeFirstUse = program => {
   }
 };
 
-function _emscripten_glGetUniformLocation(program, name) {
-  name >>>= 0;
+var _emscripten_glGetUniformLocation = (program, name) => {
   name = UTF8ToString(name);
   if (program = GL.programs[program]) {
     webglPrepareUniformLocationsBeforeFirstUse(program);
@@ -7296,7 +7172,7 @@ function _emscripten_glGetUniformLocation(program, name) {
     GL.recordError(1281);
   }
   return -1;
-}
+};
 
 var webglGetProgramUniformLocation = (program, location) => {
   if (program) {
@@ -7329,42 +7205,37 @@ var webglGetProgramUniformLocation = (program, location) => {
   if (typeof data === "number" || typeof data === "boolean") {
     switch (type) {
      case 0:
-      (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = data;
+      (growMemViews(), HEAP32)[((params) >> 2)] = data;
       break;
 
      case 2:
-      (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0] = data;
+      (growMemViews(), HEAPF32)[((params) >> 2)] = data;
       break;
     }
   } else {
     for (var i = 0; i < data.length; i++) {
       switch (type) {
        case 0:
-        (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = data[i];
+        (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = data[i];
         break;
 
        case 2:
-        (growMemViews(), HEAPF32)[(((params) + (i * 4)) >>> 2) >>> 0] = data[i];
+        (growMemViews(), HEAPF32)[(((params) + (i * 4)) >> 2)] = data[i];
         break;
       }
     }
   }
 };
 
-function _emscripten_glGetUniformfv(program, location, params) {
-  params >>>= 0;
+var _emscripten_glGetUniformfv = (program, location, params) => {
   emscriptenWebGLGetUniform(program, location, params, 2);
-}
+};
 
-function _emscripten_glGetUniformiv(program, location, params) {
-  params >>>= 0;
+var _emscripten_glGetUniformiv = (program, location, params) => {
   emscriptenWebGLGetUniform(program, location, params, 0);
-}
+};
 
-function _emscripten_glGetUniformuiv(program, location, params) {
-  params >>>= 0;
-  return emscriptenWebGLGetUniform(program, location, params, 0);
-}
+var _emscripten_glGetUniformuiv = (program, location, params) => emscriptenWebGLGetUniform(program, location, params, 0);
 
 /** @suppress{checkTypes} */ var emscriptenWebGLGetVertexAttrib = (index, pname, params, type) => {
   if (!params) {
@@ -7379,51 +7250,49 @@ function _emscripten_glGetUniformuiv(program, location, params) {
   }
   var data = GLctx.getVertexAttrib(index, pname);
   if (pname == 34975) {
-    (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = data && data["name"];
+    (growMemViews(), HEAP32)[((params) >> 2)] = data && data["name"];
   } else if (typeof data === "number" || typeof data === "boolean") {
     switch (type) {
      case 0:
-      (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = data;
+      (growMemViews(), HEAP32)[((params) >> 2)] = data;
       break;
 
      case 2:
-      (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0] = data;
+      (growMemViews(), HEAPF32)[((params) >> 2)] = data;
       break;
 
      case 5:
-      (growMemViews(), HEAP32)[((params) >>> 2) >>> 0] = Math.fround(data);
+      (growMemViews(), HEAP32)[((params) >> 2)] = Math.fround(data);
       break;
     }
   } else {
     for (var i = 0; i < data.length; i++) {
       switch (type) {
        case 0:
-        (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = data[i];
+        (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = data[i];
         break;
 
        case 2:
-        (growMemViews(), HEAPF32)[(((params) + (i * 4)) >>> 2) >>> 0] = data[i];
+        (growMemViews(), HEAPF32)[(((params) + (i * 4)) >> 2)] = data[i];
         break;
 
        case 5:
-        (growMemViews(), HEAP32)[(((params) + (i * 4)) >>> 2) >>> 0] = Math.fround(data[i]);
+        (growMemViews(), HEAP32)[(((params) + (i * 4)) >> 2)] = Math.fround(data[i]);
         break;
       }
     }
   }
 };
 
-function _emscripten_glGetVertexAttribIiv(index, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetVertexAttribIiv = (index, pname, params) => {
   // N.B. This function may only be called if the vertex attribute was specified using the function glVertexAttribI4iv(),
   // otherwise the results are undefined. (GLES3 spec 6.1.12)
   emscriptenWebGLGetVertexAttrib(index, pname, params, 0);
-}
+};
 
 var _emscripten_glGetVertexAttribIuiv = _emscripten_glGetVertexAttribIiv;
 
-function _emscripten_glGetVertexAttribPointerv(index, pname, pointer) {
-  pointer >>>= 0;
+var _emscripten_glGetVertexAttribPointerv = (index, pname, pointer) => {
   if (!pointer) {
     // GLES2 specification does not specify how to behave if pointer is a null
     // pointer. Since calling this function does not make sense if pointer ==
@@ -7434,44 +7303,40 @@ function _emscripten_glGetVertexAttribPointerv(index, pname, pointer) {
   if (GL.currentContext.clientBuffers[index].enabled) {
     err("glGetVertexAttribPointer on client-side array: not supported, bad data returned");
   }
-  (growMemViews(), HEAP32)[((pointer) >>> 2) >>> 0] = GLctx.getVertexAttribOffset(index, pname);
-}
+  (growMemViews(), HEAP32)[((pointer) >> 2)] = GLctx.getVertexAttribOffset(index, pname);
+};
 
-function _emscripten_glGetVertexAttribfv(index, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetVertexAttribfv = (index, pname, params) => {
   // N.B. This function may only be called if the vertex attribute was
   // specified using the function glVertexAttrib*f(), otherwise the results
   // are undefined. (GLES3 spec 6.1.12)
   emscriptenWebGLGetVertexAttrib(index, pname, params, 2);
-}
+};
 
-function _emscripten_glGetVertexAttribiv(index, pname, params) {
-  params >>>= 0;
+var _emscripten_glGetVertexAttribiv = (index, pname, params) => {
   // N.B. This function may only be called if the vertex attribute was
   // specified using the function glVertexAttrib*f(), otherwise the results
   // are undefined. (GLES3 spec 6.1.12)
   emscriptenWebGLGetVertexAttrib(index, pname, params, 5);
-}
+};
 
 var _emscripten_glHint = (x0, x1) => GLctx.hint(x0, x1);
 
-function _emscripten_glInvalidateFramebuffer(target, numAttachments, attachments) {
-  attachments >>>= 0;
+var _emscripten_glInvalidateFramebuffer = (target, numAttachments, attachments) => {
   var list = tempFixedLengthArray[numAttachments];
   for (var i = 0; i < numAttachments; i++) {
-    list[i] = (growMemViews(), HEAP32)[(((attachments) + (i * 4)) >>> 2) >>> 0];
+    list[i] = (growMemViews(), HEAP32)[(((attachments) + (i * 4)) >> 2)];
   }
   GLctx.invalidateFramebuffer(target, list);
-}
+};
 
-function _emscripten_glInvalidateSubFramebuffer(target, numAttachments, attachments, x, y, width, height) {
-  attachments >>>= 0;
+var _emscripten_glInvalidateSubFramebuffer = (target, numAttachments, attachments, x, y, width, height) => {
   var list = tempFixedLengthArray[numAttachments];
   for (var i = 0; i < numAttachments; i++) {
-    list[i] = (growMemViews(), HEAP32)[(((attachments) + (i * 4)) >>> 2) >>> 0];
+    list[i] = (growMemViews(), HEAP32)[(((attachments) + (i * 4)) >> 2)];
   }
   GLctx.invalidateSubFramebuffer(target, list, x, y, width, height);
-}
+};
 
 var _emscripten_glIsBuffer = buffer => {
   var b = GL.buffers[buffer];
@@ -7517,10 +7382,7 @@ var _emscripten_glIsShader = shader => {
   return GLctx.isShader(s);
 };
 
-function _emscripten_glIsSync(sync) {
-  sync >>>= 0;
-  return GLctx.isSync(GL.syncs[sync]);
-}
+var _emscripten_glIsSync = sync => GLctx.isSync(GL.syncs[sync]);
 
 var _emscripten_glIsTexture = id => {
   var texture = GL.textures[id];
@@ -7547,9 +7409,7 @@ var _emscripten_glLinkProgram = program => {
   program.uniformSizeAndIdsByName = {};
 };
 
-function _emscripten_glMapBufferRange(target, offset, length, access) {
-  offset >>>= 0;
-  length >>>= 0;
+var _emscripten_glMapBufferRange = (target, offset, length, access) => {
   if ((access & (1 | 32)) != 0) {
     err("glMapBufferRange access does not support MAP_READ or MAP_UNSYNCHRONIZED");
     return 0;
@@ -7575,7 +7435,7 @@ function _emscripten_glMapBufferRange(target, offset, length, access) {
   binding.mem = mem;
   binding.access = access;
   return mem;
-}
+};
 
 var _emscripten_glPauseTransformFeedback = () => GLctx.pauseTransformFeedback();
 
@@ -7590,16 +7450,101 @@ var _emscripten_glPixelStorei = (pname, param) => {
 
 var _emscripten_glPolygonOffset = (x0, x1) => GLctx.polygonOffset(x0, x1);
 
-function _emscripten_glProgramBinary(program, binaryFormat, binary, length) {
-  binary >>>= 0;
+var _emscripten_glProgramBinary = (program, binaryFormat, binary, length) => {
   GL.recordError(1280);
-}
+};
 
 var _emscripten_glProgramParameteri = (program, pname, value) => {
   GL.recordError(1280);
 };
 
 var _emscripten_glReadBuffer = x0 => GLctx.readBuffer(x0);
+
+/** @type {!Uint16Array} */ var HEAPU16;
+
+var heapObjectForWebGLType = type => {
+  // Micro-optimization for size: Subtract lowest GL enum number (0x1400/* GL_BYTE */) from type to compare
+  // smaller values for the heap, for shorter generated code size.
+  // Also the type HEAPU16 is not tested for explicitly, but any unrecognized type will return out HEAPU16.
+  // (since most types are HEAPU16)
+  type -= 5120;
+  if (type == 0) return growMemViews(), HEAP8;
+  if (type == 1) return growMemViews(), HEAPU8;
+  if (type == 2) return growMemViews(), HEAP16;
+  if (type == 4) return growMemViews(), HEAP32;
+  if (type == 6) return growMemViews(), HEAPF32;
+  if (type == 5 || type == 28922 || type == 28520 || type == 30779 || type == 30782) return growMemViews(), 
+  HEAPU32;
+  return growMemViews(), HEAPU16;
+};
+
+var toTypedArrayIndex = (pointer, heap) => pointer >>> (31 - Math.clz32(heap.BYTES_PER_ELEMENT));
+
+var _emscripten_glReadPixels = (x, y, width, height, format, type, pixels) => {
+  if (true) {
+    if (GLctx.currentPixelPackBufferBinding) {
+      GLctx.readPixels(x, y, width, height, format, type, pixels);
+      return;
+    }
+    var heap = heapObjectForWebGLType(type);
+    var target = toTypedArrayIndex(pixels, heap);
+    GLctx.readPixels(x, y, width, height, format, type, heap, target);
+    return;
+  }
+};
+
+var _emscripten_glReleaseShaderCompiler = () => {};
+
+var _emscripten_glRenderbufferStorage = (x0, x1, x2, x3) => GLctx.renderbufferStorage(x0, x1, x2, x3);
+
+var _emscripten_glRenderbufferStorageMultisample = (x0, x1, x2, x3, x4) => GLctx.renderbufferStorageMultisample(x0, x1, x2, x3, x4);
+
+var _emscripten_glResumeTransformFeedback = () => GLctx.resumeTransformFeedback();
+
+var _emscripten_glSampleCoverage = (value, invert) => {
+  GLctx.sampleCoverage(value, !!invert);
+};
+
+var _emscripten_glSamplerParameterf = (sampler, pname, param) => {
+  GLctx.samplerParameterf(GL.samplers[sampler], pname, param);
+};
+
+var _emscripten_glSamplerParameterfv = (sampler, pname, params) => {
+  var param = (growMemViews(), HEAPF32)[((params) >> 2)];
+  GLctx.samplerParameterf(GL.samplers[sampler], pname, param);
+};
+
+var _emscripten_glSamplerParameteri = (sampler, pname, param) => {
+  GLctx.samplerParameteri(GL.samplers[sampler], pname, param);
+};
+
+var _emscripten_glSamplerParameteriv = (sampler, pname, params) => {
+  var param = (growMemViews(), HEAP32)[((params) >> 2)];
+  GLctx.samplerParameteri(GL.samplers[sampler], pname, param);
+};
+
+var _emscripten_glScissor = (x0, x1, x2, x3) => GLctx.scissor(x0, x1, x2, x3);
+
+var _emscripten_glShaderBinary = (count, shaders, binaryformat, binary, length) => {
+  GL.recordError(1280);
+};
+
+var _emscripten_glShaderSource = (shader, count, string, length) => {
+  var source = GL.getSource(shader, count, string, length);
+  GLctx.shaderSource(GL.shaders[shader], source);
+};
+
+var _emscripten_glStencilFunc = (x0, x1, x2) => GLctx.stencilFunc(x0, x1, x2);
+
+var _emscripten_glStencilFuncSeparate = (x0, x1, x2, x3) => GLctx.stencilFuncSeparate(x0, x1, x2, x3);
+
+var _emscripten_glStencilMask = x0 => GLctx.stencilMask(x0);
+
+var _emscripten_glStencilMaskSeparate = (x0, x1) => GLctx.stencilMaskSeparate(x0, x1);
+
+var _emscripten_glStencilOp = (x0, x1, x2) => GLctx.stencilOp(x0, x1, x2);
+
+var _emscripten_glStencilOpSeparate = (x0, x1, x2, x3) => GLctx.stencilOpSeparate(x0, x1, x2, x3);
 
 var computeUnpackAlignedImageSize = (width, height, sizePerPixel) => {
   function roundedToNextMultipleOf(x, y) {
@@ -7634,185 +7579,92 @@ var colorChannelsInGlTextureFormat = format => {
   return colorChannels[format - 6402] || 1;
 };
 
-/** @type {!Uint16Array} */ var HEAPU16;
-
-var heapObjectForWebGLType = type => {
-  // Micro-optimization for size: Subtract lowest GL enum number (0x1400/* GL_BYTE */) from type to compare
-  // smaller values for the heap, for shorter generated code size.
-  // Also the type HEAPU16 is not tested for explicitly, but any unrecognized type will return out HEAPU16.
-  // (since most types are HEAPU16)
-  type -= 5120;
-  if (type == 0) return growMemViews(), HEAP8;
-  if (type == 1) return growMemViews(), HEAPU8;
-  if (type == 2) return growMemViews(), HEAP16;
-  if (type == 4) return growMemViews(), HEAP32;
-  if (type == 6) return growMemViews(), HEAPF32;
-  if (type == 5 || type == 28922 || type == 28520 || type == 30779 || type == 30782) return growMemViews(), 
-  HEAPU32;
-  return growMemViews(), HEAPU16;
-};
-
-var toTypedArrayIndex = (pointer, heap) => pointer >>> (31 - Math.clz32(heap.BYTES_PER_ELEMENT));
-
 var emscriptenWebGLGetTexPixelData = (type, format, width, height, pixels) => {
   var heap = heapObjectForWebGLType(type);
   var sizePerPixel = colorChannelsInGlTextureFormat(format) * heap.BYTES_PER_ELEMENT;
   var bytes = computeUnpackAlignedImageSize(width, height, sizePerPixel);
-  return heap.subarray(toTypedArrayIndex(pixels, heap) >>> 0, toTypedArrayIndex(pixels + bytes, heap) >>> 0);
+  return heap.subarray(toTypedArrayIndex(pixels, heap), toTypedArrayIndex(pixels + bytes, heap));
 };
 
-function _emscripten_glReadPixels(x, y, width, height, format, type, pixels) {
-  pixels >>>= 0;
-  if (true) {
-    if (GLctx.currentPixelPackBufferBinding) {
-      GLctx.readPixels(x, y, width, height, format, type, pixels);
-      return;
-    }
-  }
-  var pixelData = emscriptenWebGLGetTexPixelData(type, format, width, height, pixels);
-  if (!pixelData) {
-    GL.recordError(1280);
-    return;
-  }
-  GLctx.readPixels(x, y, width, height, format, type, pixelData);
-}
-
-var _emscripten_glReleaseShaderCompiler = () => {};
-
-var _emscripten_glRenderbufferStorage = (x0, x1, x2, x3) => GLctx.renderbufferStorage(x0, x1, x2, x3);
-
-var _emscripten_glRenderbufferStorageMultisample = (x0, x1, x2, x3, x4) => GLctx.renderbufferStorageMultisample(x0, x1, x2, x3, x4);
-
-var _emscripten_glResumeTransformFeedback = () => GLctx.resumeTransformFeedback();
-
-var _emscripten_glSampleCoverage = (value, invert) => {
-  GLctx.sampleCoverage(value, !!invert);
-};
-
-var _emscripten_glSamplerParameterf = (sampler, pname, param) => {
-  GLctx.samplerParameterf(GL.samplers[sampler], pname, param);
-};
-
-function _emscripten_glSamplerParameterfv(sampler, pname, params) {
-  params >>>= 0;
-  var param = (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0];
-  GLctx.samplerParameterf(GL.samplers[sampler], pname, param);
-}
-
-var _emscripten_glSamplerParameteri = (sampler, pname, param) => {
-  GLctx.samplerParameteri(GL.samplers[sampler], pname, param);
-};
-
-function _emscripten_glSamplerParameteriv(sampler, pname, params) {
-  params >>>= 0;
-  var param = (growMemViews(), HEAP32)[((params) >>> 2) >>> 0];
-  GLctx.samplerParameteri(GL.samplers[sampler], pname, param);
-}
-
-var _emscripten_glScissor = (x0, x1, x2, x3) => GLctx.scissor(x0, x1, x2, x3);
-
-function _emscripten_glShaderBinary(count, shaders, binaryformat, binary, length) {
-  shaders >>>= 0;
-  binary >>>= 0;
-  GL.recordError(1280);
-}
-
-function _emscripten_glShaderSource(shader, count, string, length) {
-  string >>>= 0;
-  length >>>= 0;
-  var source = GL.getSource(shader, count, string, length);
-  GLctx.shaderSource(GL.shaders[shader], source);
-}
-
-var _emscripten_glStencilFunc = (x0, x1, x2) => GLctx.stencilFunc(x0, x1, x2);
-
-var _emscripten_glStencilFuncSeparate = (x0, x1, x2, x3) => GLctx.stencilFuncSeparate(x0, x1, x2, x3);
-
-var _emscripten_glStencilMask = x0 => GLctx.stencilMask(x0);
-
-var _emscripten_glStencilMaskSeparate = (x0, x1) => GLctx.stencilMaskSeparate(x0, x1);
-
-var _emscripten_glStencilOp = (x0, x1, x2) => GLctx.stencilOp(x0, x1, x2);
-
-var _emscripten_glStencilOpSeparate = (x0, x1, x2, x3) => GLctx.stencilOpSeparate(x0, x1, x2, x3);
-
-function _emscripten_glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels) {
-  pixels >>>= 0;
+var _emscripten_glTexImage2D = (target, level, internalFormat, width, height, border, format, type, pixels) => {
   if (true) {
     if (GLctx.currentPixelUnpackBufferBinding) {
       GLctx.texImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
       return;
     }
+    if (pixels) {
+      var heap = heapObjectForWebGLType(type);
+      var index = toTypedArrayIndex(pixels, heap);
+      GLctx.texImage2D(target, level, internalFormat, width, height, border, format, type, heap, index);
+      return;
+    }
   }
   var pixelData = pixels ? emscriptenWebGLGetTexPixelData(type, format, width, height, pixels) : null;
   GLctx.texImage2D(target, level, internalFormat, width, height, border, format, type, pixelData);
-}
+};
 
-function _emscripten_glTexImage3D(target, level, internalFormat, width, height, depth, border, format, type, pixels) {
-  pixels >>>= 0;
+var _emscripten_glTexImage3D = (target, level, internalFormat, width, height, depth, border, format, type, pixels) => {
   if (GLctx.currentPixelUnpackBufferBinding) {
     GLctx.texImage3D(target, level, internalFormat, width, height, depth, border, format, type, pixels);
   } else if (pixels) {
     var heap = heapObjectForWebGLType(type);
-    var pixelData = emscriptenWebGLGetTexPixelData(type, format, width, height * depth, pixels);
-    GLctx.texImage3D(target, level, internalFormat, width, height, depth, border, format, type, pixelData);
+    GLctx.texImage3D(target, level, internalFormat, width, height, depth, border, format, type, heap, toTypedArrayIndex(pixels, heap));
   } else {
     GLctx.texImage3D(target, level, internalFormat, width, height, depth, border, format, type, null);
   }
-}
+};
 
 var _emscripten_glTexParameterf = (x0, x1, x2) => GLctx.texParameterf(x0, x1, x2);
 
-function _emscripten_glTexParameterfv(target, pname, params) {
-  params >>>= 0;
-  var param = (growMemViews(), HEAPF32)[((params) >>> 2) >>> 0];
+var _emscripten_glTexParameterfv = (target, pname, params) => {
+  var param = (growMemViews(), HEAPF32)[((params) >> 2)];
   GLctx.texParameterf(target, pname, param);
-}
+};
 
 var _emscripten_glTexParameteri = (x0, x1, x2) => GLctx.texParameteri(x0, x1, x2);
 
-function _emscripten_glTexParameteriv(target, pname, params) {
-  params >>>= 0;
-  var param = (growMemViews(), HEAP32)[((params) >>> 2) >>> 0];
+var _emscripten_glTexParameteriv = (target, pname, params) => {
+  var param = (growMemViews(), HEAP32)[((params) >> 2)];
   GLctx.texParameteri(target, pname, param);
-}
+};
 
 var _emscripten_glTexStorage2D = (x0, x1, x2, x3, x4) => GLctx.texStorage2D(x0, x1, x2, x3, x4);
 
 var _emscripten_glTexStorage3D = (x0, x1, x2, x3, x4, x5) => GLctx.texStorage3D(x0, x1, x2, x3, x4, x5);
 
-function _emscripten_glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels) {
-  pixels >>>= 0;
+var _emscripten_glTexSubImage2D = (target, level, xoffset, yoffset, width, height, format, type, pixels) => {
   if (true) {
     if (GLctx.currentPixelUnpackBufferBinding) {
       GLctx.texSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
       return;
     }
+    if (pixels) {
+      var heap = heapObjectForWebGLType(type);
+      GLctx.texSubImage2D(target, level, xoffset, yoffset, width, height, format, type, heap, toTypedArrayIndex(pixels, heap));
+      return;
+    }
   }
   var pixelData = pixels ? emscriptenWebGLGetTexPixelData(type, format, width, height, pixels) : null;
   GLctx.texSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixelData);
-}
+};
 
-function _emscripten_glTexSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels) {
-  pixels >>>= 0;
+var _emscripten_glTexSubImage3D = (target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels) => {
   if (GLctx.currentPixelUnpackBufferBinding) {
     GLctx.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
   } else if (pixels) {
     var heap = heapObjectForWebGLType(type);
-    var pixelData = emscriptenWebGLGetTexPixelData(type, format, width, height * depth, pixels);
-    GLctx.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixelData);
+    GLctx.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, heap, toTypedArrayIndex(pixels, heap));
   } else {
     GLctx.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, null);
   }
-}
+};
 
-function _emscripten_glTransformFeedbackVaryings(program, count, varyings, bufferMode) {
-  varyings >>>= 0;
+var _emscripten_glTransformFeedbackVaryings = (program, count, varyings, bufferMode) => {
   program = GL.programs[program];
   var vars = [];
-  for (var i = 0; i < count; i++) vars.push(UTF8ToString((growMemViews(), HEAPU32)[(((varyings) + (i * 4)) >>> 2) >>> 0]));
+  for (var i = 0; i < count; i++) vars.push(UTF8ToString((growMemViews(), HEAPU32)[(((varyings) + (i * 4)) >> 2)]));
   GLctx.transformFeedbackVaryings(program, vars, bufferMode);
-}
+};
 
 var webglGetUniformLocation = location => webglGetProgramUniformLocation(GLctx.currentProgram, location);
 
@@ -7820,323 +7672,147 @@ var _emscripten_glUniform1f = (location, v0) => {
   GLctx.uniform1f(webglGetUniformLocation(location), v0);
 };
 
-var miniTempWebGLFloatBuffers = [];
-
-function _emscripten_glUniform1fv(location, count, value) {
-  value >>>= 0;
-  if (count <= 288) {
-    // avoid allocation when uploading few enough uniforms
-    var view = miniTempWebGLFloatBuffers[count];
-    for (var i = 0; i < count; ++i) {
-      view[i] = (growMemViews(), HEAPF32)[(((value) + (4 * i)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 4) >>> 2) >>> 0);
-  }
-  GLctx.uniform1fv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform1fv = (location, count, value) => {
+  count && GLctx.uniform1fv(webglGetUniformLocation(location), (growMemViews(), HEAPF32), ((value) >> 2), count);
+};
 
 var _emscripten_glUniform1i = (location, v0) => {
   GLctx.uniform1i(webglGetUniformLocation(location), v0);
 };
 
-var miniTempWebGLIntBuffers = [];
-
-function _emscripten_glUniform1iv(location, count, value) {
-  value >>>= 0;
-  if (count <= 288) {
-    // avoid allocation when uploading few enough uniforms
-    var view = miniTempWebGLIntBuffers[count];
-    for (var i = 0; i < count; ++i) {
-      view[i] = (growMemViews(), HEAP32)[(((value) + (4 * i)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAP32).subarray(((value) >>> 2) >>> 0, ((value + count * 4) >>> 2) >>> 0);
-  }
-  GLctx.uniform1iv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform1iv = (location, count, value) => {
+  count && GLctx.uniform1iv(webglGetUniformLocation(location), (growMemViews(), HEAP32), ((value) >> 2), count);
+};
 
 var _emscripten_glUniform1ui = (location, v0) => {
   GLctx.uniform1ui(webglGetUniformLocation(location), v0);
 };
 
-function _emscripten_glUniform1uiv(location, count, value) {
-  value >>>= 0;
-  count && GLctx.uniform1uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >>> 2), count);
-}
+var _emscripten_glUniform1uiv = (location, count, value) => {
+  count && GLctx.uniform1uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >> 2), count);
+};
 
 var _emscripten_glUniform2f = (location, v0, v1) => {
   GLctx.uniform2f(webglGetUniformLocation(location), v0, v1);
 };
 
-function _emscripten_glUniform2fv(location, count, value) {
-  value >>>= 0;
-  if (count <= 144) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 2;
-    var view = miniTempWebGLFloatBuffers[count];
-    for (var i = 0; i < count; i += 2) {
-      view[i] = (growMemViews(), HEAPF32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 8) >>> 2) >>> 0);
-  }
-  GLctx.uniform2fv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform2fv = (location, count, value) => {
+  count && GLctx.uniform2fv(webglGetUniformLocation(location), (growMemViews(), HEAPF32), ((value) >> 2), count * 2);
+};
 
 var _emscripten_glUniform2i = (location, v0, v1) => {
   GLctx.uniform2i(webglGetUniformLocation(location), v0, v1);
 };
 
-function _emscripten_glUniform2iv(location, count, value) {
-  value >>>= 0;
-  if (count <= 144) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 2;
-    var view = miniTempWebGLIntBuffers[count];
-    for (var i = 0; i < count; i += 2) {
-      view[i] = (growMemViews(), HEAP32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAP32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAP32).subarray(((value) >>> 2) >>> 0, ((value + count * 8) >>> 2) >>> 0);
-  }
-  GLctx.uniform2iv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform2iv = (location, count, value) => {
+  count && GLctx.uniform2iv(webglGetUniformLocation(location), (growMemViews(), HEAP32), ((value) >> 2), count * 2);
+};
 
 var _emscripten_glUniform2ui = (location, v0, v1) => {
   GLctx.uniform2ui(webglGetUniformLocation(location), v0, v1);
 };
 
-function _emscripten_glUniform2uiv(location, count, value) {
-  value >>>= 0;
-  count && GLctx.uniform2uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >>> 2), count * 2);
-}
+var _emscripten_glUniform2uiv = (location, count, value) => {
+  count && GLctx.uniform2uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >> 2), count * 2);
+};
 
 var _emscripten_glUniform3f = (location, v0, v1, v2) => {
   GLctx.uniform3f(webglGetUniformLocation(location), v0, v1, v2);
 };
 
-function _emscripten_glUniform3fv(location, count, value) {
-  value >>>= 0;
-  if (count <= 96) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 3;
-    var view = miniTempWebGLFloatBuffers[count];
-    for (var i = 0; i < count; i += 3) {
-      view[i] = (growMemViews(), HEAPF32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-      view[i + 2] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 8)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 12) >>> 2) >>> 0);
-  }
-  GLctx.uniform3fv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform3fv = (location, count, value) => {
+  count && GLctx.uniform3fv(webglGetUniformLocation(location), (growMemViews(), HEAPF32), ((value) >> 2), count * 3);
+};
 
 var _emscripten_glUniform3i = (location, v0, v1, v2) => {
   GLctx.uniform3i(webglGetUniformLocation(location), v0, v1, v2);
 };
 
-function _emscripten_glUniform3iv(location, count, value) {
-  value >>>= 0;
-  if (count <= 96) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 3;
-    var view = miniTempWebGLIntBuffers[count];
-    for (var i = 0; i < count; i += 3) {
-      view[i] = (growMemViews(), HEAP32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAP32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-      view[i + 2] = (growMemViews(), HEAP32)[(((value) + (4 * i + 8)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAP32).subarray(((value) >>> 2) >>> 0, ((value + count * 12) >>> 2) >>> 0);
-  }
-  GLctx.uniform3iv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform3iv = (location, count, value) => {
+  count && GLctx.uniform3iv(webglGetUniformLocation(location), (growMemViews(), HEAP32), ((value) >> 2), count * 3);
+};
 
 var _emscripten_glUniform3ui = (location, v0, v1, v2) => {
   GLctx.uniform3ui(webglGetUniformLocation(location), v0, v1, v2);
 };
 
-function _emscripten_glUniform3uiv(location, count, value) {
-  value >>>= 0;
-  count && GLctx.uniform3uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >>> 2), count * 3);
-}
+var _emscripten_glUniform3uiv = (location, count, value) => {
+  count && GLctx.uniform3uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >> 2), count * 3);
+};
 
 var _emscripten_glUniform4f = (location, v0, v1, v2, v3) => {
   GLctx.uniform4f(webglGetUniformLocation(location), v0, v1, v2, v3);
 };
 
-function _emscripten_glUniform4fv(location, count, value) {
-  value >>>= 0;
-  if (count <= 72) {
-    // avoid allocation when uploading few enough uniforms
-    var view = miniTempWebGLFloatBuffers[4 * count];
-    // hoist the heap out of the loop for size and for pthreads+growth.
-    var heap = (growMemViews(), HEAPF32);
-    value = ((value) >>> 2);
-    count *= 4;
-    for (var i = 0; i < count; i += 4) {
-      var dst = value + i;
-      view[i] = heap[dst >>> 0];
-      view[i + 1] = heap[dst + 1 >>> 0];
-      view[i + 2] = heap[dst + 2 >>> 0];
-      view[i + 3] = heap[dst + 3 >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 16) >>> 2) >>> 0);
-  }
-  GLctx.uniform4fv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform4fv = (location, count, value) => {
+  count && GLctx.uniform4fv(webglGetUniformLocation(location), (growMemViews(), HEAPF32), ((value) >> 2), count * 4);
+};
 
 var _emscripten_glUniform4i = (location, v0, v1, v2, v3) => {
   GLctx.uniform4i(webglGetUniformLocation(location), v0, v1, v2, v3);
 };
 
-function _emscripten_glUniform4iv(location, count, value) {
-  value >>>= 0;
-  if (count <= 72) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 4;
-    var view = miniTempWebGLIntBuffers[count];
-    for (var i = 0; i < count; i += 4) {
-      view[i] = (growMemViews(), HEAP32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAP32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-      view[i + 2] = (growMemViews(), HEAP32)[(((value) + (4 * i + 8)) >>> 2) >>> 0];
-      view[i + 3] = (growMemViews(), HEAP32)[(((value) + (4 * i + 12)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAP32).subarray(((value) >>> 2) >>> 0, ((value + count * 16) >>> 2) >>> 0);
-  }
-  GLctx.uniform4iv(webglGetUniformLocation(location), view);
-}
+var _emscripten_glUniform4iv = (location, count, value) => {
+  count && GLctx.uniform4iv(webglGetUniformLocation(location), (growMemViews(), HEAP32), ((value) >> 2), count * 4);
+};
 
 var _emscripten_glUniform4ui = (location, v0, v1, v2, v3) => {
   GLctx.uniform4ui(webglGetUniformLocation(location), v0, v1, v2, v3);
 };
 
-function _emscripten_glUniform4uiv(location, count, value) {
-  value >>>= 0;
-  count && GLctx.uniform4uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >>> 2), count * 4);
-}
+var _emscripten_glUniform4uiv = (location, count, value) => {
+  count && GLctx.uniform4uiv(webglGetUniformLocation(location), (growMemViews(), HEAPU32), ((value) >> 2), count * 4);
+};
 
 var _emscripten_glUniformBlockBinding = (program, uniformBlockIndex, uniformBlockBinding) => {
   program = GL.programs[program];
   GLctx.uniformBlockBinding(program, uniformBlockIndex, uniformBlockBinding);
 };
 
-function _emscripten_glUniformMatrix2fv(location, count, transpose, value) {
-  value >>>= 0;
-  if (count <= 72) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 4;
-    var view = miniTempWebGLFloatBuffers[count];
-    for (var i = 0; i < count; i += 4) {
-      view[i] = (growMemViews(), HEAPF32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-      view[i + 2] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 8)) >>> 2) >>> 0];
-      view[i + 3] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 12)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 16) >>> 2) >>> 0);
-  }
-  GLctx.uniformMatrix2fv(webglGetUniformLocation(location), !!transpose, view);
-}
+var _emscripten_glUniformMatrix2fv = (location, count, transpose, value) => {
+  count && GLctx.uniformMatrix2fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
+  HEAPF32), ((value) >> 2), count * 4);
+};
 
-function _emscripten_glUniformMatrix2x3fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix2x3fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix2x3fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 6);
-}
+  HEAPF32), ((value) >> 2), count * 6);
+};
 
-function _emscripten_glUniformMatrix2x4fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix2x4fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix2x4fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 8);
-}
+  HEAPF32), ((value) >> 2), count * 8);
+};
 
-function _emscripten_glUniformMatrix3fv(location, count, transpose, value) {
-  value >>>= 0;
-  if (count <= 32) {
-    // avoid allocation when uploading few enough uniforms
-    count *= 9;
-    var view = miniTempWebGLFloatBuffers[count];
-    for (var i = 0; i < count; i += 9) {
-      view[i] = (growMemViews(), HEAPF32)[(((value) + (4 * i)) >>> 2) >>> 0];
-      view[i + 1] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 4)) >>> 2) >>> 0];
-      view[i + 2] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 8)) >>> 2) >>> 0];
-      view[i + 3] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 12)) >>> 2) >>> 0];
-      view[i + 4] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 16)) >>> 2) >>> 0];
-      view[i + 5] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 20)) >>> 2) >>> 0];
-      view[i + 6] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 24)) >>> 2) >>> 0];
-      view[i + 7] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 28)) >>> 2) >>> 0];
-      view[i + 8] = (growMemViews(), HEAPF32)[(((value) + (4 * i + 32)) >>> 2) >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 36) >>> 2) >>> 0);
-  }
-  GLctx.uniformMatrix3fv(webglGetUniformLocation(location), !!transpose, view);
-}
+var _emscripten_glUniformMatrix3fv = (location, count, transpose, value) => {
+  count && GLctx.uniformMatrix3fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
+  HEAPF32), ((value) >> 2), count * 9);
+};
 
-function _emscripten_glUniformMatrix3x2fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix3x2fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix3x2fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 6);
-}
+  HEAPF32), ((value) >> 2), count * 6);
+};
 
-function _emscripten_glUniformMatrix3x4fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix3x4fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix3x4fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 12);
-}
+  HEAPF32), ((value) >> 2), count * 12);
+};
 
-function _emscripten_glUniformMatrix4fv(location, count, transpose, value) {
-  value >>>= 0;
-  if (count <= 18) {
-    // avoid allocation when uploading few enough uniforms
-    var view = miniTempWebGLFloatBuffers[16 * count];
-    // hoist the heap out of the loop for size and for pthreads+growth.
-    var heap = (growMemViews(), HEAPF32);
-    value = ((value) >>> 2);
-    count *= 16;
-    for (var i = 0; i < count; i += 16) {
-      var dst = value + i;
-      view[i] = heap[dst >>> 0];
-      view[i + 1] = heap[dst + 1 >>> 0];
-      view[i + 2] = heap[dst + 2 >>> 0];
-      view[i + 3] = heap[dst + 3 >>> 0];
-      view[i + 4] = heap[dst + 4 >>> 0];
-      view[i + 5] = heap[dst + 5 >>> 0];
-      view[i + 6] = heap[dst + 6 >>> 0];
-      view[i + 7] = heap[dst + 7 >>> 0];
-      view[i + 8] = heap[dst + 8 >>> 0];
-      view[i + 9] = heap[dst + 9 >>> 0];
-      view[i + 10] = heap[dst + 10 >>> 0];
-      view[i + 11] = heap[dst + 11 >>> 0];
-      view[i + 12] = heap[dst + 12 >>> 0];
-      view[i + 13] = heap[dst + 13 >>> 0];
-      view[i + 14] = heap[dst + 14 >>> 0];
-      view[i + 15] = heap[dst + 15 >>> 0];
-    }
-  } else {
-    var view = (growMemViews(), HEAPF32).subarray(((value) >>> 2) >>> 0, ((value + count * 64) >>> 2) >>> 0);
-  }
-  GLctx.uniformMatrix4fv(webglGetUniformLocation(location), !!transpose, view);
-}
+var _emscripten_glUniformMatrix4fv = (location, count, transpose, value) => {
+  count && GLctx.uniformMatrix4fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
+  HEAPF32), ((value) >> 2), count * 16);
+};
 
-function _emscripten_glUniformMatrix4x2fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix4x2fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix4x2fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 8);
-}
+  HEAPF32), ((value) >> 2), count * 8);
+};
 
-function _emscripten_glUniformMatrix4x3fv(location, count, transpose, value) {
-  value >>>= 0;
+var _emscripten_glUniformMatrix4x3fv = (location, count, transpose, value) => {
   count && GLctx.uniformMatrix4x3fv(webglGetUniformLocation(location), !!transpose, (growMemViews(), 
-  HEAPF32), ((value) >>> 2), count * 12);
-}
+  HEAPF32), ((value) >> 2), count * 12);
+};
 
 var _emscripten_glUnmapBuffer = target => {
   if (!emscriptenWebGLValidateMapBufferTarget(target)) {
@@ -8173,35 +7849,30 @@ var _emscripten_glValidateProgram = program => {
 
 var _emscripten_glVertexAttrib1f = (x0, x1) => GLctx.vertexAttrib1f(x0, x1);
 
-function _emscripten_glVertexAttrib1fv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttrib1f(index, (growMemViews(), HEAPF32)[v >>> 2]);
-}
+var _emscripten_glVertexAttrib1fv = (index, v) => {
+  GLctx.vertexAttrib1f(index, (growMemViews(), HEAPF32)[v >> 2]);
+};
 
 var _emscripten_glVertexAttrib2f = (x0, x1, x2) => GLctx.vertexAttrib2f(x0, x1, x2);
 
-function _emscripten_glVertexAttrib2fv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttrib2f(index, (growMemViews(), HEAPF32)[v >>> 2], (growMemViews(), 
-  HEAPF32)[v + 4 >>> 2]);
-}
+var _emscripten_glVertexAttrib2fv = (index, v) => {
+  GLctx.vertexAttrib2f(index, (growMemViews(), HEAPF32)[v >> 2], (growMemViews(), 
+  HEAPF32)[v + 4 >> 2]);
+};
 
 var _emscripten_glVertexAttrib3f = (x0, x1, x2, x3) => GLctx.vertexAttrib3f(x0, x1, x2, x3);
 
-function _emscripten_glVertexAttrib3fv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttrib3f(index, (growMemViews(), HEAPF32)[v >>> 2], (growMemViews(), 
-  HEAPF32)[v + 4 >>> 2], (growMemViews(), HEAPF32)[v + 8 >>> 2]);
-}
+var _emscripten_glVertexAttrib3fv = (index, v) => {
+  GLctx.vertexAttrib3f(index, (growMemViews(), HEAPF32)[v >> 2], (growMemViews(), 
+  HEAPF32)[v + 4 >> 2], (growMemViews(), HEAPF32)[v + 8 >> 2]);
+};
 
 var _emscripten_glVertexAttrib4f = (x0, x1, x2, x3, x4) => GLctx.vertexAttrib4f(x0, x1, x2, x3, x4);
 
-function _emscripten_glVertexAttrib4fv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttrib4f(index, (growMemViews(), HEAPF32)[v >>> 2], (growMemViews(), 
-  HEAPF32)[v + 4 >>> 2], (growMemViews(), HEAPF32)[v + 8 >>> 2], (growMemViews(), 
-  HEAPF32)[v + 12 >>> 2]);
-}
+var _emscripten_glVertexAttrib4fv = (index, v) => {
+  GLctx.vertexAttrib4f(index, (growMemViews(), HEAPF32)[v >> 2], (growMemViews(), 
+  HEAPF32)[v + 4 >> 2], (growMemViews(), HEAPF32)[v + 8 >> 2], (growMemViews(), HEAPF32)[v + 12 >> 2]);
+};
 
 var _emscripten_glVertexAttribDivisor = (index, divisor) => {
   GLctx.vertexAttribDivisor(index, divisor);
@@ -8209,23 +7880,19 @@ var _emscripten_glVertexAttribDivisor = (index, divisor) => {
 
 var _emscripten_glVertexAttribI4i = (x0, x1, x2, x3, x4) => GLctx.vertexAttribI4i(x0, x1, x2, x3, x4);
 
-function _emscripten_glVertexAttribI4iv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttribI4i(index, (growMemViews(), HEAP32)[v >>> 2], (growMemViews(), 
-  HEAP32)[v + 4 >>> 2], (growMemViews(), HEAP32)[v + 8 >>> 2], (growMemViews(), HEAP32)[v + 12 >>> 2]);
-}
+var _emscripten_glVertexAttribI4iv = (index, v) => {
+  GLctx.vertexAttribI4i(index, (growMemViews(), HEAP32)[v >> 2], (growMemViews(), 
+  HEAP32)[v + 4 >> 2], (growMemViews(), HEAP32)[v + 8 >> 2], (growMemViews(), HEAP32)[v + 12 >> 2]);
+};
 
 var _emscripten_glVertexAttribI4ui = (x0, x1, x2, x3, x4) => GLctx.vertexAttribI4ui(x0, x1, x2, x3, x4);
 
-function _emscripten_glVertexAttribI4uiv(index, v) {
-  v >>>= 0;
-  GLctx.vertexAttribI4ui(index, (growMemViews(), HEAPU32)[v >>> 2], (growMemViews(), 
-  HEAPU32)[v + 4 >>> 2], (growMemViews(), HEAPU32)[v + 8 >>> 2], (growMemViews(), 
-  HEAPU32)[v + 12 >>> 2]);
-}
+var _emscripten_glVertexAttribI4uiv = (index, v) => {
+  GLctx.vertexAttribI4ui(index, (growMemViews(), HEAPU32)[v >> 2], (growMemViews(), 
+  HEAPU32)[v + 4 >> 2], (growMemViews(), HEAPU32)[v + 8 >> 2], (growMemViews(), HEAPU32)[v + 12 >> 2]);
+};
 
-function _emscripten_glVertexAttribIPointer(index, size, type, stride, ptr) {
-  ptr >>>= 0;
+var _emscripten_glVertexAttribIPointer = (index, size, type, stride, ptr) => {
   var cb = GL.currentContext.clientBuffers[index];
   if (!GLctx.currentArrayBufferBinding) {
     cb.size = size;
@@ -8241,10 +7908,9 @@ function _emscripten_glVertexAttribIPointer(index, size, type, stride, ptr) {
   }
   cb.clientside = false;
   GLctx.vertexAttribIPointer(index, size, type, stride, ptr);
-}
+};
 
-function _emscripten_glVertexAttribPointer(index, size, type, normalized, stride, ptr) {
-  ptr >>>= 0;
+var _emscripten_glVertexAttribPointer = (index, size, type, normalized, stride, ptr) => {
   var cb = GL.currentContext.clientBuffers[index];
   if (!GLctx.currentArrayBufferBinding) {
     cb.size = size;
@@ -8260,16 +7926,15 @@ function _emscripten_glVertexAttribPointer(index, size, type, normalized, stride
   }
   cb.clientside = false;
   GLctx.vertexAttribPointer(index, size, type, !!normalized, stride, ptr);
-}
+};
 
 var _emscripten_glViewport = (x0, x1, x2, x3) => GLctx.viewport(x0, x1, x2, x3);
 
-function _emscripten_glWaitSync(sync, flags, timeout) {
-  sync >>>= 0;
+var _emscripten_glWaitSync = (sync, flags, timeout) => {
   // See WebGL2 vs GLES3 difference on GL_TIMEOUT_IGNORED above (https://www.khronos.org/registry/webgl/specs/latest/2.0/#5.15)
   timeout = Number(timeout);
   GLctx.waitSync(GL.syncs[sync], flags, timeout);
-}
+};
 
 var alignMemory = (size, alignment) => Math.ceil(size / alignment) * alignment;
 
@@ -8285,9 +7950,10 @@ var growMemory = size => {
   } catch (e) {}
 };
 
-function _emscripten_resize_heap(requestedSize) {
-  requestedSize >>>= 0;
+var _emscripten_resize_heap = requestedSize => {
   var oldSize = (growMemViews(), HEAPU8).length;
+  // With CAN_ADDRESS_2GB or MEMORY64, pointers are already unsigned.
+  requestedSize >>>= 0;
   // With multithreaded builds, races can happen (another thread might increase the size
   // in between), so return a failure, and let the caller retry.
   if (requestedSize <= oldSize) {
@@ -8330,7 +7996,7 @@ function _emscripten_resize_heap(requestedSize) {
     }
   }
   return false;
-}
+};
 
 var _emscripten_runtime_keepalive_push = runtimeKeepalivePush;
 
@@ -8360,34 +8026,32 @@ var _emscripten_webgl_do_commit_frame = () => {
 };
 
 function _emscripten_webgl_create_context_proxied(target, attributes) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(29, 0, 1, target, attributes);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(30, 0, 1, target, attributes);
   return _emscripten_webgl_do_create_context(target, attributes);
 }
 
 var webglPowerPreferences = [ "default", "low-power", "high-performance" ];
 
-function _emscripten_webgl_do_create_context(target, attributes) {
-  target >>>= 0;
-  attributes >>>= 0;
-  var attr32 = ((attributes) >>> 2);
-  var powerPreference = (growMemViews(), HEAP32)[attr32 + (8 >> 2) >>> 0];
+var _emscripten_webgl_do_create_context = (target, attributes) => {
+  var attr32 = ((attributes) >> 2);
+  var powerPreference = (growMemViews(), HEAP32)[attr32 + (8 >> 2)];
   var contextAttributes = {
-    "alpha": !!(growMemViews(), HEAP8)[attributes + 0 >>> 0],
-    "depth": !!(growMemViews(), HEAP8)[attributes + 1 >>> 0],
-    "stencil": !!(growMemViews(), HEAP8)[attributes + 2 >>> 0],
-    "antialias": !!(growMemViews(), HEAP8)[attributes + 3 >>> 0],
-    "premultipliedAlpha": !!(growMemViews(), HEAP8)[attributes + 4 >>> 0],
-    "preserveDrawingBuffer": !!(growMemViews(), HEAP8)[attributes + 5 >>> 0],
+    "alpha": !!(growMemViews(), HEAP8)[attributes + 0],
+    "depth": !!(growMemViews(), HEAP8)[attributes + 1],
+    "stencil": !!(growMemViews(), HEAP8)[attributes + 2],
+    "antialias": !!(growMemViews(), HEAP8)[attributes + 3],
+    "premultipliedAlpha": !!(growMemViews(), HEAP8)[attributes + 4],
+    "preserveDrawingBuffer": !!(growMemViews(), HEAP8)[attributes + 5],
     "powerPreference": webglPowerPreferences[powerPreference],
-    "failIfMajorPerformanceCaveat": !!(growMemViews(), HEAP8)[attributes + 12 >>> 0],
-    "desynchronized": !!(growMemViews(), HEAP8)[attributes + 33 >>> 0],
+    "failIfMajorPerformanceCaveat": !!(growMemViews(), HEAP8)[attributes + 12],
+    "desynchronized": !!(growMemViews(), HEAP8)[attributes + 33],
     // The following are not predefined WebGL context attributes in the WebGL specification, so the property names can be minified by Closure.
-    majorVersion: (growMemViews(), HEAP32)[attr32 + (16 >> 2) >>> 0],
-    minorVersion: (growMemViews(), HEAP32)[attr32 + (20 >> 2) >>> 0],
-    enableExtensionsByDefault: (growMemViews(), HEAP8)[attributes + 24 >>> 0],
-    explicitSwapControl: (growMemViews(), HEAP8)[attributes + 25 >>> 0],
-    proxyContextToMainThread: (growMemViews(), HEAP32)[attr32 + (28 >> 2) >>> 0],
-    renderViaOffscreenBackBuffer: (growMemViews(), HEAP8)[attributes + 32 >>> 0]
+    majorVersion: (growMemViews(), HEAP32)[attr32 + (16 >> 2)],
+    minorVersion: (growMemViews(), HEAP32)[attr32 + (20 >> 2)],
+    enableExtensionsByDefault: (growMemViews(), HEAP8)[attributes + 24],
+    explicitSwapControl: (growMemViews(), HEAP8)[attributes + 25],
+    proxyContextToMainThread: (growMemViews(), HEAP32)[attr32 + (28 >> 2)],
+    renderViaOffscreenBackBuffer: (growMemViews(), HEAP8)[attributes + 32]
   };
   var canvas = findCanvasEventTarget(target);
   // Create a WebGL context that is proxied to main thread if canvas was not found on worker, or if explicitly requested to do so.
@@ -8398,8 +8062,8 @@ function _emscripten_webgl_do_create_context(target, attributes) {
       // then this can be avoided, since OffscreenCanvas enables explicit swap control.
       // We will be proxying - if OffscreenCanvas is supported, we can proxy a bit more efficiently by avoiding having to create an Offscreen FBO.
       if (!_emscripten_supports_offscreencanvas()) {
-        (growMemViews(), HEAP8)[(attributes) + (32) >>> 0] = 1;
-        (growMemViews(), HEAP8)[(attributes) + (5) >>> 0] = 1;
+        (growMemViews(), HEAP8)[(attributes) + (32)] = 1;
+        (growMemViews(), HEAP8)[(attributes) + (5)] = 1;
       }
       return _emscripten_webgl_create_context_proxied(target, attributes);
     }
@@ -8412,29 +8076,25 @@ function _emscripten_webgl_do_create_context(target, attributes) {
   }
   var contextHandle = GL.createContext(canvas, contextAttributes);
   return contextHandle;
-}
+};
 
 function _emscripten_webgl_get_drawing_buffer_size(contextHandle, width, height) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(30, 0, 1, contextHandle, width, height);
-  contextHandle >>>= 0;
-  width >>>= 0;
-  height >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(31, 0, 1, contextHandle, width, height);
   var GLContext = GL.getContext(contextHandle);
   if (!GLContext || !GLContext.GLctx || !width || !height) {
     return -5;
   }
-  (growMemViews(), HEAP32)[((width) >>> 2) >>> 0] = GLContext.GLctx.drawingBufferWidth;
-  (growMemViews(), HEAP32)[((height) >>> 2) >>> 0] = GLContext.GLctx.drawingBufferHeight;
+  (growMemViews(), HEAP32)[((width) >> 2)] = GLContext.GLctx.drawingBufferWidth;
+  (growMemViews(), HEAP32)[((height) >> 2)] = GLContext.GLctx.drawingBufferHeight;
   return 0;
 }
 
-function _emscripten_webgl_make_context_current_calling_thread(contextHandle) {
-  contextHandle >>>= 0;
+var _emscripten_webgl_make_context_current_calling_thread = contextHandle => {
   var success = GL.makeContextCurrent(contextHandle);
   if (success) GL.currentContextIsProxied = false;
   // If succeeded above, we will have a local GL context from this thread (worker or main).
   return success ? 0 : -5;
-}
+};
 
 var ENV = {};
 
@@ -8470,14 +8130,12 @@ var getEnvStrings = () => {
 };
 
 function _environ_get(__environ, environ_buf) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(31, 0, 1, __environ, environ_buf);
-  __environ >>>= 0;
-  environ_buf >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(32, 0, 1, __environ, environ_buf);
   var bufSize = 0;
   var envp = 0;
   for (var string of getEnvStrings()) {
     var ptr = environ_buf + bufSize;
-    (growMemViews(), HEAPU32)[(((__environ) + (envp)) >>> 2) >>> 0] = ptr;
+    (growMemViews(), HEAPU32)[(((__environ) + (envp)) >> 2)] = ptr;
     bufSize += stringToUTF8(string, ptr, Infinity) + 1;
     envp += 4;
   }
@@ -8485,21 +8143,19 @@ function _environ_get(__environ, environ_buf) {
 }
 
 function _environ_sizes_get(penviron_count, penviron_buf_size) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(32, 0, 1, penviron_count, penviron_buf_size);
-  penviron_count >>>= 0;
-  penviron_buf_size >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(33, 0, 1, penviron_count, penviron_buf_size);
   var strings = getEnvStrings();
-  (growMemViews(), HEAPU32)[((penviron_count) >>> 2) >>> 0] = strings.length;
+  (growMemViews(), HEAPU32)[((penviron_count) >> 2)] = strings.length;
   var bufSize = 0;
   for (var string of strings) {
     bufSize += lengthBytesUTF8(string) + 1;
   }
-  (growMemViews(), HEAPU32)[((penviron_buf_size) >>> 2) >>> 0] = bufSize;
+  (growMemViews(), HEAPU32)[((penviron_buf_size) >> 2)] = bufSize;
   return 0;
 }
 
 function _fd_close(fd) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(33, 0, 1, fd);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(34, 0, 1, fd);
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     FS.close(stream);
@@ -8511,8 +8167,7 @@ function _fd_close(fd) {
 }
 
 function _fd_fdstat_get(fd, pbuf) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(34, 0, 1, fd, pbuf);
-  pbuf >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(35, 0, 1, fd, pbuf);
   try {
     var rightsBase = 0;
     var rightsInheriting = 0;
@@ -8523,10 +8178,10 @@ function _fd_fdstat_get(fd, pbuf) {
       // assume is a character device, like the mouse, we have special APIs for).
       var type = stream.tty ? 2 : FS.isDir(stream.mode) ? 3 : FS.isLink(stream.mode) ? 7 : 4;
     }
-    (growMemViews(), HEAP8)[pbuf >>> 0] = type;
-    (growMemViews(), HEAP16)[(((pbuf) + (2)) >>> 1) >>> 0] = flags;
-    (growMemViews(), HEAP64)[(((pbuf) + (8)) >>> 3) >>> 0] = BigInt(rightsBase);
-    (growMemViews(), HEAP64)[(((pbuf) + (16)) >>> 3) >>> 0] = BigInt(rightsInheriting);
+    (growMemViews(), HEAP8)[pbuf] = type;
+    (growMemViews(), HEAP16)[(((pbuf) + (2)) >> 1)] = flags;
+    (growMemViews(), HEAP64)[(((pbuf) + (8)) >> 3)] = BigInt(rightsBase);
+    (growMemViews(), HEAP64)[(((pbuf) + (16)) >> 3)] = BigInt(rightsInheriting);
     return 0;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -8537,8 +8192,8 @@ function _fd_fdstat_get(fd, pbuf) {
 /** @param {number=} offset */ var doReadv = (stream, iov, iovcnt, offset) => {
   var ret = 0;
   for (var i = 0; i < iovcnt; i++) {
-    var ptr = (growMemViews(), HEAPU32)[((iov) >>> 2) >>> 0];
-    var len = (growMemViews(), HEAPU32)[(((iov) + (4)) >>> 2) >>> 0];
+    var ptr = (growMemViews(), HEAPU32)[((iov) >> 2)];
+    var len = (growMemViews(), HEAPU32)[(((iov) + (4)) >> 2)];
     iov += 8;
     try {
       var curr = FS.read(stream, (growMemViews(), HEAP8), ptr, len, offset);
@@ -8563,16 +8218,13 @@ function _fd_fdstat_get(fd, pbuf) {
 };
 
 function _fd_pread(fd, iov, iovcnt, offset, pnum) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(35, 0, 1, fd, iov, iovcnt, offset, pnum);
-  iov >>>= 0;
-  iovcnt >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(36, 0, 1, fd, iov, iovcnt, offset, pnum);
   offset = bigintToI53Checked(offset);
-  pnum >>>= 0;
   try {
     if (isNaN(offset)) return 22;
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doReadv(stream, iov, iovcnt, offset);
-    (growMemViews(), HEAPU32)[((pnum) >>> 2) >>> 0] = num;
+    (growMemViews(), HEAPU32)[((pnum) >> 2)] = num;
     return 0;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -8587,35 +8239,32 @@ function _fd_pread(fd, iov, iovcnt, offset, pnum) {
   // socket send into multiple segments, breaking stream byte semantics.
   if (iovcnt == 1) {
     // Single iovec: write directly from HEAP8, no gather buffer needed.
-    return FS.write(stream, (growMemViews(), HEAP8), (growMemViews(), HEAPU32)[((iov) >>> 2) >>> 0], (growMemViews(), 
-    HEAPU32)[(((iov) + (4)) >>> 2) >>> 0], offset);
+    return FS.write(stream, (growMemViews(), HEAP8), (growMemViews(), HEAPU32)[((iov) >> 2)], (growMemViews(), 
+    HEAPU32)[(((iov) + (4)) >> 2)], offset);
   }
   var total = 0;
   for (var i = 0, p = iov; i < iovcnt; i++, p += 8) {
-    total += (growMemViews(), HEAPU32)[(((p) + (4)) >>> 2) >>> 0];
+    total += (growMemViews(), HEAPU32)[(((p) + (4)) >> 2)];
   }
   var view = new Uint8Array(total);
   var voff = 0;
   for (var i = 0; i < iovcnt; i++, iov += 8) {
-    var ptr = (growMemViews(), HEAPU32)[((iov) >>> 2) >>> 0];
-    var len = (growMemViews(), HEAPU32)[(((iov) + (4)) >>> 2) >>> 0];
-    view.set((growMemViews(), HEAPU8).subarray(ptr >>> 0, ptr + len >>> 0), voff);
+    var ptr = (growMemViews(), HEAPU32)[((iov) >> 2)];
+    var len = (growMemViews(), HEAPU32)[(((iov) + (4)) >> 2)];
+    view.set((growMemViews(), HEAPU8).subarray(ptr, ptr + len), voff);
     voff += len;
   }
   return FS.write(stream, view, 0, total, offset);
 };
 
 function _fd_pwrite(fd, iov, iovcnt, offset, pnum) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(36, 0, 1, fd, iov, iovcnt, offset, pnum);
-  iov >>>= 0;
-  iovcnt >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(37, 0, 1, fd, iov, iovcnt, offset, pnum);
   offset = bigintToI53Checked(offset);
-  pnum >>>= 0;
   try {
     if (isNaN(offset)) return 22;
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doWritev(stream, iov, iovcnt, offset);
-    (growMemViews(), HEAPU32)[((pnum) >>> 2) >>> 0] = num;
+    (growMemViews(), HEAPU32)[((pnum) >> 2)] = num;
     return 0;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -8624,14 +8273,11 @@ function _fd_pwrite(fd, iov, iovcnt, offset, pnum) {
 }
 
 function _fd_read(fd, iov, iovcnt, pnum) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(37, 0, 1, fd, iov, iovcnt, pnum);
-  iov >>>= 0;
-  iovcnt >>>= 0;
-  pnum >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(38, 0, 1, fd, iov, iovcnt, pnum);
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doReadv(stream, iov, iovcnt);
-    (growMemViews(), HEAPU32)[((pnum) >>> 2) >>> 0] = num;
+    (growMemViews(), HEAPU32)[((pnum) >> 2)] = num;
     return 0;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -8640,14 +8286,13 @@ function _fd_read(fd, iov, iovcnt, pnum) {
 }
 
 function _fd_seek(fd, offset, whence, newOffset) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(38, 0, 1, fd, offset, whence, newOffset);
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(39, 0, 1, fd, offset, whence, newOffset);
   offset = bigintToI53Checked(offset);
-  newOffset >>>= 0;
   try {
     if (isNaN(offset)) return 22;
     var stream = SYSCALLS.getStreamFromFD(fd);
     FS.llseek(stream, offset, whence);
-    (growMemViews(), HEAP64)[((newOffset) >>> 3) >>> 0] = BigInt(stream.position);
+    (growMemViews(), HEAP64)[((newOffset) >> 3)] = BigInt(stream.position);
     if (stream.getdents && !offset && whence === 0) stream.getdents = null;
     // reset readdir state
     return 0;
@@ -8658,14 +8303,11 @@ function _fd_seek(fd, offset, whence, newOffset) {
 }
 
 function _fd_write(fd, iov, iovcnt, pnum) {
-  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(39, 0, 1, fd, iov, iovcnt, pnum);
-  iov >>>= 0;
-  iovcnt >>>= 0;
-  pnum >>>= 0;
+  if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(40, 0, 1, fd, iov, iovcnt, pnum);
   try {
     var stream = SYSCALLS.getStreamFromFD(fd);
     var num = doWritev(stream, iov, iovcnt);
-    (growMemViews(), HEAPU32)[((pnum) >>> 2) >>> 0] = num;
+    (growMemViews(), HEAPU32)[((pnum) >> 2)] = num;
     return 0;
   } catch (e) {
     if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -8673,18 +8315,15 @@ function _fd_write(fd, iov, iovcnt, pnum) {
   }
 }
 
-function _emscripten_glGetBufferSubData(target, offset, size, data) {
-  offset >>>= 0;
-  size >>>= 0;
-  data >>>= 0;
+var _emscripten_glGetBufferSubData = (target, offset, size, data) => {
   if (!data) {
     // GLES2 specification does not specify how to behave if data is a null pointer. Since calling this function does not make sense
     // if data == null, issue a GL error to notify user about it.
     GL.recordError(1281);
     return;
   }
-  size && GLctx.getBufferSubData(target, offset, (growMemViews(), HEAPU8).subarray(data >>> 0, data + size >>> 0));
-}
+  size && GLctx.getBufferSubData(target, offset, (growMemViews(), HEAPU8), data, size);
+};
 
 var _glGetBufferSubData = _emscripten_glGetBufferSubData;
 
@@ -8723,10 +8362,7 @@ var addDays = (date, days) => {
   return newDate;
 };
 
-function _strptime(buf, format, tm) {
-  buf >>>= 0;
-  format >>>= 0;
-  tm >>>= 0;
+var _strptime = (buf, format, tm) => {
   // char *strptime(const char *restrict buf, const char *restrict format, struct tm *restrict tm);
   // http://pubs.opengroup.org/onlinepubs/009695399/functions/strptime.html
   var pattern = UTF8ToString(format);
@@ -8822,12 +8458,12 @@ function _strptime(buf, format, tm) {
       return (typeof value !== "number" || isNaN(value)) ? min : (value >= min ? (value <= max ? value : max) : min);
     }
     return {
-      year: fixup((growMemViews(), HEAP32)[(((tm) + (20)) >>> 2) >>> 0] + 1900, 1970, 9999),
-      month: fixup((growMemViews(), HEAP32)[(((tm) + (16)) >>> 2) >>> 0], 0, 11),
-      day: fixup((growMemViews(), HEAP32)[(((tm) + (12)) >>> 2) >>> 0], 1, 31),
-      hour: fixup((growMemViews(), HEAP32)[(((tm) + (8)) >>> 2) >>> 0], 0, 23),
-      min: fixup((growMemViews(), HEAP32)[(((tm) + (4)) >>> 2) >>> 0], 0, 59),
-      sec: fixup((growMemViews(), HEAP32)[((tm) >>> 2) >>> 0], 0, 59),
+      year: fixup((growMemViews(), HEAP32)[(((tm) + (20)) >> 2)] + 1900, 1970, 9999),
+      month: fixup((growMemViews(), HEAP32)[(((tm) + (16)) >> 2)], 0, 11),
+      day: fixup((growMemViews(), HEAP32)[(((tm) + (12)) >> 2)], 1, 31),
+      hour: fixup((growMemViews(), HEAP32)[(((tm) + (8)) >> 2)], 0, 23),
+      min: fixup((growMemViews(), HEAP32)[(((tm) + (4)) >> 2)], 0, 59),
+      sec: fixup((growMemViews(), HEAP32)[((tm) >> 2)], 0, 59),
       gmtoff: 0
     };
   }
@@ -8967,22 +8603,22 @@ function _strptime(buf, format, tm) {
       tm_isdst  int Daylight Saving Time flag
       tm_gmtoff long offset from GMT (seconds)
       */ var fullDate = new Date(date.year, date.month, date.day, date.hour, date.min, date.sec, 0);
-    (growMemViews(), HEAP32)[((tm) >>> 2) >>> 0] = fullDate.getSeconds();
-    (growMemViews(), HEAP32)[(((tm) + (4)) >>> 2) >>> 0] = fullDate.getMinutes();
-    (growMemViews(), HEAP32)[(((tm) + (8)) >>> 2) >>> 0] = fullDate.getHours();
-    (growMemViews(), HEAP32)[(((tm) + (12)) >>> 2) >>> 0] = fullDate.getDate();
-    (growMemViews(), HEAP32)[(((tm) + (16)) >>> 2) >>> 0] = fullDate.getMonth();
-    (growMemViews(), HEAP32)[(((tm) + (20)) >>> 2) >>> 0] = fullDate.getFullYear() - 1900;
-    (growMemViews(), HEAP32)[(((tm) + (24)) >>> 2) >>> 0] = fullDate.getDay();
-    (growMemViews(), HEAP32)[(((tm) + (28)) >>> 2) >>> 0] = arraySum(isLeapYear(fullDate.getFullYear()) ? MONTH_DAYS_LEAP : MONTH_DAYS_REGULAR, fullDate.getMonth() - 1) + fullDate.getDate() - 1;
-    (growMemViews(), HEAP32)[(((tm) + (32)) >>> 2) >>> 0] = 0;
-    (growMemViews(), HEAP32)[(((tm) + (36)) >>> 2) >>> 0] = date.gmtoff;
+    (growMemViews(), HEAP32)[((tm) >> 2)] = fullDate.getSeconds();
+    (growMemViews(), HEAP32)[(((tm) + (4)) >> 2)] = fullDate.getMinutes();
+    (growMemViews(), HEAP32)[(((tm) + (8)) >> 2)] = fullDate.getHours();
+    (growMemViews(), HEAP32)[(((tm) + (12)) >> 2)] = fullDate.getDate();
+    (growMemViews(), HEAP32)[(((tm) + (16)) >> 2)] = fullDate.getMonth();
+    (growMemViews(), HEAP32)[(((tm) + (20)) >> 2)] = fullDate.getFullYear() - 1900;
+    (growMemViews(), HEAP32)[(((tm) + (24)) >> 2)] = fullDate.getDay();
+    (growMemViews(), HEAP32)[(((tm) + (28)) >> 2)] = arraySum(isLeapYear(fullDate.getFullYear()) ? MONTH_DAYS_LEAP : MONTH_DAYS_REGULAR, fullDate.getMonth() - 1) + fullDate.getDate() - 1;
+    (growMemViews(), HEAP32)[(((tm) + (32)) >> 2)] = 0;
+    (growMemViews(), HEAP32)[(((tm) + (36)) >> 2)] = date.gmtoff;
     // we need to convert the matched sequence into an integer array to take care of UTF-8 characters > 0x7F
     // TODO: not sure that intArrayFromString handles all unicode characters correctly
     return buf + lengthBytesUTF8(matches[0]);
   }
   return 0;
-}
+};
 
 var getCFunc = ident => {
   var func = Module["_" + ident];
@@ -8991,7 +8627,7 @@ var getCFunc = ident => {
 };
 
 var writeArrayToMemory = (array, buffer) => {
-  (growMemViews(), HEAP8).set(array, buffer >>> 0);
+  (growMemViews(), HEAP8).set(array, buffer);
 };
 
 var stringToUTF8OnStack = str => {
@@ -9027,7 +8663,6 @@ var stringToUTF8OnStack = str => {
     if (returnType === "string") {
       return UTF8ToString(ret);
     }
-    if (returnType === "pointer") return ret >>> 0;
     if (returnType === "boolean") return Boolean(ret);
     return ret;
   }
@@ -9091,20 +8726,6 @@ registerPreMainLoop(() => GL.newRenderingFrameStarted());
 
 for (let i = 0; i < 32; ++i) tempFixedLengthArray.push(new Array(i));
 
-var miniTempWebGLFloatBuffersStorage = new Float32Array(288);
-
-// Create GL_POOL_TEMP_BUFFERS_SIZE+1 temporary buffers, for uploads of size 0 through GL_POOL_TEMP_BUFFERS_SIZE inclusive
-for (/**@suppress{duplicate}*/ var i = 0; i <= 288; ++i) {
-  miniTempWebGLFloatBuffers[i] = miniTempWebGLFloatBuffersStorage.subarray(0, i);
-}
-
-var miniTempWebGLIntBuffersStorage = new Int32Array(288);
-
-// Create GL_POOL_TEMP_BUFFERS_SIZE+1 temporary buffers, for uploads of size 0 through GL_POOL_TEMP_BUFFERS_SIZE inclusive
-for (/**@suppress{duplicate}*/ var i = 0; i <= 288; ++i) {
-  miniTempWebGLIntBuffers[i] = miniTempWebGLIntBuffersStorage.subarray(0, i);
-}
-
 // End JS library code
 // include: postlibrary.js
 // This file is included after the automatically-generated JS library code
@@ -9162,7 +8783,7 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 // either synchronously or asynchronously from other threads in postMessage()d
 // or internally queued events. This way a pthread in a Worker can synchronously
 // access e.g. the DOM on the main thread.
-var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
+var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_audio_open, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
 
 // Imports from the Wasm binary.
 var _arecomp_dump_recent, _pthread_self, _arecomp_frame_count, _arecomp_input_pointer, _arecomp_input_key, _arecomp_resize, _malloc, _free, _arecomp_start, _main, __emscripten_tls_init, __emscripten_thread_init, ___set_thread_state, __emscripten_thread_crashed, __emscripten_run_js_on_main_thread_done, __emscripten_run_js_on_main_thread, __emscripten_thread_free_data, __emscripten_thread_exit, __emscripten_check_mailbox, _emscripten_stack_set_limits, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, __indirect_function_table, wasmTable;
@@ -9236,6 +8857,7 @@ function assignWasmImports() {
     /** @export */ _tzset_js: __tzset_js,
     /** @export */ ar_asset_getall: _ar_asset_getall,
     /** @export */ ar_asset_list: _ar_asset_list,
+    /** @export */ ar_audio_open: _ar_audio_open,
     /** @export */ ar_net_cancel: _ar_net_cancel,
     /** @export */ ar_net_result: _ar_net_result,
     /** @export */ ar_net_start: _ar_net_start,
@@ -9515,22 +9137,6 @@ function assignWasmImports() {
     /** @export */ memory: wasmMemory,
     /** @export */ strptime: _strptime
   };
-}
-
-// Argument name here must shadow the `wasmExports` global so
-// that it is recognised by metadce and minify-import-export-names
-// passes.
-function applySignatureConversions(wasmExports) {
-  // First, make a copy of the incoming exports object
-  wasmExports = Object.assign({}, wasmExports);
-  var makeWrapper_p = f => () => f() >>> 0;
-  var makeWrapper_pp = f => a0 => f(a0) >>> 0;
-  wasmExports["pthread_self"] = makeWrapper_p(wasmExports["pthread_self"]);
-  wasmExports["malloc"] = makeWrapper_pp(wasmExports["malloc"]);
-  wasmExports["_emscripten_tls_init"] = makeWrapper_p(wasmExports["_emscripten_tls_init"]);
-  wasmExports["_emscripten_stack_alloc"] = makeWrapper_pp(wasmExports["_emscripten_stack_alloc"]);
-  wasmExports["emscripten_stack_get_current"] = makeWrapper_p(wasmExports["emscripten_stack_get_current"]);
-  return wasmExports;
 }
 
 // include: postamble.js
