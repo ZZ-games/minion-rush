@@ -12,12 +12,15 @@
 <script>
 // Cross-origin isolation: threads need SharedArrayBuffer, which needs COOP/COEP headers. If the host did not send
 // them, register a service worker that adds them and reload once (static hosts such as GitHub Pages).
+// The same worker caches the game files (when make_site.py stamped a version into the URL below), so it is
+// registered on every visit: a new build's URL replaces the old worker and its cache.
 (function () {
-  if (window.crossOriginIsolated) return;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
-  if (sessionStorage.getItem('coiReloaded')) return;   // only one reload attempt, avoid loops
-  navigator.serviceWorker.register('coi-sw.js').then(function () {
-    if (navigator.serviceWorker.controller) return;
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
+  navigator.serviceWorker.register('coi-sw.js?v=8d55b769e46c').then(function () {
+    if (window.crossOriginIsolated || navigator.serviceWorker.controller) return;
+    if (sessionStorage.getItem('coiReloaded')) return;   // only one reload attempt, avoid loops
     sessionStorage.setItem('coiReloaded', '1');
     window.location.reload();
   }).catch(function () {});
@@ -90,7 +93,7 @@
     logDirty = true;
     if (!saveT) saveT = setTimeout(function () { saveT = 0;
       try { localStorage.setItem(KEY, saved.slice(-300).join('\n')); } catch (e) {} }, 3000);
-    if (LOCAL) { relayQ.push(t); if (!relayT) relayT = setTimeout(relayFlush, 300); if (relayQ.length > 300) relayFlush(); }
+    if (LOCAL) { relayQ.push((performance.now() / 1000).toFixed(1) + ' ' + t); if (!relayT) relayT = setTimeout(relayFlush, 300); if (relayQ.length > 300) relayFlush(); }
   }
   try { var prev = localStorage.getItem(KEY);
         if (prev) saved.push('----- log of the previous run -----', prev, '----- new run -----'); } catch (e) {}
@@ -110,7 +113,7 @@
   function gameStarted() { if (started) return; started = true; loadingEl.style.display = 'none'; }
 
   /* ---- canvas size: CSS size x device pixel ratio, capped so iPads do not render 2360x1640 every frame */
-  var MAX_SIDE = +(params.get('res') || 1600);
+  var MAX_SIDE = +(params.get('res') || (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 1366 : 1600));
   var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
   function fitCanvas() {
     cssW = canvas.clientWidth; cssH = canvas.clientHeight;

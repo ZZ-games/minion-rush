@@ -1,18 +1,68 @@
-// Cross-origin isolation service worker.
-// Threaded WASM needs SharedArrayBuffer, which the browser only enables when the page is cross-origin
-// isolated (COOP: same-origin + COEP: require-corp). The built-in dev server sends those headers, but static
-// hosts (GitHub Pages, Cloudflare Pages / *.pages.dev, itch.io, ...) usually don't. This worker re-serves every
-// response with the headers added, so a threaded AndroidRecomp build runs there too. Registered from shell.html.
+// Service worker: cross-origin isolation + offline cache.
+//
+// 1. Threaded WASM needs SharedArrayBuffer, which the browser only enables when the page is cross-origin isolated
+//    (COOP: same-origin + COEP: require-corp). Static hosts (GitHub Pages, Cloudflare Pages, ...) don't send those
+//    headers, so every response is re-served with them added.
+// 2. When registered as coi-sw.js?v=<build id> (make_site.py stamps it), the game files are cached:
+//      index.js / index.wasm / index.data  -> cache "game-<v>", replaced when the build changes
+//      assets/...                          -> cache "assets" (APK files never change between builds)
+//      the page itself                     -> network first, cached copy when offline
+//    so the second visit starts without re-downloading ~100 MB, and the game still opens on flaky Wi-Fi.
+//    Without ?v (the local dev server) nothing is cached.
+const V = new URL(self.location.href).searchParams.get('v');
+const GAME = V ? 'game-' + V : null;
+const ASSETS = 'assets';
+
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  if (GAME) for (const k of await caches.keys()) if (k.startsWith('game-') && k !== GAME) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+function isolate(r) {
+  if (r.status === 0) return r;                 // opaque response: can't rewrite headers, pass through
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
+function kindOf(req) {
+  if (!GAME || req.method !== 'GET' || req.headers.has('range')) return null;
+  const u = new URL(req.url);
+  if (u.origin !== self.location.origin || u.pathname.includes('/__')) return null;
+  if (u.pathname.includes('/assets/')) return 'asset';
+  if (/\/index\.(js|wasm|data)$/.test(u.pathname)) return 'game';
+  if (req.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) return 'page';
+  return null;
+}
+async function cacheFirst(name, req) {
+  const c = await caches.open(name);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const r = isolate(await fetch(req));
+  if (r.status === 200) c.put(req, r.clone()).catch(() => {});
+  return r;
+}
+async function networkFirst(req) {
+  const c = await caches.open(GAME);
+  try {
+    const r = isolate(await fetch(req));
+    if (r.status === 200) c.put(req, r.clone()).catch(() => {});
+    return r;
+  } catch (err) {
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    throw err;
+  }
+}
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.cache === 'only-if-cached' && e.request.mode !== 'same-origin') return;
-  e.respondWith(fetch(e.request).then((r) => {
-    if (r.status === 0) return r;                 // opaque response: can't rewrite headers, pass through
-    const h = new Headers(r.headers);
-    h.set('Cross-Origin-Embedder-Policy', 'require-corp');
-    h.set('Cross-Origin-Opener-Policy', 'same-origin');
-    h.set('Cross-Origin-Resource-Policy', 'cross-origin');
-    return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
-  }).catch(() => fetch(e.request)));
+  const req = e.request;
+  if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
+  const kind = kindOf(req);
+  if (kind === 'asset') return e.respondWith(cacheFirst(ASSETS, req).catch(() => fetch(req)));
+  if (kind === 'game') return e.respondWith(cacheFirst(GAME, req).catch(() => fetch(req)));
+  if (kind === 'page') return e.respondWith(networkFirst(req).catch(() => fetch(req)));
+  e.respondWith(fetch(req).then(isolate).catch(() => fetch(req)));
 });
