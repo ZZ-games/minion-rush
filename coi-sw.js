@@ -44,6 +44,34 @@ async function cacheFirst(name, req) {
   if (r.status === 200) c.put(req, r.clone()).catch(() => {});
   return r;
 }
+// index.wasm / index.data: download the .gz copy make_site.py writes and unpack it as it streams in (~4x less to
+// download). Falls back to the plain file if there is no .gz or the browser lacks DecompressionStream.
+const TYPES = { wasm: 'application/wasm', data: 'application/octet-stream' };
+async function fetchGame(req) {
+  const u = new URL(req.url);
+  const ext = u.pathname.split('.').pop();
+  if (typeof DecompressionStream !== 'undefined' && TYPES[ext]) {
+    try {
+      const gz = await fetch(u.origin + u.pathname + '.gz', { cache: 'no-cache' });
+      if (gz.status === 200 && gz.body) {
+        const body = gz.body.pipeThrough(new DecompressionStream('gzip'));
+        return isolate(new Response(body, { status: 200, headers: { 'Content-Type': TYPES[ext] } }));
+      }
+    } catch (e) { /* fall through to the plain file */ }
+  }
+  return isolate(await fetch(req));
+}
+async function gameFirst(req) {
+  const c = await caches.open(GAME);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const r = await fetchGame(req);
+  if (r.status !== 200) return r;
+  const [a, b] = r.body.tee();          // one copy to the page, one into the cache
+  const h = r.headers;
+  c.put(req, new Response(b, { status: 200, headers: h })).catch(() => {});
+  return new Response(a, { status: 200, headers: h });
+}
 async function networkFirst(req) {
   const c = await caches.open(GAME);
   try {
@@ -62,7 +90,7 @@ self.addEventListener('fetch', (e) => {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
   const kind = kindOf(req);
   if (kind === 'asset') return e.respondWith(cacheFirst(ASSETS, req).catch(() => fetch(req)));
-  if (kind === 'game') return e.respondWith(cacheFirst(GAME, req).catch(() => fetch(req)));
+  if (kind === 'game') return e.respondWith(gameFirst(req).catch(() => fetch(req)));
   if (kind === 'page') return e.respondWith(networkFirst(req).catch(() => fetch(req)));
   e.respondWith(fetch(req).then(isolate).catch(() => fetch(req)));
 });

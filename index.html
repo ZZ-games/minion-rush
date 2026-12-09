@@ -18,7 +18,7 @@
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
-  navigator.serviceWorker.register('coi-sw.js?v=8d55b769e46c').then(function () {
+  navigator.serviceWorker.register('coi-sw.js?v=0b52735b796c').then(function () {
     if (window.crossOriginIsolated || navigator.serviceWorker.controller) return;
     if (sessionStorage.getItem('coiReloaded')) return;   // only one reload attempt, avoid loops
     sessionStorage.setItem('coiReloaded', '1');
@@ -110,7 +110,26 @@
              statusEl.textContent = 'Downloading game… ' + (a / 1048576).toFixed(0) + ' / ' + (b / 1048576).toFixed(0) + ' MB'; }
     else if (t) statusEl.textContent = t.replace(/\.\.\./g, '…');
   }
-  function gameStarted() { if (started) return; started = true; loadingEl.style.display = 'none'; }
+  function gameStarted() { if (started) return; started = true; loadingEl.style.display = 'none'; prefetchAssets(); }
+  /* The game loads ~300 files one blocking request at a time; on school Wi-Fi each costs a round trip. Once it is
+   * running, fetch the recorded list (assets/__prefetch.json) six at a time into the service worker's cache, so
+   * the game's own loading screens find them there. Only when the worker is caching (hosted builds). */
+  function prefetchAssets() {
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    fetch('assets/__prefetch.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var i = 0, live = 0, done = 0;
+      function next() {
+        while (live < 6 && i < list.length) {
+          var u = 'assets/' + list[i++].split('/').map(encodeURIComponent).join('/');
+          live++;
+          fetch(u, {priority: 'low'}).then(function (r) { return r.arrayBuffer(); }).catch(function () {})
+            .then(function () { live--; done++; if (done === list.length) addLog('[prefetch] ' + done + ' files cached');
+                                next(); });
+        }
+      }
+      next();
+    }).catch(function () {});
+  }
 
   /* ---- canvas size: CSS size x device pixel ratio, capped so iPads do not render 2360x1640 every frame */
   var MAX_SIDE = +(params.get('res') || (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 1366 : 1600));
