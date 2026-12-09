@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmpu79gepwn.js
+// include: C:\Users\Light\AppData\Local\Temp\tmph9hkkpz0.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmpu79gepwn.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmph9hkkpz0.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-08 20:27:48");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-09 00:24:45");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -9165,7 +9165,7 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
 
 // Imports from the Wasm binary.
-var _arecomp_dump_recent, _pthread_self, _arecomp_frame_count, _arecomp_input_pointer, _arecomp_input_key, _arecomp_resize, _arecomp_start, _main, _free, _malloc, __emscripten_tls_init, __emscripten_thread_init, ___set_thread_state, __emscripten_thread_crashed, __emscripten_run_js_on_main_thread_done, __emscripten_run_js_on_main_thread, __emscripten_thread_free_data, __emscripten_thread_exit, __emscripten_check_mailbox, _emscripten_stack_set_limits, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, __indirect_function_table, wasmTable;
+var _arecomp_dump_recent, _pthread_self, _arecomp_frame_count, _arecomp_input_pointer, _arecomp_input_key, _arecomp_resize, _malloc, _free, _arecomp_start, _main, __emscripten_tls_init, __emscripten_thread_init, ___set_thread_state, __emscripten_thread_crashed, __emscripten_run_js_on_main_thread_done, __emscripten_run_js_on_main_thread, __emscripten_thread_free_data, __emscripten_thread_exit, __emscripten_check_mailbox, _emscripten_stack_set_limits, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, __indirect_function_table, wasmTable;
 
 function assignWasmExports(wasmExports) {
   _arecomp_dump_recent = Module["_arecomp_dump_recent"] = wasmExports["arecomp_dump_recent"];
@@ -9174,10 +9174,10 @@ function assignWasmExports(wasmExports) {
   _arecomp_input_pointer = Module["_arecomp_input_pointer"] = wasmExports["arecomp_input_pointer"];
   _arecomp_input_key = Module["_arecomp_input_key"] = wasmExports["arecomp_input_key"];
   _arecomp_resize = Module["_arecomp_resize"] = wasmExports["arecomp_resize"];
+  _malloc = wasmExports["malloc"];
+  _free = wasmExports["free"];
   _arecomp_start = Module["_arecomp_start"] = wasmExports["arecomp_start"];
   _main = Module["_main"] = wasmExports["main"];
-  _free = wasmExports["free"];
-  _malloc = wasmExports["malloc"];
   __emscripten_tls_init = wasmExports["_emscripten_tls_init"];
   __emscripten_thread_init = wasmExports["_emscripten_thread_init"];
   ___set_thread_state = wasmExports["__set_thread_state"];
