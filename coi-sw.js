@@ -5,7 +5,7 @@
 //    headers, so every response is re-served with them added.
 // 2. When registered as coi-sw.js?v=<build id> (make_site.py stamps it), the game files are cached:
 //      index.js / index.wasm / index.data  -> cache "game-<v>", replaced when the build changes
-//      assets/...                          -> cache "assets" (APK files never change between builds)
+//      assets/...                          -> cache "assets" (APK files; the few the port edits are network-first)
 //      the page itself                     -> network first, cached copy when offline
 //    so the second visit starts without re-downloading ~100 MB, and the game still opens on flaky Wi-Fi.
 //    Without ?v (the local dev server) nothing is cached.
@@ -32,6 +32,7 @@ function kindOf(req) {
   const u = new URL(req.url);
   if (u.origin !== self.location.origin || (u.pathname.includes('/__') && !u.pathname.includes('/assets/__'))) return null;
   if (/\/assets\/__[a-z_]+\.json$/.test(u.pathname)) return 'page';   // build lists: may change per build
+  if (/\/assets\/(text\/texts\.texts|configs\/gameoptions\.json)$/.test(u.pathname)) return 'page';  // edited by the port
   if (u.pathname.includes('/assets/')) return 'asset';
   if (/\/index\.(js|wasm|data)$/.test(u.pathname)) return 'game';
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) return 'page';
