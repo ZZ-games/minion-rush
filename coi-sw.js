@@ -38,13 +38,24 @@ function kindOf(req) {
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) return 'page';
   return null;
 }
+// One download per file: the page's prefetch and the game's own blocking request often ask for the same asset
+// within moments of each other. The second request waits for the first download to land in the cache instead of
+// starting another one.
+const inflight = new Map();
 async function cacheFirst(name, req) {
   const c = await caches.open(name);
   const hit = await c.match(req);
   if (hit) return hit;
-  const r = isolate(await fetch(req));
-  if (r.status === 200) c.put(req, r.clone()).catch(() => {});
-  return r;
+  const key = req.url;
+  let job = inflight.get(key);
+  if (!job) {
+    // the response goes into the cache whole; everyone asking (this request too) is then served from the cache
+    job = fetch(key, { credentials: 'same-origin' }).then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
+    inflight.set(key, job);
+    job.catch(() => {}).then(() => inflight.delete(key));
+  }
+  try { await job; const r = await c.match(key); if (r) return r; } catch (e) { /* fall back below */ }
+  return isolate(await fetch(req));
 }
 // index.wasm / index.data: download the .gz copy make_site.py writes and unpack it as it streams in (~4x less to
 // download). Falls back to the plain file if there is no .gz or the browser lacks DecompressionStream.
