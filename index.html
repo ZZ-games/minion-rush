@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=b0243ed7b8ab');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=9e45af669e90');
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
   // worker serves the page. Reloading as soon as register() resolved raced the install and left a page without
@@ -37,7 +37,8 @@ window.COI_WAIT = false;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
     font:15px/1.4 -apple-system,system-ui,sans-serif}
   #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-  canvas{flex:1;min-height:0;width:100%;background:#000;outline:0;touch-action:none;display:block}
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+  canvas{width:100%;height:100%;background:#000;outline:0;touch-action:none;display:block;flex:none}
   pre#log{display:none;height:30%;margin:0;padding:6px 8px;overflow:auto;background:#161616;color:#ccc;
     border-top:1px solid #333;font:11px/1.35 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
   body.showlog pre#log{display:block}
@@ -91,7 +92,7 @@ window.COI_WAIT = false;
 </head>
 <body>
 <div id="wrap">
-  <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
   <pre id="log"></pre>
 </div>
 <div id="loading" class="ov">
@@ -101,7 +102,7 @@ window.COI_WAIT = false;
   <div id="bar"><i></i></div>
   <div id="status">Getting ready…</div>
   <div id="hint">Swipe to run, jump and slide.</div>
-  <div id="credit">Ported by <b>ZZ-games</b></div>
+  <div id="credit">Ported by <b>4Sakens</b></div>
 </div>
 <div id="rotate" class="ov armed"><b>↻</b>Turn your iPad sideways to play</div>
 <div id="err" class="ov"><div>Something went wrong.</div><pre id="errtext"></pre>
@@ -165,6 +166,7 @@ window.COI_WAIT = false;
   setInterval(function () { if (started) return; var h = document.getElementById('hint'); h.style.opacity = 0;
     setTimeout(function () { h.textContent = tips[tipI = (tipI + 1) % tips.length]; h.style.opacity = .8; }, 400); }, 4500);
   function gameStarted() { if (started) return; started = true; barEl.style.width = '100%';
+    lockAspect = cssW / Math.max(cssH, 1);
     setTimeout(function () { loadingEl.classList.add('gone'); setTimeout(function () { loadingEl.style.display = 'none'; }, 600); }, 250);
     prefetchAssets(); }
   /* The game loads ~300 files one blocking request at a time; on school Wi-Fi each costs a round trip. Once it is
@@ -190,8 +192,21 @@ window.COI_WAIT = false;
   /* ---- canvas size: CSS size x device pixel ratio, capped so iPads do not render 2360x1640 every frame */
   var MAX_SIDE = +(params.get('res') || (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 1366 : 1600));
   var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
+  /* Once the game is drawing, a size change only rescales the picture (black bars if the shape differs a little):
+   * the engine rebuilds its screens on a surface change and a popup open at that moment loses its buttons, which
+   * an iPad triggers whenever the toolbar slides or the keyboard shows. Only a real change of shape (rotation)
+   * still goes to the engine. */
+  var stage = document.getElementById('stage'), lockAspect = 0;
   function fitCanvas() {
-    cssW = canvas.clientWidth; cssH = canvas.clientHeight;
+    var bw = stage.clientWidth || 1, bh = stage.clientHeight || 1;
+    if (lockAspect && Math.abs(Math.log(bw / bh / lockAspect)) < 0.25) {
+      var h = Math.min(bh, bw / lockAspect);
+      canvas.style.width = Math.floor(h * lockAspect) + 'px'; canvas.style.height = Math.floor(h) + 'px';
+      return;
+    }
+    canvas.style.width = bw + 'px'; canvas.style.height = bh + 'px';
+    if (lockAspect) lockAspect = bw / bh;
+    cssW = bw; cssH = bh;
     var r = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(cssW, cssH, 1));
     r = Math.max(r, Math.min(1, window.devicePixelRatio || 1) * 0.75);
     pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
