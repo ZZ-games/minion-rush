@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=9e45af669e90');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=a395e1817b03');
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
   // worker serves the page. Reloading as soon as register() resolved raced the install and left a page without
@@ -180,16 +180,27 @@ window.COI_WAIT = false;
     prefetchBegun = true;
     var t0 = performance.now();
     fetch('assets/__prefetch.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
-      var i = 0, live = 0, done = 0;
+      var i = 0, live = 0, pauseT = 0, pauses = 0, retry = [];
       function next() {
-        while (live < 4 && i < list.length) {
-          var u = 'assets/' + list[i++].split('/').map(encodeURIComponent).join('/');
+        if (pauseT) return;
+        while (live < 3 && (retry.length || i < list.length)) {
+          var rel = retry.length ? retry.shift() : list[i++];
           live++;
-          fetch(u, {priority: 'low'}).then(function (r) { return r.arrayBuffer(); }).catch(function () {})
-            .then(function () { live--; done++;
-              if (done === list.length) addLog('[prefetch] ' + done + ' files cached in ' +
-                ((performance.now() - t0) / 1000).toFixed(1) + ' s');
-              next(); });
+          (function (rel) {
+            fetch('assets/' + rel.split('/').map(encodeURIComponent).join('/'), {priority: 'low'}).then(function (r) {
+              if (r.status === 429 || r.status === 503) {      /* host says slow down: retry later */
+                retry.push(rel); pauses++;
+                if (!pauseT) pauseT = setTimeout(function () { pauseT = 0; next(); }, Math.min(60000, 4000 * pauses));
+                return;
+              }
+              return r.arrayBuffer();
+            }).catch(function () {}).then(function () {
+              live--;
+              if (i >= list.length && !retry.length && live === 0) addLog('[prefetch] ' + list.length + ' files cached in ' +
+                ((performance.now() - t0) / 1000).toFixed(1) + ' s' + (pauses ? ' (' + pauses + ' slow-down pauses)' : ''));
+              next();
+            });
+          })(rel);
         }
       }
       next();
@@ -305,7 +316,7 @@ window.COI_WAIT = false;
     setStatus: setStatus,
     print: function (t) { addLog(t); },
     printErr: function (t) { addLog(t); },
-    onRuntimeInitialized: function () { fitCanvas(); setStatus('running'); },
+    onRuntimeInitialized: function () { fitCanvas(); setStatus('running'); if (window.startWarm) window.startWarm(); },
     onAbort: function (w) { crash('native abort in the guest: ' + (w || 'no reason given')); },
   };
   /* heartbeat: hide the loading screen once frames flow; note a freeze in the log */
@@ -329,9 +340,11 @@ window.COI_WAIT = false;
   };
   if (!window.COI_WAIT) window.startGame();
   /* At startup the game reads the first pieces of every area pack, one blocking request at a time. On a hosted
-   * build, fetch that recorded set (assets/__boot.json) ten at a time while the game files load, so those reads
-   * come from the cache; then go straight on to the wider prefetch list. */
-  (function () {
+   * build, fetch that recorded set (assets/__boot.json) six at a time while the game files load, so those reads
+   * come from the cache; then go straight on to the wider prefetch list. It starts once the game's own files
+   * (index.wasm, index.data) are in, so it never competes with them, or after 20 s at the latest. */
+  window.startWarm = function () {
+    if (window.warmStarted) return; window.warmStarted = true;
     if (window.COI_WAIT || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     var t0 = performance.now();
     fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
@@ -346,9 +359,10 @@ window.COI_WAIT = false;
           next();
         });
       }
-      for (var k = 0; k < 10; k++) next();
+      for (var k = 0; k < 6; k++) next();
     }).catch(function () { prefetchAssets(); });
-  })();
+  };
+  setTimeout(function () { if (!window.COI_WAIT) window.startWarm(); }, 20000);
 </script>
 </body>
 </html>

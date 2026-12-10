@@ -42,6 +42,23 @@ function kindOf(req) {
 // within moments of each other. The second request waits for the first download to land in the cache instead of
 // starting another one.
 const inflight = new Map();
+// Hosts such as GitHub Pages answer "429 Too Many Requests" when a page asks for too much too fast. Then every
+// background fetch (read-ahead) pauses for a while, and the game's own requests wait and retry instead of failing.
+let pausedUntil = 0;
+const BUSY = (st) => st === 429 || st === 503;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function politeFetch(url, opts) {
+  let r;
+  for (let i = 0; i < 6; i++) {
+    const wait = pausedUntil - Date.now();
+    if (wait > 0) await sleep(Math.min(wait, 8000));
+    r = await fetch(url, Object.assign({ credentials: 'same-origin' }, opts));
+    if (!BUSY(r.status)) return r;
+    const ra = +(r.headers.get('Retry-After') || 0);
+    pausedUntil = Date.now() + Math.max(ra * 1000, 1500 * 2 ** i);
+  }
+  return r;
+}
 async function cacheFirst(name, req) {
   const c = await caches.open(name);
   const hit = await c.match(req);
@@ -50,7 +67,7 @@ async function cacheFirst(name, req) {
   let job = inflight.get(key);
   if (!job) {
     // the response goes into the cache whole; everyone asking (this request too) is then served from the cache
-    job = fetch(key, { credentials: 'same-origin' }).then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
+    job = politeFetch(key).then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
     inflight.set(key, job);
     job.catch(() => {}).then(() => inflight.delete(key));
   }
@@ -60,10 +77,10 @@ async function cacheFirst(name, req) {
 // Area packs are read in 256 KB pieces (assets/__chunks/<pack>/<n>), one blocking request at a time and nearly
 // always in order. When piece n is asked for, fetch the next few pieces too, so the game's next reads come from the
 // cache instead of each waiting a full round trip. A missing piece marks the end of that pack.
-const AHEAD = 6, packEnd = new Map();
+const AHEAD = 3, packEnd = new Map();
 function readAhead(url) {
   const m = /^(.*\/assets\/__chunks\/.+\/)(\d+)$/.exec(url);
-  if (!m) return;
+  if (!m || Date.now() < pausedUntil) return;
   const base = m[1], n = +m[2], end = packEnd.has(base) ? packEnd.get(base) : Infinity;
   for (let i = n + 1; i <= n + AHEAD && i < end; i++) {
     const u = base + i;
@@ -71,6 +88,7 @@ function readAhead(url) {
     caches.open(ASSETS).then((c) => c.match(u).then((hit) => {
       if (hit || inflight.has(u)) return;
       const job = fetch(u, { credentials: 'same-origin' }).then((r) => {
+        if (BUSY(r.status)) { pausedUntil = Math.max(pausedUntil, Date.now() + 5000); return null; }
         if (r.status === 404) { packEnd.set(base, Math.min(i, packEnd.has(base) ? packEnd.get(base) : Infinity)); return null; }
         return r.status === 200 ? c.put(u, isolate(r)) : null;
       });
@@ -87,14 +105,14 @@ async function fetchGame(req) {
   const ext = u.pathname.split('.').pop();
   if (typeof DecompressionStream !== 'undefined' && TYPES[ext]) {
     try {
-      const gz = await fetch(u.origin + u.pathname + '.gz', { cache: 'no-cache' });
+      const gz = await politeFetch(u.origin + u.pathname + '.gz', { cache: 'no-cache' });
       if (gz.status === 200 && gz.body) {
         const body = gz.body.pipeThrough(new DecompressionStream('gzip'));
         return isolate(new Response(body, { status: 200, headers: { 'Content-Type': TYPES[ext] } }));
       }
     } catch (e) { /* fall through to the plain file */ }
   }
-  return isolate(await fetch(req));
+  return isolate(await politeFetch(req.url));
 }
 async function gameFirst(req) {
   const c = await caches.open(GAME);
