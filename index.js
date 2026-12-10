@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmptwqut26x.js
+// include: C:\Users\Light\AppData\Local\Temp\tmph_4babsu.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmptwqut26x.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmph_4babsu.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-09 17:55:00");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-09 23:38:42");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -5640,6 +5640,27 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   }
 };
 
+function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
+  var asset = UTF8ToString(assetPtr);
+  if (!ENVIRONMENT_IS_PTHREAD) return -1;
+  try {
+    var x = new XMLHttpRequest;
+    x.open("GET", AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), false);
+    x.responseType = "arraybuffer";
+    x.send(null);
+    if (x.status !== 200) {
+      console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
+      return -1;
+    }
+    var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
+    (growMemViews(), HEAPU8).set(src.subarray(0, n), dstPtr);
+    return n;
+  } catch (e) {
+    console.error("[asset] piece " + asset + "/" + index + ": " + e);
+    return -1;
+  }
+}
+
 var AR_ASSETS = {
   base: null,
   index: undefined,
@@ -5810,6 +5831,37 @@ function _ar_asset_list(dirPtr, outPtr, cap) {
     return count;
   } catch (e) {
     console.error("[asset] list " + dir + " failed: " + e);
+    return -1;
+  }
+}
+
+function _ar_asset_sizes(dirPtr, outPtr, maxn) {
+  var dir = UTF8ToString(dirPtr);
+  if (!ENVIRONMENT_IS_PTHREAD) return -3;
+  try {
+    var sizes, key = dir.replace(/^(\.\/)+/, "").replace(/\/{2,}/g, "/").replace(/^\/+|\/+$/g, "");
+    if (AR_ASSETS.staticIndex()) {
+      if (AR_ASSETS.sizes === undefined) {
+        AR_ASSETS.sizes = null;
+        var y = new XMLHttpRequest;
+        y.open("GET", AR_ASSETS.url("assets/__sizes.json"), false);
+        y.send(null);
+        if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
+      }
+      sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
+    } else {
+      var x = new XMLHttpRequest;
+      x.open("GET", "/__ls?dir=" + encodeURIComponent(dir), false);
+      x.send(null);
+      if (x.status !== 200) return 0;
+      sizes = JSON.parse(x.responseText).sizes;
+    }
+    if (!sizes) return 0;
+    var n = Math.min(sizes.length, maxn);
+    for (var i = 0; i < n; i++) (growMemViews(), HEAPF64)[(outPtr >> 3) + i] = sizes[i];
+    return n;
+  } catch (e) {
+    console.error("[asset] sizes " + dir + " failed: " + e);
     return -1;
   }
 }
@@ -9285,7 +9337,7 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_audio_open, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
 
 var ASM_CONSTS = {
-  35079512: $0 => {
+  35080040: $0 => {
     if (Module.arSaveAdd) Module.arSaveAdd(UTF8ToString($0));
     _free($0);
   }
@@ -9362,8 +9414,10 @@ function assignWasmImports() {
     /** @export */ _localtime_js: __localtime_js,
     /** @export */ _mktime_js: __mktime_js,
     /** @export */ _tzset_js: __tzset_js,
+    /** @export */ ar_asset_chunk: _ar_asset_chunk,
     /** @export */ ar_asset_getall: _ar_asset_getall,
     /** @export */ ar_asset_list: _ar_asset_list,
+    /** @export */ ar_asset_sizes: _ar_asset_sizes,
     /** @export */ ar_audio_open: _ar_audio_open,
     /** @export */ ar_net_cancel: _ar_net_cancel,
     /** @export */ ar_net_result: _ar_net_result,

@@ -14,18 +14,24 @@
 // them, register a service worker that adds them and reload once (static hosts such as GitHub Pages).
 // The same worker caches the game files (when make_site.py stamped a version into the URL below), so it is
 // registered on every visit: a new build's URL replaces the old worker and its cache.
+window.COI_WAIT = false;
 (function () {
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
-  navigator.serviceWorker.register('coi-sw.js?v=0b52735b796c').then(function () {
-    if (window.crossOriginIsolated || navigator.serviceWorker.controller) return;
-    if (sessionStorage.getItem('coiReloaded')) return;   // only one reload attempt, avoid loops
-    sessionStorage.setItem('coiReloaded', '1');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=b0243ed7b8ab');
+  if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
+  // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
+  // worker serves the page. Reloading as soon as register() resolved raced the install and left a page without
+  // threads that only a manual reload fixed.
+  var n = +(sessionStorage.getItem('coiReloaded') || 0);
+  if (n >= 3) return;
+  window.COI_WAIT = true;
+  reg.then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    sessionStorage.setItem('coiReloaded', String(n + 1));
     window.location.reload();
-  }).catch(function () {});
-})();
-</script>
+  }).catch(function () { window.COI_WAIT = false; if (window.startGame) window.startGame(); });
+})();</script>
 <style>
   html,body{margin:0;height:100%;background:#000;color:#ddd;overflow:hidden;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
@@ -37,12 +43,43 @@
   body.showlog pre#log{display:block}
   .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:#000;color:#fff;text-align:center;z-index:5;padding:24px;box-sizing:border-box}
-  #loading{display:flex;background:radial-gradient(circle at 50% 40%,#2b2f12,#000 70%)}
-  #loading h1{margin:0 0 10px;font-size:34px;color:#ffd21f;letter-spacing:.5px}
-  #bar{width:min(70vw,420px);height:10px;border-radius:5px;background:#333;overflow:hidden;margin:14px 0 8px}
-  #bar i{display:block;height:100%;width:0;background:#ffd21f;transition:width .2s}
-  #status{opacity:.8;font-size:14px;min-height:1.4em}
-  #hint{opacity:.55;font-size:13px;margin-top:22px;max-width:520px}
+  #loading{display:flex;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,#3fb4f0 0%,#1673c9 45%,#0a2f66 100%);transition:opacity .5s}
+  #loading.gone{opacity:0;pointer-events:none}
+  #loading:before{content:"";position:absolute;inset:auto -10% -38% -10%;height:60%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent)}
+  .mn{position:relative;width:74px;height:104px;margin-bottom:18px;animation:hop 1.1s ease-in-out infinite}
+  .mn .body{position:absolute;inset:0;border-radius:37px 37px 30px 30px;background:linear-gradient(#ffe14a,#f5c400);
+    box-shadow:inset -6px -8px 0 rgba(0,0,0,.08),0 10px 18px rgba(0,0,0,.25);overflow:hidden}
+  .mn .body:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:#2f6bb5;
+    border-top:3px solid #24558f}
+  .mn .strap{position:absolute;left:-2px;right:-2px;top:30px;height:9px;background:#222}
+  .mn .eye{position:absolute;left:50%;top:18px;width:38px;height:38px;margin-left:-19px;border-radius:50%;
+    background:#fff;border:6px solid #9aa1a8;box-sizing:border-box;box-shadow:0 2px 0 #6c737a}
+  .mn .eye i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
+    background:#5a3b1a;box-shadow:inset 0 0 0 3px #3a240c}
+  .mn .eye:after{content:"";position:absolute;inset:0;border-radius:50%;background:#f5c400;transform:scaleY(0);
+    transform-origin:top;animation:blink 3.2s infinite}
+  .mn .smile{position:absolute;left:50%;top:62px;width:18px;height:8px;margin-left:-9px;border-radius:0 0 10px 10px;
+    border:3px solid #3a240c;border-top:0}
+  .shadow{width:60px;height:10px;border-radius:50%;background:rgba(0,0,0,.25);margin:-12px 0 16px;
+    animation:shade 1.1s ease-in-out infinite}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+  @keyframes shade{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.7);opacity:.5}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+  #loading h1{margin:0 0 4px;font:900 42px/1.05 "Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;
+    color:#ffd21f;letter-spacing:.5px;text-shadow:0 3px 0 #b07a00,0 6px 16px rgba(0,0,0,.35)}
+  #bar{width:min(70vw,380px);height:14px;border-radius:7px;background:rgba(0,0,0,.28);overflow:hidden;
+    margin:18px 0 10px;box-shadow:inset 0 2px 3px rgba(0,0,0,.3)}
+  #bar i{display:block;height:100%;width:0;border-radius:7px;transition:width .4s ease-out;
+    background:repeating-linear-gradient(-45deg,#ffd21f 0 12px,#ffe25a 12px 24px);background-size:34px 34px;
+    animation:stripes 1s linear infinite}
+  @keyframes stripes{to{background-position:34px 0}}
+  #status{opacity:.92;font-size:15px;font-weight:600;min-height:1.4em}
+  #hint{opacity:.8;font-size:13px;margin-top:20px;max-width:440px;min-height:2.8em;transition:opacity .4s}
+  #credit{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;
+    letter-spacing:.4px;opacity:.85}
+  #credit b{color:#ffd21f}
   #rotate{z-index:6}
   #rotate b{font-size:46px;display:block;margin-bottom:10px}
   @media (orientation:portrait) and (pointer:coarse){ #rotate.armed{display:flex} }
@@ -58,11 +95,13 @@
   <pre id="log"></pre>
 </div>
 <div id="loading" class="ov">
+  <div class="mn"><div class="body"></div><div class="strap"></div><div class="eye"><i></i></div><div class="smile"></div></div>
+  <div class="shadow"></div>
   <h1>Minion Rush</h1>
   <div id="bar"><i></i></div>
-  <div id="status">Loading…</div>
-  <div id="hint">Swipe to run, jump and slide. Keyboard: arrows or WASD, Space = jump, Esc = pause.<br>
-    The first load downloads about 100 MB; after that it starts faster.</div>
+  <div id="status">Getting ready…</div>
+  <div id="hint">Swipe to run, jump and slide.</div>
+  <div id="credit">Ported by <b>ZZ-games</b></div>
 </div>
 <div id="rotate" class="ov armed"><b>↻</b>Turn your iPad sideways to play</div>
 <div id="err" class="ov"><div>Something went wrong.</div><pre id="errtext"></pre>
@@ -103,14 +142,31 @@
   /* ---- loading screen */
   var loadingEl = document.getElementById('loading'), statusEl = document.getElementById('status'),
       barEl = document.querySelector('#bar i'), started = false;
+  /* One smooth bar for the whole start: game files 0-60 %, then a slow creep toward 97 % while the game boots,
+   * finished when frames flow. Friendly phase names only. */
+  var pct = 0, target = 3, phase = 'Getting ready…';
   function setStatus(t) {
     if (started) return;
     var m = /\((\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\)/.exec(t || '');
-    if (m) { var a = +m[1], b = +m[2]; barEl.style.width = (b ? Math.min(100, a / b * 100) : 0) + '%';
-             statusEl.textContent = 'Downloading game… ' + (a / 1048576).toFixed(0) + ' / ' + (b / 1048576).toFixed(0) + ' MB'; }
-    else if (t) statusEl.textContent = t.replace(/\.\.\./g, '…');
+    if (m) { var a = +m[1], b = +m[2]; target = Math.max(target, b ? 5 + 55 * Math.min(1, a / b) : 5); phase = 'Loading the game…'; }
+    else if (t && /running|prepar/i.test(t)) { target = Math.max(target, 62); phase = 'Starting up…'; }
   }
-  function gameStarted() { if (started) return; started = true; loadingEl.style.display = 'none'; prefetchAssets(); }
+  var tips = ['Swipe to run, jump and slide.', 'Keyboard: arrow keys or WASD. Space jumps, Esc pauses.',
+              'Grab bananas to unlock costumes and gadgets.', 'Your progress is saved automatically.',
+              'Add it to your Home Screen to play full screen.'], tipI = 0;
+  var tick = setInterval(function () {
+    if (started) return clearInterval(tick);
+    if (target < 58) target += (58 - target) * 0.012;   /* files arriving without progress events */
+    if (target >= 62) { target = Math.min(97, target + (97 - target) * 0.04); if (target > 85) phase = 'Almost there…'; }
+    pct += (target - pct) * 0.25;
+    barEl.style.width = pct.toFixed(1) + '%';
+    statusEl.textContent = phase;
+  }, 200);
+  setInterval(function () { if (started) return; var h = document.getElementById('hint'); h.style.opacity = 0;
+    setTimeout(function () { h.textContent = tips[tipI = (tipI + 1) % tips.length]; h.style.opacity = .8; }, 400); }, 4500);
+  function gameStarted() { if (started) return; started = true; barEl.style.width = '100%';
+    setTimeout(function () { loadingEl.classList.add('gone'); setTimeout(function () { loadingEl.style.display = 'none'; }, 600); }, 250);
+    prefetchAssets(); }
   /* The game loads ~300 files one blocking request at a time; on school Wi-Fi each costs a round trip. Once it is
    * running, fetch the recorded list (assets/__prefetch.json) six at a time into the service worker's cache, so
    * the game's own loading screens find them there. Only when the worker is caching (hosted builds). */
@@ -229,7 +285,7 @@
     setStatus: setStatus,
     print: function (t) { addLog(t); },
     printErr: function (t) { addLog(t); },
-    onRuntimeInitialized: function () { fitCanvas(); },
+    onRuntimeInitialized: function () { fitCanvas(); setStatus('running'); },
     onAbort: function (w) { crash('native abort in the guest: ' + (w || 'no reason given')); },
   };
   /* heartbeat: hide the loading screen once frames flow; note a freeze in the log */
@@ -243,6 +299,30 @@
     lastFrames = f;
   }, 1000);
 </script>
-<script async type="text/javascript" src="index.js"></script>
+<template id="gamejs"><script async type="text/javascript" src="index.js"></script></template>
+<script>
+  /* the game script starts only once the page can run it (see COI_WAIT above) */
+  window.startGame = function () {
+    if (window.gameJsStarted) return; window.gameJsStarted = true;
+    var t = document.getElementById('gamejs').content.querySelector('script'), s = document.createElement('script');
+    s.src = t.getAttribute('src'); s.async = true; document.body.appendChild(s);
+  };
+  if (!window.COI_WAIT) window.startGame();
+  /* At startup the game reads the first pieces of every area pack, one blocking request at a time. On a hosted
+   * build, fetch that recorded set (assets/__boot.json) eight at a time while the game files load, so those reads
+   * come from the cache. */
+  (function () {
+    if (window.COI_WAIT || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var i = 0;
+      function next() {
+        if (i >= list.length) return;
+        var u = 'assets/__chunks/' + list[i++].split('/').map(encodeURIComponent).join('/');
+        fetch(u).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(next);
+      }
+      for (var k = 0; k < 8; k++) next();
+    }).catch(function () {});
+  })();
+</script>
 </body>
 </html>

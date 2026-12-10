@@ -30,7 +30,8 @@ function isolate(r) {
 function kindOf(req) {
   if (!GAME || req.method !== 'GET' || req.headers.has('range')) return null;
   const u = new URL(req.url);
-  if (u.origin !== self.location.origin || u.pathname.includes('/__')) return null;
+  if (u.origin !== self.location.origin || (u.pathname.includes('/__') && !u.pathname.includes('/assets/__'))) return null;
+  if (/\/assets\/__[a-z_]+\.json$/.test(u.pathname)) return 'page';   // build lists: may change per build
   if (u.pathname.includes('/assets/')) return 'asset';
   if (/\/index\.(js|wasm|data)$/.test(u.pathname)) return 'game';
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) return 'page';
