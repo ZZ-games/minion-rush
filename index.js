@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmp2o9d2op0.js
+// include: C:\Users\Light\AppData\Local\Temp\tmpcc80ndnz.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmp2o9d2op0.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmpcc80ndnz.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-10 06:40:35");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-10 17:58:16");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -5640,25 +5640,34 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   }
 };
 
-function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
-  var asset = UTF8ToString(assetPtr);
-  if (!ENVIRONMENT_IS_PTHREAD) return -1;
-  try {
-    var x = new XMLHttpRequest;
-    x.open("GET", AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), false);
-    x.responseType = "arraybuffer";
-    x.send(null);
-    if (x.status !== 200) {
-      console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
-      return -1;
+function arSyncGet(url, type) {
+  var x, wait = 1e3, sab = null;
+  for (var i = 0; i < 6; i++) {
+    x = new XMLHttpRequest;
+    x.open("GET", url, false);
+    if (type) x.responseType = type;
+    try {
+      x.send(null);
+    } catch (e) {
+      x = {
+        status: 0,
+        error: e
+      };
     }
-    var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
-    (growMemViews(), HEAPU8).set(src.subarray(0, n), dstPtr);
-    return n;
-  } catch (e) {
-    console.error("[asset] piece " + asset + "/" + index + ": " + e);
-    return -1;
+    if (x.status === 200 || x.status === 404 || (x.status && x.status !== 429 && x.status < 500)) return x;
+    if (i === 5) break;
+    console.warn("[asset] busy (" + (x.status || "network") + "), retrying in " + (wait / 1e3) + " s: " + url);
+    try {
+      if (!sab) sab = new Int32Array(new SharedArrayBuffer(4));
+      Atomics.wait(sab, 0, 0, wait);
+    } catch (e) {
+      var t = Date.now() + wait;
+      while (Date.now() < t) {}
+    }
+    wait = Math.min(wait * 2, 8e3);
   }
+  if (x.error) throw x.error;
+  return x;
 }
 
 var AR_ASSETS = {
@@ -5675,9 +5684,7 @@ var AR_ASSETS = {
     if (AR_ASSETS.index !== undefined) return AR_ASSETS.index;
     AR_ASSETS.index = null;
     try {
-      var x = new XMLHttpRequest;
-      x.open("GET", AR_ASSETS.url("assets/__index.json"), false);
-      x.send(null);
+      var x = arSyncGet(AR_ASSETS.url("assets/__index.json"));
       if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText);
     } catch (e) {}
     return AR_ASSETS.index;
@@ -5708,6 +5715,24 @@ var AR_ASSETS = {
     return (hit.real ? hit.real + "/" : "") + f;
   }
 };
+
+function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
+  var asset = UTF8ToString(assetPtr);
+  if (!ENVIRONMENT_IS_PTHREAD) return -1;
+  try {
+    var x = arSyncGet(AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), "arraybuffer");
+    if (x.status !== 200) {
+      console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
+      return -1;
+    }
+    var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
+    (growMemViews(), HEAPU8).set(src.subarray(0, n), dstPtr);
+    return n;
+  } catch (e) {
+    console.error("[asset] piece " + asset + "/" + index + ": " + e);
+    return -1;
+  }
+}
 
 /** @type {!Float32Array} */ var HEAPF32;
 
@@ -5770,10 +5795,7 @@ function _ar_asset_getall(assetPtr, lenPtr) {
       if (!real) return 0;
       asset = real;
     }
-    var x = new XMLHttpRequest;
-    x.open("GET", AR_ASSETS.url("assets/" + asset.split("/").map(encodeURIComponent).join("/")), false);
-    x.responseType = "arraybuffer";
-    x.send(null);
+    var x = arSyncGet(AR_ASSETS.url("assets/" + asset.split("/").map(encodeURIComponent).join("/")), "arraybuffer");
     /* Three outcomes, kept distinct all the way into C: 0 = not in the APK, *len = -1 transport failure,
        * *len = -2 out of memory (both with a non-null sentinel). A failed download must never be reported as a
        * fact about the APK. */ if (x.status === 404) return 0;
@@ -5843,9 +5865,7 @@ function _ar_asset_sizes(dirPtr, outPtr, maxn) {
     if (AR_ASSETS.staticIndex()) {
       if (AR_ASSETS.sizes === undefined) {
         AR_ASSETS.sizes = null;
-        var y = new XMLHttpRequest;
-        y.open("GET", AR_ASSETS.url("assets/__sizes.json"), false);
-        y.send(null);
+        var y = arSyncGet(AR_ASSETS.url("assets/__sizes.json"));
         if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
       }
       sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
@@ -9337,14 +9357,14 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_audio_open, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
 
 var ASM_CONSTS = {
-  35080040: $0 => {
+  35080120: $0 => {
     if (Module.arSaveAdd) Module.arSaveAdd(UTF8ToString($0));
     _free($0);
   }
 };
 
 // Imports from the Wasm binary.
-var _arecomp_dump_recent, _pthread_self, _malloc, _free, _arecomp_frame_count, _arecomp_input_pointer, _arecomp_input_key, _arecomp_resize, _arecomp_start, _main, _arecomp_swaps, __emscripten_tls_init, __emscripten_thread_init, ___set_thread_state, __emscripten_thread_crashed, __emscripten_run_js_on_main_thread_done, __emscripten_run_js_on_main_thread, __emscripten_thread_free_data, __emscripten_thread_exit, __emscripten_check_mailbox, _emscripten_stack_set_limits, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, __indirect_function_table, wasmTable;
+var _arecomp_dump_recent, _pthread_self, _malloc, _free, _arecomp_frame_count, _arecomp_input_pointer, _arecomp_input_key, _arecomp_resize, _arecomp_start, _main, _arecomp_swaps, _arecomp_set_tilt, __emscripten_tls_init, __emscripten_thread_init, ___set_thread_state, __emscripten_thread_crashed, __emscripten_run_js_on_main_thread_done, __emscripten_run_js_on_main_thread, __emscripten_thread_free_data, __emscripten_thread_exit, __emscripten_check_mailbox, _emscripten_stack_set_limits, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, __indirect_function_table, wasmTable;
 
 function assignWasmExports(wasmExports) {
   _arecomp_dump_recent = Module["_arecomp_dump_recent"] = wasmExports["arecomp_dump_recent"];
@@ -9358,6 +9378,7 @@ function assignWasmExports(wasmExports) {
   _arecomp_start = Module["_arecomp_start"] = wasmExports["arecomp_start"];
   _main = Module["_main"] = wasmExports["main"];
   _arecomp_swaps = Module["_arecomp_swaps"] = wasmExports["arecomp_swaps"];
+  _arecomp_set_tilt = Module["_arecomp_set_tilt"] = wasmExports["arecomp_set_tilt"];
   __emscripten_tls_init = wasmExports["_emscripten_tls_init"];
   __emscripten_thread_init = wasmExports["_emscripten_thread_init"];
   ___set_thread_state = wasmExports["__set_thread_state"];
