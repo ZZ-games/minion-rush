@@ -57,6 +57,28 @@ async function cacheFirst(name, req) {
   try { await job; const r = await c.match(key); if (r) return r; } catch (e) { /* fall back below */ }
   return isolate(await fetch(req));
 }
+// Area packs are read in 256 KB pieces (assets/__chunks/<pack>/<n>), one blocking request at a time and nearly
+// always in order. When piece n is asked for, fetch the next few pieces too, so the game's next reads come from the
+// cache instead of each waiting a full round trip. A missing piece marks the end of that pack.
+const AHEAD = 6, packEnd = new Map();
+function readAhead(url) {
+  const m = /^(.*\/assets\/__chunks\/.+\/)(\d+)$/.exec(url);
+  if (!m) return;
+  const base = m[1], n = +m[2], end = packEnd.has(base) ? packEnd.get(base) : Infinity;
+  for (let i = n + 1; i <= n + AHEAD && i < end; i++) {
+    const u = base + i;
+    if (inflight.has(u)) continue;
+    caches.open(ASSETS).then((c) => c.match(u).then((hit) => {
+      if (hit || inflight.has(u)) return;
+      const job = fetch(u, { credentials: 'same-origin' }).then((r) => {
+        if (r.status === 404) { packEnd.set(base, Math.min(i, packEnd.has(base) ? packEnd.get(base) : Infinity)); return null; }
+        return r.status === 200 ? c.put(u, isolate(r)) : null;
+      });
+      inflight.set(u, job);
+      job.catch(() => {}).then(() => inflight.delete(u));
+    })).catch(() => {});
+  }
+}
 // index.wasm / index.data: download the .gz copy make_site.py writes and unpack it as it streams in (~4x less to
 // download). Falls back to the plain file if there is no .gz or the browser lacks DecompressionStream.
 const TYPES = { wasm: 'application/wasm', data: 'application/octet-stream' };
@@ -102,7 +124,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
   const kind = kindOf(req);
-  if (kind === 'asset') return e.respondWith(cacheFirst(ASSETS, req).catch(() => fetch(req)));
+  if (kind === 'asset') { readAhead(req.url); return e.respondWith(cacheFirst(ASSETS, req).catch(() => fetch(req))); }
   if (kind === 'game') return e.respondWith(gameFirst(req).catch(() => fetch(req)));
   if (kind === 'page') return e.respondWith(networkFirst(req).catch(() => fetch(req)));
   e.respondWith(fetch(req).then(isolate).catch(() => fetch(req)));

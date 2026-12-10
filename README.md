@@ -3,8 +3,10 @@
 AndroidRecomp build of Minion Rush v10.5.0c (Android ARM64 → C → WebAssembly). Personal interoperability
 experiment; it contains Gameloft/Illumination code and data and is not for distribution.
 
-**State:** the engine boots, renders through WebGL2 with 0 GL errors and draws its first splash/UI textures; it
-does not reach a menu or gameplay yet (see PORT-STATUS.md in the source folder).
+**State:** boots to the menus and plays: missions, runs, the wardrobe and costume picking work, with sound and
+saved progress. Online features (shop, events, video ads, leaderboards) show "not available in this version".
+On the first visit the game files and the files a first session reads are downloaded in the background in the
+order the game needs them, so the in-game loading screens mostly read from the cache.
 
 ## Run
 Any static host works (GitHub Pages included): open `index.html`. The first visit installs `coi-sw.js` and
