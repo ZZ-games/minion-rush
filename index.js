@@ -5640,14 +5640,30 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   }
 };
 
+/* Synchronous GET that survives a busy host: on 429/503 or a dropped connection it waits (1, 2, 4, 8, 8 s) and
+ * tries again, instead of handing the engine a failure that it treats as missing game content. */
+function arSyncGet(url, type) {
+  var x, wait = 1000, sab = null;
+  for (var i = 0; i < 6; i++) {
+    x = new XMLHttpRequest;
+    x.open("GET", url, false);
+    if (type) x.responseType = type;
+    try { x.send(null); } catch (e) { x = {status: 0, error: e}; }
+    if (x.status === 200 || x.status === 404 || (x.status && x.status !== 429 && x.status < 500)) return x;
+    if (i === 5) break;
+    console.warn("[asset] busy (" + (x.status || "network") + "), retrying in " + (wait / 1000) + " s: " + url);
+    try { if (!sab) sab = new Int32Array(new SharedArrayBuffer(4)); Atomics.wait(sab, 0, 0, wait); }
+    catch (e) { var t = Date.now() + wait; while (Date.now() < t) {} }
+    wait = Math.min(wait * 2, 8000);
+  }
+  if (x.error) throw x.error;
+  return x;
+}
 function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
   var asset = UTF8ToString(assetPtr);
   if (!ENVIRONMENT_IS_PTHREAD) return -1;
   try {
-    var x = new XMLHttpRequest;
-    x.open("GET", AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), false);
-    x.responseType = "arraybuffer";
-    x.send(null);
+    var x = arSyncGet(AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), "arraybuffer");
     if (x.status !== 200) {
       console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
       return -1;
@@ -5675,9 +5691,7 @@ var AR_ASSETS = {
     if (AR_ASSETS.index !== undefined) return AR_ASSETS.index;
     AR_ASSETS.index = null;
     try {
-      var x = new XMLHttpRequest;
-      x.open("GET", AR_ASSETS.url("assets/__index.json"), false);
-      x.send(null);
+      var x = arSyncGet(AR_ASSETS.url("assets/__index.json"));
       if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText);
     } catch (e) {}
     return AR_ASSETS.index;
@@ -5770,10 +5784,7 @@ function _ar_asset_getall(assetPtr, lenPtr) {
       if (!real) return 0;
       asset = real;
     }
-    var x = new XMLHttpRequest;
-    x.open("GET", AR_ASSETS.url("assets/" + asset.split("/").map(encodeURIComponent).join("/")), false);
-    x.responseType = "arraybuffer";
-    x.send(null);
+    var x = arSyncGet(AR_ASSETS.url("assets/" + asset.split("/").map(encodeURIComponent).join("/")), "arraybuffer");
     /* Three outcomes, kept distinct all the way into C: 0 = not in the APK, *len = -1 transport failure,
        * *len = -2 out of memory (both with a non-null sentinel). A failed download must never be reported as a
        * fact about the APK. */ if (x.status === 404) return 0;
@@ -5843,9 +5854,7 @@ function _ar_asset_sizes(dirPtr, outPtr, maxn) {
     if (AR_ASSETS.staticIndex()) {
       if (AR_ASSETS.sizes === undefined) {
         AR_ASSETS.sizes = null;
-        var y = new XMLHttpRequest;
-        y.open("GET", AR_ASSETS.url("assets/__sizes.json"), false);
-        y.send(null);
+        var y = arSyncGet(AR_ASSETS.url("assets/__sizes.json"));
         if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
       }
       sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
