@@ -18,8 +18,9 @@ window.COI_WAIT = false;
 (function () {
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
-  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
   var reg = navigator.serviceWorker.register('coi-sw.js');
+  reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
   // worker serves the page. Reloading as soon as register() resolved raced the install and left a page without
@@ -27,6 +28,7 @@ window.COI_WAIT = false;
   var n = +(sessionStorage.getItem('coiReloaded') || 0);
   if (n >= 3) return;
   window.COI_WAIT = true;
+  window.ZZLoader = {show: function () {}, progress: function () {}, done: function () {}};  // intro after the reload
   reg.then(function () { return navigator.serviceWorker.ready; }).then(function () {
     sessionStorage.setItem('coiReloaded', String(n + 1));
     window.location.reload();
@@ -489,14 +491,15 @@ window.COI_WAIT = false;
     /* Running out of memory after a long session (the engine's file maps are not given back yet): save, restart
      * on its own and carry on, instead of stopping at an error. Saves are mirrored every 5 s, so little is lost.
      * Not if the game ran out of memory again within 90 s of a restart: then it would only loop. */
-    var oom = /out of WebAssembly address space|thread::detach failed|Out of memory|Cannot enlarge memory/i
+    var oom = /out of WebAssembly address space|thread::detach failed|Out of memory|Cannot enlarge memory|worker sent an error! undefined/i
       .test(s + '\n' + saved.slice(-40).join('\n'));
     var lastRestart = 0; try { lastRestart = +sessionStorage.getItem('oomRestart') || 0; } catch (e) {}
     if (oom && Date.now() - lastRestart > 90000) {
       try { sessionStorage.setItem('oomRestart', String(Date.now())); } catch (e) {}
       try { if (Module.arSaveNow) Module.arSaveNow(); } catch (e) {}
-      if (loadingEl) { loadingEl.style.display = ''; loadingEl.style.opacity = 1; }
-      setStatus('Out of memory, restarting the game (your progress is saved)...');
+      if (loadingEl) { loadingEl.classList.remove('gone'); loadingEl.style.display = 'flex'; loadingEl.style.opacity = 1; }
+      statusEl.textContent = 'Out of memory: restarting the game (your progress is saved)…';
+      document.getElementById('hint').textContent = '';
       setTimeout(function () { location.reload(); }, 2500);
       return;
     }
