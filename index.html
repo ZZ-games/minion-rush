@@ -283,6 +283,36 @@ window.COI_WAIT = false;
   window.addEventListener('keydown', function (e) { onKey(true, e); });
   window.addEventListener('keyup', function (e) { onKey(false, e); });
 
+  /* ---- tilt from the keyboard: hold A / D (or the left / right arrows) to tilt left / right, where the game asks
+   * you to tilt the device. The tilt eases in and back to level instead of snapping. It is sent as an
+   * accelerometer reading (m/s^2): ?tiltaxis=y uses the other axis, ?tiltflip=1 swaps left and right. */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var axis = q.get('tiltaxis') === 'y' ? 1 : 0, flip = q.get('tiltflip') === '1' ? -1 : 1;
+    var MAX = 6.5, left = false, right = false, cur = 0, last = null;
+    function key(down, e) {
+      if (e.keyCode === 65 || e.keyCode === 37) left = down;
+      else if (e.keyCode === 68 || e.keyCode === 39) right = down;
+    }
+    window.addEventListener('keydown', function (e) { key(true, e); });
+    window.addEventListener('keyup', function (e) { key(false, e); });
+    window.addEventListener('blur', function () { left = right = false; });
+    function tick() {
+      var target = (right ? 1 : 0) - (left ? 1 : 0);          /* -1 left .. +1 right */
+      cur += (target - cur) * 0.18;
+      if (Math.abs(cur - target) < 0.002) cur = target;
+      /* right side down: gravity moves toward -x on Android */
+      var g = -cur * MAX * flip, z = Math.sqrt(Math.max(0, 9.81 * 9.81 - g * g));
+      var v = axis ? [0, g, z] : [g, 0, z];
+      var sig = v.map(function (n) { return n.toFixed(3); }).join();
+      if (sig !== last && window.Module && Module._arecomp_set_tilt) {
+        try { Module._arecomp_set_tilt(v[0], v[1], v[2]); last = sig; } catch (x) {}
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
   if (!self.crossOriginIsolated)
     addLog('[web] note: page is not cross-origin isolated; the threaded build needs COOP/COEP (service worker or host headers)');
 
@@ -298,6 +328,20 @@ window.COI_WAIT = false;
     try { addLog('[web] frames rendered before the error: ' + Module._arecomp_frame_count()); } catch (e) {}
     try { localStorage.setItem(KEY, saved.slice(-300).join('\n')); } catch (e) {}
     relayFlush();
+    /* Running out of memory after a long session (the engine's file maps are not given back yet): save, restart
+     * on its own and carry on, instead of stopping at an error. Saves are mirrored every 5 s, so little is lost.
+     * Not if the game ran out of memory again within 90 s of a restart: then it would only loop. */
+    var oom = /out of WebAssembly address space|thread::detach failed|Out of memory|Cannot enlarge memory/i
+      .test(s + '\n' + saved.slice(-40).join('\n'));
+    var lastRestart = 0; try { lastRestart = +sessionStorage.getItem('oomRestart') || 0; } catch (e) {}
+    if (oom && Date.now() - lastRestart > 90000) {
+      try { sessionStorage.setItem('oomRestart', String(Date.now())); } catch (e) {}
+      try { if (Module.arSaveNow) Module.arSaveNow(); } catch (e) {}
+      if (loadingEl) { loadingEl.style.display = ''; loadingEl.style.opacity = 1; }
+      setStatus('Out of memory, restarting the game (your progress is saved)...');
+      setTimeout(function () { location.reload(); }, 2500);
+      return;
+    }
     document.getElementById('errtext').textContent = s + '\n\n' + tail.join('\n');
     document.getElementById('err').style.display = 'flex';
   }
