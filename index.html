@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=cf657ba5c445');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=bfd99c023ad1');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -274,7 +274,7 @@ window.COI_WAIT = false;
 
   /* ---- log: kept in memory (last 600 lines); drawn only while visible; saved for the next load if this one
    * dies; sent to the dev server's /__log only when running locally. */
-  var KEY = 'androidrecomp-log', saved = [], logDirty = false, saveT = 0;
+  var KEY = 'androidrecomp-log', saved = [], logDirty = false, saveT = 0, timingSeen = {mid: 0, boot: '', prefetch: '', timing: ''};
   function showingLog() { return document.body.classList.contains('showlog'); }
   function drawLog() { if (!logDirty || !showingLog()) return; logDirty = false;
     logEl.textContent = saved.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
@@ -288,6 +288,10 @@ window.COI_WAIT = false;
   }
   function addLog(t) {
     saved.push(t); if (saved.length > 600) saved.splice(0, 150);
+    if (/^\[(timing|boot|prefetch)\]/.test(t) || t.indexOf('mid-game') > 0) {     /* for ?timing=1 */
+      var k = t.indexOf('mid-game') > 0 ? 'mid' : t.slice(1, t.indexOf(']'));
+      if (k === 'mid') timingSeen.mid++; else timingSeen[k] = t;
+    }
     logDirty = true;
     if (!saveT) saveT = setTimeout(function () { saveT = 0;
       try { localStorage.setItem(KEY, saved.slice(-300).join('\n')); } catch (e) {} }, 3000);
@@ -324,6 +328,32 @@ window.COI_WAIT = false;
   }, 200);
   setInterval(function () { if (started) return; var h = document.getElementById('hint'); h.style.opacity = 0;
     setTimeout(function () { h.textContent = tips[tipI = (tipI + 1) % tips.length]; h.style.opacity = .8; }, 400); }, 4500);
+  /* ?timing=1: a small live readout of where loading time goes (screenshot it to share). */
+  (function () {
+    if (!/[?&]timing=1/.test(location.search)) return;
+    var T0 = performance.now(), firstFrame = 0, el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:2147483646;max-width:94vw;padding:6px 9px;border-radius:8px;' +
+      'background:rgba(0,0,0,.72);color:#cfe0ff;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none';
+    document.body.appendChild(el);
+    setInterval(function () {
+      var f = 0; try { f = Module._arecomp_frame_count ? Module._arecomp_frame_count() : 0; } catch (e) {}
+      if (f > 0 && !firstFrame) firstFrame = performance.now();
+      var nav = performance.getEntriesByType('navigation')[0] || {};
+      var mem = (performance.memory && performance.memory.usedJSHeapSize) ? ' | JS heap ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '';
+      var thr = timingSeen.timing.replace(/^\[timing\] /, '');
+      el.textContent =
+        'time ' + ((performance.now() - T0) / 1000).toFixed(0) + ' s | frames ' + f +
+        (firstFrame ? ' | first frame at ' + ((firstFrame - T0) / 1000).toFixed(1) + ' s' : '') + mem + '\n' +
+        'visit: ' + (window.COI_WAIT ? 'first (setting up cache)' : (nav.type || '')) + ' | cache worker: ' +
+        (navigator.serviceWorker && navigator.serviceWorker.controller ? 'on' : 'off') + ' | isolated: ' + !!window.crossOriginIsolated + '\n' +
+        'game files: ' + (statusEl.textContent || '') + '\n' +
+        (timingSeen.boot || 'boot pieces: loading') + '\n' +
+        (timingSeen.prefetch || 'background download: running') + '\n' +
+        'reads: ' + (thr || 'none yet') + '\n' +
+        'threads started mid-game: ' + timingSeen.mid;
+    }, 1000);
+  })();
+
   function gameStarted() { if (started) return; started = true; barEl.style.width = '100%';
     if (window.ZZLoader) ZZLoader.done();                /* slice the ZZ intro away to reveal the game */
     lockAspect = cssW / Math.max(cssH, 1);

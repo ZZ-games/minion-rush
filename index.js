@@ -5643,7 +5643,16 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
 
 /* Synchronous GET that survives a busy host: on 429/503 or a dropped connection it waits (1, 2, 4, 8, 8 s) and
  * tries again, instead of handing the engine a failure that it treats as missing game content. */
+var arReadN = 0, arReadMs = 0, arReadMax = 0, arReadBytes = 0;
 function arSyncGet(url, type) {
+  var t0 = performance.now(), x = arSyncGet1(url, type), ms = performance.now() - t0;
+  arReadN++; arReadMs += ms; if (ms > arReadMax) arReadMax = ms;
+  try { arReadBytes += x.response ? (x.response.byteLength || 0) : 0; } catch (e) {}
+  if (arReadN % 100 === 0) err("[timing] file reads on this thread: " + arReadN + ", waited " + (arReadMs / 1000).toFixed(1) +
+    " s (" + (arReadMs / arReadN).toFixed(1) + " ms each, slowest " + Math.round(arReadMax) + " ms), " + (arReadBytes / 1048576).toFixed(0) + " MB");
+  return x;
+}
+function arSyncGet1(url, type) {
   var x, wait = 1000, sab = null;
   for (var i = 0; i < 6; i++) {
     x = new XMLHttpRequest;

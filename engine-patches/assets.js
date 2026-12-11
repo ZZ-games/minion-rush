@@ -16,7 +16,17 @@
  * listings come from assets/__index.json ({"<dir>": ["file", ...]}), written by the deploy script.
  */
 var ARAssetsLib = {
-  $arSyncGet: function (url, type) {
+  $arSyncGet__deps: ['$arSyncGet1'],
+  $arSyncGet: function (url, type) {   /* times every file read; ?timing=1 on the page shows the totals */
+    var t0 = performance.now(), x = arSyncGet1(url, type), ms = performance.now() - t0;
+    var s = arSyncGet.stats || (arSyncGet.stats = {n: 0, ms: 0, max: 0, bytes: 0});
+    s.n++; s.ms += ms; if (ms > s.max) s.max = ms;
+    try { s.bytes += x.response ? (x.response.byteLength || 0) : 0; } catch (e) {}
+    if (s.n % 100 === 0) err('[timing] file reads on this thread: ' + s.n + ', waited ' + (s.ms / 1000).toFixed(1) +
+      ' s (' + (s.ms / s.n).toFixed(1) + ' ms each, slowest ' + Math.round(s.max) + ' ms), ' + (s.bytes / 1048576).toFixed(0) + ' MB');
+    return x;
+  },
+  $arSyncGet1: function (url, type) {
   var x, wait = 1000, sab = null;
   for (var i = 0; i < 6; i++) {
     x = new XMLHttpRequest();
