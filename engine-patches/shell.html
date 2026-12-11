@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<title>Minion Rush</title>
+<script>
+// Cross-origin isolation: threads need SharedArrayBuffer, which needs COOP/COEP headers. If the host did not send
+// them, register a service worker that adds them and reload once (static hosts such as GitHub Pages).
+// The same worker caches the game files (when make_site.py stamped a version into the URL below), so it is
+// registered on every visit: a new build's URL replaces the old worker and its cache.
+window.COI_WAIT = false;
+(function () {
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}  // keep saves
+  var reg = navigator.serviceWorker.register('coi-sw.js');
+  if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
+  // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
+  // worker serves the page. Reloading as soon as register() resolved raced the install and left a page without
+  // threads that only a manual reload fixed.
+  var n = +(sessionStorage.getItem('coiReloaded') || 0);
+  if (n >= 3) return;
+  window.COI_WAIT = true;
+  reg.then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    sessionStorage.setItem('coiReloaded', String(n + 1));
+    window.location.reload();
+  }).catch(function () { window.COI_WAIT = false; if (window.startGame) window.startGame(); });
+})();</script>
+<style>
+  html,body{margin:0;height:100%;height:100dvh;background:#000;color:#ddd;overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+    font:15px/1.4 -apple-system,system-ui,sans-serif}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+  canvas{width:100%;height:100%;background:#000;outline:0;touch-action:none;display:block;flex:none}
+  pre#log{display:none;height:30%;margin:0;padding:6px 8px;overflow:auto;background:#161616;color:#ccc;
+    border-top:1px solid #333;font:11px/1.35 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+  body.showlog pre#log{display:block}
+  .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:#000;color:#fff;text-align:center;z-index:5;padding:24px;box-sizing:border-box}
+  #loading{display:flex;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,#3fb4f0 0%,#1673c9 45%,#0a2f66 100%);transition:opacity .5s}
+  #loading.gone{opacity:0;pointer-events:none}
+  #loading:before{content:"";position:absolute;inset:auto -10% -38% -10%;height:60%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent)}
+  #loading h1{margin:0 0 4px;font:900 42px/1.05 "Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;
+    color:#ffd21f;letter-spacing:.5px;text-shadow:0 3px 0 #b07a00,0 6px 16px rgba(0,0,0,.35)}
+  #bar{width:min(70vw,380px);height:14px;border-radius:7px;background:rgba(0,0,0,.28);overflow:hidden;
+    margin:18px 0 10px;box-shadow:inset 0 2px 3px rgba(0,0,0,.3)}
+  #bar i{display:block;height:100%;width:0;border-radius:7px;transition:width .4s ease-out;
+    background:repeating-linear-gradient(-45deg,#ffd21f 0 12px,#ffe25a 12px 24px);background-size:34px 34px;
+    animation:stripes 1s linear infinite}
+  @keyframes stripes{to{background-position:34px 0}}
+  #status{opacity:.92;font-size:15px;font-weight:600;min-height:1.4em}
+  #hint{opacity:.8;font-size:13px;margin-top:20px;max-width:440px;min-height:2.8em;transition:opacity .4s}
+  #credit{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;
+    letter-spacing:.4px;opacity:.85}
+  #credit b{color:#ffd21f}
+  #rotate{z-index:6}
+  #rotate b{font-size:46px;display:block;margin-bottom:10px}
+  @media (orientation:portrait) and (pointer:coarse){ #rotate.armed{display:flex} }
+  #err{display:none;z-index:7;background:rgba(0,0,0,.92)}
+  #err pre{max-width:90vw;max-height:50vh;overflow:auto;text-align:left;font:11px/1.35 ui-monospace,monospace;
+    background:#111;padding:10px;border-radius:6px;-webkit-user-select:text;user-select:text}
+  button{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:#ffd21f;color:#000;margin:6px}
+</style>
+</head>
+<body>
+<script data-manual data-min="3200">
+/* ZZ Loader v3 - minimal cinematic loading screen for ZZ Games (canvas, works in Safari/iPad + Chrome).
+ * Auto:   first thing in the page -> script tag with src="zz-loader.js"
+ * Manual: script tag with src="zz-loader.js" data-manual ; ZZLoader.progress(0..1); ZZLoader.done();
+ * Options: data-manual, data-min="2600", data-respect-reduced-motion
+ */
+(function () {
+  if (window.ZZLoader) return;
+  var me = document.currentScript;
+  var manual = !!(me && me.hasAttribute('data-manual'));
+  var minTime = (+(me && me.getAttribute('data-min')) || 2600) / 1000;
+  var reduce = !!(me && me.hasAttribute('data-respect-reduced-motion') && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  var WHITE = '#eef3ff', BLUE = '#3d7bff', BLUE2 = '#7fb0ff';
+  var T_Z1 = 0.35, T_Z2 = 1.15, FLY = 0.2, SKEW = 0.22;
+  var CUT = 0.16, STOP = 0.12, OPEN = 0.75;
+
+  var cv, ctx, scene, sctx, W, H, D, raf, t0, last;
+  var p, real, finishing, exitAt, readyAt;
+  var rings, shake, hit;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function easeInCubic(x) { return x * x * x; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  function resize() {
+    D = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+    cv.width = scene.width = Math.round(W * D); cv.height = scene.height = Math.round(H * D);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  function layout() { var s = Math.min(H * 0.3, W * 0.24, 260); return { s: s, gap: s * 0.9, cx: W / 2, cy: H * 0.46 }; }
+
+  var ZP = [[0, 0], [1, 0], [1, 0.2], [0.44, 0.8], [1, 0.8], [1, 1], [0, 1], [0, 0.8], [0.56, 0.2], [0, 0.2]];
+  function zPath(c, x, y, s) {
+    var w = s * 0.82, k = SKEW * s;
+    c.beginPath();
+    for (var i = 0; i < ZP.length; i++) {
+      var px = x - w / 2 + ZP[i][0] * w + k * (0.5 - ZP[i][1]), py = y - s / 2 + ZP[i][1] * s;
+      if (i) c.lineTo(px, py); else c.moveTo(px, py);
+    }
+    c.closePath();
+  }
+  function impact(x, y, color, big) {
+    shake = big ? 7 : 5;
+    rings.push({ x: x, y: y, r: layout().s * 0.55, life: 0.5, max: 0.5, c: color });
+  }
+
+  function drawZ(c, t, start, x, y, s, color, dir, idx) {
+    var k = (t - start) / FLY; if (k < 0) return;
+    var land = k >= 1;
+    if (land && !hit[idx]) { hit[idx] = 1; if (!reduce) impact(x, y, idx ? BLUE2 : '#cfe0ff', idx === 1); }
+    var fromX = dir * (W / 2 + s * 1.5), px = land ? x : x + fromX * (1 - easeInCubic(k));
+    var since = t - start - FLY, sq = land ? Math.max(0, 1 - since / 0.25) : 0;
+    var sxs = 1 + sq * 0.08 * Math.cos(since * 30), sys = 1 - sq * 0.06 * Math.cos(since * 30);
+    if (!land) {
+      for (var gi = 3; gi >= 1; gi--) {
+        var gk = Math.max(0, k - gi * 0.07), gx = x + fromX * (1 - easeInCubic(gk));
+        c.globalAlpha = 0.08 * (4 - gi) / 3; c.fillStyle = color; zPath(c, gx, y, s); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    c.save(); c.translate(px, y); c.scale(sxs, sys); c.translate(-px, -y);
+    c.shadowColor = idx ? BLUE : 'rgba(160,190,255,0.9)'; c.shadowBlur = land ? 14 : 6;
+    c.fillStyle = color; zPath(c, px, y, s); c.fill();
+    c.shadowBlur = 0;
+    c.restore();
+  }
+
+  function drawScene(t) {
+    var c = sctx, L = layout();
+    c.setTransform(D, 0, 0, D, 0, 0);
+    var g = c.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+    g.addColorStop(0, '#0b1328'); g.addColorStop(0.5, '#05080f'); g.addColorStop(1, '#030409');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); if (shake > 0) c.translate(rnd(-shake, shake), rnd(-shake, shake));
+    var x1 = L.cx - L.gap / 2, x2 = L.cx + L.gap / 2;
+    drawZ(c, t, T_Z1, x1, L.cy, L.s, WHITE, -1, 0);
+    drawZ(c, t, T_Z2, x2, L.cy, L.s, BLUE, 1, 1);
+    c.restore();
+    var ba = clamp((t - (T_Z2 + FLY + 0.25)) / 0.4, 0, 1);
+    if (ba > 0) {
+      var bw = Math.min(L.gap * 1.4, W * 0.5), bx = L.cx - bw / 2, by = L.cy + L.s * 0.5 + 44, fw = bw * p;
+      c.globalAlpha = ba;
+      c.fillStyle = 'rgba(238,243,255,0.07)'; c.fillRect(bx, by, bw, 2);
+      var bg2 = c.createLinearGradient(bx, 0, bx + bw, 0); bg2.addColorStop(0, '#2a5bd8'); bg2.addColorStop(1, BLUE2);
+      c.fillStyle = bg2; c.fillRect(bx, by, fw, 2);
+      c.font = '500 11px ui-monospace, Menlo, Consolas, monospace'; c.textBaseline = 'top';
+      c.fillStyle = 'rgba(238,243,255,0.4)'; c.textAlign = 'center'; c.fillText(Math.round(p * 100) + '%', bx + bw / 2, by + 14);
+      c.globalAlpha = 1;
+    }
+  }
+
+  function stepFx(dt) {
+    shake = Math.max(0, shake - dt * 70);
+    for (var j = rings.length - 1; j >= 0; j--) { var r = rings[j]; r.life -= dt; r.r += dt * 420; if (r.life <= 0) rings.splice(j, 1); }
+  }
+  function drawFx(c) {
+    c.setTransform(D, 0, 0, D, 0, 0); c.globalCompositeOperation = 'lighter';
+    for (var j = 0; j < rings.length; j++) { var r = rings[j], a = r.life / r.max; c.strokeStyle = r.c; c.lineWidth = 1 + a * 1.5; c.globalAlpha = a * 0.6; c.beginPath(); c.arc(r.x, r.y, r.r, 0, Math.PI * 2); c.stroke(); }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
+  function drawExit(c, e) {
+    var L = layout(), dx = H * 0.24, ax = L.cx + dx / 2, ay = -20, bx = L.cx - dx / 2, by = H + 20;
+    var k = clamp(e / CUT, 0, 1), open = easeInCubic(clamp((e - CUT - STOP) / OPEN, 0, 1));
+    var nx = by - ay, ny = -(bx - ax), nl = Math.sqrt(nx * nx + ny * ny); nx /= nl; ny /= nl;
+    var o = e < CUT ? 0 : 3 + open * Math.max(W, H) * 0.9;
+    var ex = (ax - bx) * 3, ey = (ay - by) * 3;
+    for (var sd = -1; sd <= 1; sd += 2) {
+      c.save(); c.setTransform(D, 0, 0, D, 0, 0);
+      c.translate(nx * o * sd, ny * o * sd + sd * o * 0.08);
+      c.beginPath(); c.moveTo(ax + ex, ay + ey); c.lineTo(bx - ex, by - ey);
+      c.lineTo(sd < 0 ? -W * 3 : W * 4, by - ey); c.lineTo(sd < 0 ? -W * 3 : W * 4, ay + ey); c.closePath(); c.clip();
+      c.drawImage(scene, 0, 0, W, H);
+      if (e > CUT) {
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = clamp(1 - (e - CUT) / 0.8, 0, 1);
+        c.strokeStyle = sd < 0 ? '#cfe0ff' : BLUE2; c.lineWidth = 1.5; c.shadowColor = BLUE; c.shadowBlur = 8;
+        c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+      }
+      c.restore();
+    }
+    if (e < CUT + STOP + 0.2) {
+      var tipX = ax + (bx - ax) * k, tipY = ay + (by - ay) * k, fade = clamp(1 - (e - CUT - STOP) / 0.2, 0, 1);
+      c.save(); c.setTransform(D, 0, 0, D, 0, 0); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+      c.strokeStyle = BLUE; c.lineWidth = 6; c.globalAlpha = fade * 0.5; c.shadowColor = BLUE; c.shadowBlur = 14; c.beginPath(); c.moveTo(ax, ay); c.lineTo(tipX, tipY); c.stroke();
+      c.globalAlpha = fade; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.shadowBlur = 4; c.beginPath(); c.moveTo(ax, ay); c.lineTo(tipX, tipY); c.stroke();
+      c.restore();
+    }
+    drawFx(c);
+    return e > CUT + STOP + OPEN + 0.1;
+  }
+
+  function frame(now) {
+    if (!cv) return;
+    var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!real && !finishing) p += (0.9 - p) * 0.01;
+    stepFx(dt);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (exitAt < 0) {
+      drawScene(t); ctx.drawImage(scene, 0, 0); drawFx(ctx);
+      if (finishing && t >= readyAt) { exitAt = t; shake = 0; drawScene(t); cv.style.pointerEvents = 'none'; }
+    } else if (drawExit(ctx, t - exitAt)) { remove(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function remove() {
+    cancelAnimationFrame(raf); window.removeEventListener('resize', resize);
+    if (cv && cv.parentNode) cv.parentNode.removeChild(cv); cv = null;
+  }
+  function show() {
+    if (cv) return;
+    cv = document.createElement('canvas'); scene = document.createElement('canvas');
+    cv.setAttribute('aria-label', 'Loading'); cv.setAttribute('role', 'progressbar');
+    cv.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;display:block;touch-action:none';
+    ctx = cv.getContext('2d'); sctx = scene.getContext('2d');
+    (document.body || document.documentElement).appendChild(cv);
+    rings = []; hit = [0, 0]; shake = 0; p = 0; real = false; finishing = false; exitAt = -1; readyAt = 1e9;
+    if (reduce) { T_Z1 = -1; T_Z2 = -1; }
+    window.addEventListener('resize', resize); resize();
+    t0 = last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function done() {
+    if (!cv || finishing) return;
+    finishing = true; real = true; p = 1;
+    var t = (performance.now() - t0) / 1000;
+    readyAt = Math.max(t + 0.25, minTime);
+    if (reduce) {
+      var wait = Math.max(0, (readyAt - t) * 1000), el = cv; readyAt = 1e9;
+      setTimeout(function () { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; }, wait);
+      setTimeout(remove, wait + 450);
+    }
+  }
+  window.ZZLoader = { show: show, progress: function (v) { real = true; p = Math.max(p, clamp(v, 0, 1)); }, done: done };
+  show();
+  if (!manual) { if (document.readyState === 'complete') done(); else window.addEventListener('load', done); }
+})();
+</script>
+<div id="wrap">
+  <div id="stage"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+  <pre id="log"></pre>
+</div>
+<div id="loading" class="ov">
+  <h1>Minion Rush</h1>
+  <div id="bar"><i></i></div>
+  <div id="status">Getting ready…</div>
+  <div id="hint">Swipe to run, jump and slide.</div>
+  <div id="credit">Ported by <b>4Sakens</b></div>
+</div>
+<div id="rotate" class="ov armed"><b>↻</b>Turn your iPad sideways to play</div>
+<div id="err" class="ov"><div>Something went wrong.</div><pre id="errtext"></pre>
+  <div><button onclick="location.reload()">Reload</button></div></div>
+<script>
+  var logEl = document.getElementById('log');
+  var canvas = document.getElementById('canvas');
+  var params = new URLSearchParams(location.search);
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (params.get('log') === '1') document.body.classList.add('showlog');
+
+  /* ---- log: kept in memory (last 600 lines); drawn only while visible; saved for the next load if this one
+   * dies; sent to the dev server's /__log only when running locally. */
+  var KEY = 'androidrecomp-log', saved = [], logDirty = false, saveT = 0;
+  function showingLog() { return document.body.classList.contains('showlog'); }
+  function drawLog() { if (!logDirty || !showingLog()) return; logDirty = false;
+    logEl.textContent = saved.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
+  setInterval(drawLog, 500);
+  var relayQ = [], relayT = 0;
+  function relayFlush() {
+    relayT = 0;
+    if (!relayQ.length) return;
+    var body = relayQ.join('\n') + '\n'; relayQ = [];
+    try { fetch('/__log', {method: 'POST', body: body, keepalive: true}).catch(function () {}); } catch (e) {}
+  }
+  function addLog(t) {
+    saved.push(t); if (saved.length > 600) saved.splice(0, 150);
+    logDirty = true;
+    if (!saveT) saveT = setTimeout(function () { saveT = 0;
+      try { localStorage.setItem(KEY, saved.slice(-300).join('\n')); } catch (e) {} }, 3000);
+    if (LOCAL) { relayQ.push((performance.now() / 1000).toFixed(1) + ' ' + t); if (!relayT) relayT = setTimeout(relayFlush, 300); if (relayQ.length > 300) relayFlush(); }
+  }
+  try { var prev = localStorage.getItem(KEY);
+        if (prev) saved.push('----- log of the previous run -----', prev, '----- new run -----'); } catch (e) {}
+  window.addEventListener('keydown', function (e) { if (e.key === '`') { document.body.classList.toggle('showlog');
+    logDirty = true; drawLog(); setTimeout(fitCanvas, 50); } });
+
+  /* ---- loading screen */
+  var loadingEl = document.getElementById('loading'), statusEl = document.getElementById('status'),
+      barEl = document.querySelector('#bar i'), started = false;
+  /* One smooth bar for the whole start: game files 0-60 %, then a slow creep toward 97 % while the game boots,
+   * finished when frames flow. Friendly phase names only. */
+  var pct = 0, target = 3, phase = 'Getting ready…';
+  function setStatus(t) {
+    if (started) return;
+    var m = /\((\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\)/.exec(t || '');
+    if (m) { var a = +m[1], b = +m[2]; target = Math.max(target, b ? 5 + 55 * Math.min(1, a / b) : 5); phase = 'Loading the game…'; }
+    else if (t && /running|prepar/i.test(t)) { target = Math.max(target, 62); phase = 'Starting up…'; }
+  }
+  var tips = ['Swipe to run, jump and slide.', 'Keyboard: arrow keys or WASD. Space jumps, Esc pauses.',
+              'Grab bananas to unlock costumes and gadgets.', 'Your progress is saved automatically.',
+              'Add it to your Home Screen to play full screen.'], tipI = 0;
+  var tick = setInterval(function () {
+    if (started) return clearInterval(tick);
+    if (target < 58) target += (58 - target) * 0.012;   /* files arriving without progress events */
+    if (target >= 62) { target = Math.min(97, target + (97 - target) * 0.04); if (target > 85) phase = 'Almost there…'; }
+    pct += (target - pct) * 0.25;
+    barEl.style.width = pct.toFixed(1) + '%';
+    statusEl.textContent = phase;
+    if (window.ZZLoader) ZZLoader.progress(pct / 100);   /* the ZZ intro's bar follows the real progress */
+  }, 200);
+  setInterval(function () { if (started) return; var h = document.getElementById('hint'); h.style.opacity = 0;
+    setTimeout(function () { h.textContent = tips[tipI = (tipI + 1) % tips.length]; h.style.opacity = .8; }, 400); }, 4500);
+  function gameStarted() { if (started) return; started = true; barEl.style.width = '100%';
+    if (window.ZZLoader) ZZLoader.done();                /* slice the ZZ intro away to reveal the game */
+    lockAspect = cssW / Math.max(cssH, 1);
+    setTimeout(function () { loadingEl.classList.add('gone'); setTimeout(function () { loadingEl.style.display = 'none'; }, 600); }, 250);
+    prefetchAssets(); }
+  /* The game loads ~300 files one blocking request at a time; on school Wi-Fi each costs a round trip. Fetch the
+   * recorded list (assets/__prefetch.json) four at a time into the service worker's cache, so the game's own loading
+   * screens find them there. It starts as soon as the boot set below is cached (not after the first frames), so most
+   * of it is already in when the game asks; the worker joins a request the game makes for a file that is still on
+   * its way instead of downloading it twice. Only when the worker is caching (hosted builds). */
+  var prefetchBegun = false;
+  function prefetchAssets() {
+    if (prefetchBegun || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    prefetchBegun = true;
+    var t0 = performance.now();
+    fetch('assets/__prefetch.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var i = 0, live = 0, pauseT = 0, pauses = 0, retry = [];
+      function next() {
+        if (pauseT) return;
+        while (live < 3 && (retry.length || i < list.length)) {
+          var rel = retry.length ? retry.shift() : list[i++];
+          live++;
+          (function (rel) {
+            fetch('assets/' + rel.split('/').map(encodeURIComponent).join('/'), {priority: 'low'}).then(function (r) {
+              if (r.status === 429 || r.status === 503) {      /* host says slow down: retry later */
+                retry.push(rel); pauses++;
+                if (!pauseT) pauseT = setTimeout(function () { pauseT = 0; next(); }, Math.min(60000, 4000 * pauses));
+                return;
+              }
+              return r.arrayBuffer();
+            }).catch(function () {}).then(function () {
+              live--;
+              if (i >= list.length && !retry.length && live === 0) addLog('[prefetch] ' + list.length + ' files cached in ' +
+                ((performance.now() - t0) / 1000).toFixed(1) + ' s' + (pauses ? ' (' + pauses + ' slow-down pauses)' : ''));
+              next();
+            });
+          })(rel);
+        }
+      }
+      next();
+    }).catch(function () {});
+  }
+
+  /* ---- canvas size: CSS size x device pixel ratio, capped so iPads do not render 2360x1640 every frame */
+  var MAX_SIDE = +(params.get('res') || (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 1366 : 1600));
+  var cssW = 1, cssH = 1, pxW = 1, pxH = 1;
+  /* Once the game is drawing, a small size change only stretches the picture to the new window (no black bars):
+   * the engine rebuilds its screens on a surface change and a popup open at that moment loses its buttons, which
+   * an iPad triggers whenever the toolbar slides or the keyboard shows. Only a real change of shape (rotation)
+   * still goes to the engine. */
+  var stage = document.getElementById('stage'), lockAspect = 0;
+  function fitCanvas() {
+    var bw = stage.clientWidth || 1, bh = stage.clientHeight || 1;
+    if (lockAspect && Math.abs(Math.log(bw / bh / lockAspect)) < 0.25) {
+      canvas.style.width = bw + 'px'; canvas.style.height = bh + 'px';   /* fill the whole window */
+      return;
+    }
+    canvas.style.width = bw + 'px'; canvas.style.height = bh + 'px';
+    if (lockAspect) lockAspect = bw / bh;
+    cssW = bw; cssH = bh;
+    var r = Math.min(window.devicePixelRatio || 1, MAX_SIDE / Math.max(cssW, cssH, 1));
+    r = Math.max(r, Math.min(1, window.devicePixelRatio || 1) * 0.75);
+    pxW = Math.max(1, Math.round(cssW * r)); pxH = Math.max(1, Math.round(cssH * r));
+    try { canvas.width = pxW; canvas.height = pxH; } catch (e) {}   /* throws once transferred to OffscreenCanvas */
+    try { if (Module._arecomp_resize) Module._arecomp_resize(pxW, pxH); } catch (e) {}
+  }
+  fitCanvas();
+  var rzT;
+  function onResize() { clearTimeout(rzT); rzT = setTimeout(fitCanvas, 200); }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+
+  /* ---- touch / mouse: every active pointer is forwarded (multi-touch); action 0 down, 1 up, 3 move */
+  var active = {};
+  function sendPointer(action, e) {
+    var rect = canvas.getBoundingClientRect();
+    var x = Math.round((e.clientX - rect.left) * pxW / (rect.width || 1));
+    var y = Math.round((e.clientY - rect.top) * pxH / (rect.height || 1));
+    try { if (Module._arecomp_input_pointer) Module._arecomp_input_pointer(action, x, y, e.pointerId | 0); } catch (err) {}
+  }
+  function goFullscreen() {
+    var d = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    try { var p = (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d);
+          if (p && p.catch) p.catch(function () {}); } catch (e) {}       /* refused fullscreen is not an error */
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); canvas.focus(); active[e.pointerId] = 1;
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+    sendPointer(0, e);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!active[e.pointerId]) return;
+    var list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;   /* smoother swipes */
+    if (list && list.length > 1) { sendPointer(3, list[list.length - 1]); return; }
+    sendPointer(3, e);
+  });
+  function up(e) { if (!active[e.pointerId]) return; delete active[e.pointerId]; sendPointer(1, e); }
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('lostpointercapture', up);
+  /* iOS: no page scrolling, pinch zoom, double-tap zoom or text magnifier while playing */
+  ['touchstart', 'touchmove', 'touchend'].forEach(function (t) {
+    document.addEventListener(t, function (e) { if (e.target === canvas) e.preventDefault(); }, {passive: false});
+  });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+
+  /* ---- keyboard: anywhere on the page; held keys do not repeat (one swipe per press) */
+  var GAME_KEYS = {37:1, 38:1, 39:1, 40:1, 32:1, 13:1, 27:1, 8:1, 65:1, 68:1, 87:1, 83:1, 80:1};
+  function onKey(down, e) {
+    if (!GAME_KEYS[e.keyCode]) return;
+    e.preventDefault();
+    if (down && e.repeat) return;
+    try { if (Module._arecomp_input_key) Module._arecomp_input_key(down ? 1 : 0, e.keyCode); } catch (x) {}
+  }
+  window.addEventListener('keydown', function (e) { onKey(true, e); });
+  window.addEventListener('keyup', function (e) { onKey(false, e); });
+
+  /* ---- tilt from the keyboard: hold A / D (or the left / right arrows) to tilt left / right, where the game asks
+   * you to tilt the device. The tilt eases in and back to level instead of snapping. It is sent as an
+   * accelerometer reading (m/s^2): ?tiltaxis=y uses the other axis, ?tiltflip=1 swaps left and right. */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var axis = q.get('tiltaxis') === 'y' ? 1 : 0, flip = q.get('tiltflip') === '1' ? -1 : 1;
+    var MAX = 6.5, left = false, right = false, cur = 0, last = null;
+    function key(down, e) {
+      if (e.keyCode === 65 || e.keyCode === 37) left = down;
+      else if (e.keyCode === 68 || e.keyCode === 39) right = down;
+    }
+    window.addEventListener('keydown', function (e) { key(true, e); });
+    window.addEventListener('keyup', function (e) { key(false, e); });
+    window.addEventListener('blur', function () { left = right = false; });
+    function tick() {
+      var target = (right ? 1 : 0) - (left ? 1 : 0);          /* -1 left .. +1 right */
+      cur += (target - cur) * 0.18;
+      if (Math.abs(cur - target) < 0.002) cur = target;
+      /* right side down: gravity moves toward -x on Android */
+      var g = -cur * MAX * flip, z = Math.sqrt(Math.max(0, 9.81 * 9.81 - g * g));
+      var v = axis ? [0, g, z] : [g, 0, z];
+      var sig = v.map(function (n) { return n.toFixed(3); }).join();
+      if (sig !== last && window.Module && Module._arecomp_set_tilt) {
+        try { Module._arecomp_set_tilt(v[0], v[1], v[2]); last = sig; } catch (x) {}
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  if (!self.crossOriginIsolated)
+    addLog('[web] note: page is not cross-origin isolated; the threaded build needs COOP/COEP (service worker or host headers)');
+
+  /* ---- errors */
+  var crashed = false;
+  window.addEventListener('beforeunload', function () { if (!crashed) try { localStorage.removeItem(KEY); } catch (e) {} });
+  function crash(what) {
+    if (crashed) return; crashed = true;
+    var s = String(what || 'unknown'), tail = saved.slice(-14);
+    addLog('[web] ERROR: ' + s);
+    if (tail.length) { addLog('[web] last messages before the failure:'); for (var i = 0; i < tail.length; i++) addLog('    ' + tail[i]); }
+    try { if (Module._arecomp_dump_recent) Module._arecomp_dump_recent(); } catch (e) {}
+    try { addLog('[web] frames rendered before the error: ' + Module._arecomp_frame_count()); } catch (e) {}
+    try { localStorage.setItem(KEY, saved.slice(-300).join('\n')); } catch (e) {}
+    relayFlush();
+    /* Running out of memory after a long session (the engine's file maps are not given back yet): save, restart
+     * on its own and carry on, instead of stopping at an error. Saves are mirrored every 5 s, so little is lost.
+     * Not if the game ran out of memory again within 90 s of a restart: then it would only loop. */
+    var oom = /out of WebAssembly address space|thread::detach failed|Out of memory|Cannot enlarge memory/i
+      .test(s + '\n' + saved.slice(-40).join('\n'));
+    var lastRestart = 0; try { lastRestart = +sessionStorage.getItem('oomRestart') || 0; } catch (e) {}
+    if (oom && Date.now() - lastRestart > 90000) {
+      try { sessionStorage.setItem('oomRestart', String(Date.now())); } catch (e) {}
+      try { if (Module.arSaveNow) Module.arSaveNow(); } catch (e) {}
+      if (loadingEl) { loadingEl.style.display = ''; loadingEl.style.opacity = 1; }
+      setStatus('Out of memory, restarting the game (your progress is saved)...');
+      setTimeout(function () { location.reload(); }, 2500);
+      return;
+    }
+    document.getElementById('errtext').textContent = s + '\n\n' + tail.join('\n');
+    document.getElementById('err').style.display = 'flex';
+  }
+  window.addEventListener('error', function (e) { crash((e.error && e.error.stack) || e.message); });
+  window.addEventListener('unhandledrejection', function (e) { crash((e.reason && e.reason.stack) || String(e.reason)); });
+  if (!self.crossOriginIsolated && typeof SharedArrayBuffer === 'undefined' && sessionStorage.getItem('coiReloaded'))
+    setTimeout(function () { if (!started) crash('This browser blocked the shared memory the game needs ' +
+      '(cross-origin isolation). Try reloading, or open the game in Safari / Chrome on iPadOS 16.4 or newer.'); }, 8000);
+
+  /* URL parameters become guest environment variables: ?ar.assets=off -> ARECOMP_ASSETS=off */
+  var arEnv = {};
+  try { params.forEach(function (v, k) { if (k.indexOf('ar.') === 0) arEnv['ARECOMP_' + k.slice(3).toUpperCase()] = v; }); } catch (e) {}
+  var Module = {
+    canvas: canvas,
+    ENV: arEnv,
+    setStatus: setStatus,
+    print: function (t) { addLog(t); },
+    printErr: function (t) { addLog(t); },
+    onRuntimeInitialized: function () { fitCanvas(); setStatus('running'); if (window.startWarm) window.startWarm(); },
+    onAbort: function (w) { crash('native abort in the guest: ' + (w || 'no reason given')); },
+  };
+  /* heartbeat: hide the loading screen once frames flow; note a freeze in the log */
+  var lastFrames = -1, still = 0;
+  setInterval(function () {
+    if (crashed || !Module._arecomp_frame_count) return;
+    var f; try { f = Module._arecomp_frame_count(); } catch (e) { return; }
+    if (f > 30) gameStarted();
+    if (f === lastFrames && f > 0) { if (++still === 5) addLog('[web] no new frame for 5 s (frame ' + f + ')'); }
+    else still = 0;
+    lastFrames = f;
+  }, 1000);
+</script>
+<template id="gamejs">{{{ SCRIPT }}}</template>
+<script>
+  /* the game script starts only once the page can run it (see COI_WAIT above) */
+  window.startGame = function () {
+    if (window.gameJsStarted) return; window.gameJsStarted = true;
+    var t = document.getElementById('gamejs').content.querySelector('script'), s = document.createElement('script');
+    s.src = t.getAttribute('src'); s.async = true; document.body.appendChild(s);
+  };
+  if (!window.COI_WAIT) window.startGame();
+  /* At startup the game reads the first pieces of every area pack, one blocking request at a time. On a hosted
+   * build, fetch that recorded set (assets/__boot.json) six at a time while the game files load, so those reads
+   * come from the cache; then go straight on to the wider prefetch list. It starts once the game's own files
+   * (index.wasm, index.data) are in, so it never competes with them, or after 20 s at the latest. */
+  window.startWarm = function () {
+    if (window.warmStarted) return; window.warmStarted = true;
+    if (window.COI_WAIT || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    var t0 = performance.now();
+    fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      var i = 0, left = list.length;
+      if (!left) return prefetchAssets();
+      function next() {
+        if (i >= list.length) return;
+        var u = 'assets/__chunks/' + list[i++].split('/').map(encodeURIComponent).join('/');
+        fetch(u).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(function () {
+          if (--left === 0) { addLog('[boot] ' + list.length + ' area-pack pieces cached in ' +
+            ((performance.now() - t0) / 1000).toFixed(1) + ' s'); prefetchAssets(); }
+          next();
+        });
+      }
+      for (var k = 0; k < 6; k++) next();
+    }).catch(function () { prefetchAssets(); });
+  };
+  setTimeout(function () { if (!window.COI_WAIT) window.startWarm(); }, 20000);
+</script>
+</body>
+</html>
