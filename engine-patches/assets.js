@@ -1,0 +1,216 @@
+/*
+ * Demand-based asset access for the browser port.
+ *
+ * The APK's assets/ tree is published by the dev server at /assets/... (work/serve.py). The guest's file APIs
+ * land here only when a path is *missing* from the in-memory filesystem, so nothing is preloaded: a file is
+ * fetched the first time the engine touches it and never again in that worker.
+ *
+ * Requests are synchronous because the guest file API is synchronous. Synchronous XHR is allowed in a Web
+ * Worker (the engine runs on a pthread worker) and is NOT allowed on the page thread - there we return an
+ * error code and log loudly instead of pretending the file was empty, which would be indistinguishable from a
+ * zero-length asset and would hide the failure inside the engine.
+ */
+/*
+ * Static hosting (GitHub Pages and similar): URLs are resolved relative to the build folder instead of the site
+ * root, so the build also works under a sub-path such as /<repo>/. When there is no /__ls endpoint, directory
+ * listings come from assets/__index.json ({"<dir>": ["file", ...]}), written by the deploy script.
+ */
+var ARAssetsLib = {
+  $arSyncGet: function (url, type) {
+  var x, wait = 1000, sab = null;
+  for (var i = 0; i < 6; i++) {
+    x = new XMLHttpRequest();
+    x.open('GET', url, false);
+    if (type) x.responseType = type;
+    try { x.send(null); } catch (e) { x = {status: 0, error: e}; }
+    if (x.status === 200 || x.status === 404 || (x.status && x.status !== 429 && x.status < 500)) return x;
+    if (i === 5) break;
+    console.warn('[asset] busy (' + (x.status || 'network') + '), retrying in ' + (wait / 1000) + ' s: ' + url);
+    try { if (!sab) sab = new Int32Array(new SharedArrayBuffer(4)); Atomics.wait(sab, 0, 0, wait); }
+    catch (e) { var t = Date.now() + wait; while (Date.now() < t) {} }
+    wait = Math.min(wait * 2, 8000);
+  }
+  if (x.error) throw x.error;
+  return x;
+},
+  $AR_ASSETS__deps: ['$arSyncGet'],
+  $AR_ASSETS: {
+    base: null, index: undefined,
+    url: function (rel) {
+      if (AR_ASSETS.base === null) {
+        /* scriptDirectory = folder of index.js (also inside pthread workers); location as a fallback */
+        var here = (typeof scriptDirectory === 'string' && /^https?:/.test(scriptDirectory)) ? scriptDirectory :
+                   ((typeof location !== 'undefined' && location.href) || '');
+        AR_ASSETS.base = here.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+      }
+      return AR_ASSETS.base + rel;
+    },
+    staticIndex: function () {
+      if (AR_ASSETS.index !== undefined) return AR_ASSETS.index;
+      AR_ASSETS.index = null;
+      try {
+        var x = arSyncGet(AR_ASSETS.url('assets/__index.json'));
+        if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText);
+        else if (x.status !== 404) AR_ASSETS.index = undefined;   /* busy host / network: ask again next time */
+      } catch (e) { AR_ASSETS.index = undefined; }
+      return AR_ASSETS.index;
+    },
+    lower: null,
+    /* asset path -> real path from the static index (exact first, then case-insensitive), or null */
+    resolve: function (asset) {
+      var idx = AR_ASSETS.staticIndex();
+      if (!idx) return asset;
+      var clean = asset.replace(/\/\.\//g, '/').replace(/^(\.\/)+/, '').replace(/\/{2,}/g, '/').replace(/^\/+/, '');
+      var cut = clean.lastIndexOf('/'), dir = cut < 0 ? '' : clean.slice(0, cut), name = clean.slice(cut + 1);
+      if (!name) return null;
+      var files = idx[dir];
+      if (files && files.indexOf(name) >= 0) return clean;
+      if (!AR_ASSETS.lower) {
+        var m = {};
+        for (var d in idx) {
+          var e = {real: d, files: {}};
+          for (var i = 0; i < idx[d].length; i++) e.files[idx[d][i].toLowerCase()] = idx[d][i];
+          m[d.toLowerCase()] = e;
+        }
+        AR_ASSETS.lower = m;
+      }
+      var hit = AR_ASSETS.lower[dir.toLowerCase()], f = hit && hit.files[name.toLowerCase()];
+      if (!f) return null;
+      return (hit.real ? hit.real + '/' : '') + f;
+    }
+  }
+};
+mergeInto(LibraryManager.library, ARAssetsLib);
+mergeInto(LibraryManager.library, {
+  ar_asset_getall__deps: ['$AR_ASSETS', '$arSyncGet'],
+  ar_asset_chunk__deps: ['$AR_ASSETS', '$arSyncGet'],
+  ar_asset_list__deps: ['$AR_ASSETS'],
+  /* Whole asset in one GET: allocates the buffer here and reports its length through lenPtr, so C never has to
+   * know the size in advance and no response header has to be read (HEAD's Content-Length is not available to a
+   * synchronous worker XHR in this browser). Returns a guest pointer (free with free), or 0 for missing/error. */
+  ar_asset_getall: function (assetPtr, lenPtr) {
+    var asset = UTF8ToString(assetPtr);
+    if (!ENVIRONMENT_IS_PTHREAD) { console.error('[asset] sync fetch on the page thread: ' + asset); return 0; }
+    try {
+      /* static host: only fetch names the index lists as files (a directory URL can come back as an HTML
+       * listing with status 200 and would be stored as a file; unknown names would cost a 404 round trip) */
+      var idx = AR_ASSETS.staticIndex();
+      if (idx) {
+        /* the engine asks mixed case (sprite_COMMON_*.tga), the APK stores lower case; Android's asset
+         * manager and Windows file systems forgive that, case-sensitive static hosts do not */
+        var real = AR_ASSETS.resolve(asset);
+        if (!real) return 0;
+        asset = real;
+      }
+      var x = arSyncGet(AR_ASSETS.url('assets/' + asset.split('/').map(encodeURIComponent).join('/')), 'arraybuffer');
+      /* Three outcomes, kept distinct all the way into C: 0 = not in the APK, *len = -1 transport failure,
+       * *len = -2 out of memory (both with a non-null sentinel). A failed download must never be reported as a
+       * fact about the APK. */
+      if (x.status === 404) return 0;
+      if (x.status !== 200) {
+        console.error('[asset] ' + asset + ': HTTP ' + x.status);
+        setValue(lenPtr, -1, 'i32');
+        return 1;
+      }
+      var src = new Uint8Array(x.response || new ArrayBuffer(0)), n = src.length;
+      var ptr = _malloc(n || 1);
+      if (!ptr) {
+        console.error('[asset] out of memory for ' + asset + ' (' + n + ' bytes)');
+        setValue(lenPtr, -2, 'i32');
+        return 1;
+      }
+      if (n) HEAPU8.set(src, ptr);
+      setValue(lenPtr, n, 'i32');
+      return ptr;
+    } catch (e) {
+      console.error('[asset] GET ' + asset + ': ' + ((e && e.stack) || e));
+      setValue(lenPtr, -1, 'i32');
+      return 1;
+    }
+  },
+
+  /* Piece `index` (256 KB) of an asset into `dst`: assets/__chunks/<asset>/<index>, a plain file on static hosts
+   * (make_site.py) and sliced by the dev server. Returns the byte count, -1 on failure. */
+  ar_asset_chunk: function (assetPtr, index, dstPtr, cap) {
+    var asset = UTF8ToString(assetPtr);
+    if (!ENVIRONMENT_IS_PTHREAD) return -1;
+    try {
+      var x = arSyncGet(AR_ASSETS.url('assets/__chunks/' + asset.split('/').map(encodeURIComponent).join('/') + '/' + index), 'arraybuffer');
+      if (x.status !== 200) { console.error('[asset] piece ' + asset + '/' + index + ': HTTP ' + x.status); return -1; }
+      var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
+      HEAPU8.set(src.subarray(0, n), dstPtr);
+      return n;
+    } catch (e) {
+      console.error('[asset] piece ' + asset + '/' + index + ': ' + e);
+      return -1;
+    }
+  },
+
+  /* File sizes of one assets directory, in the same order as ar_asset_list (f64s into `out`); returns the count.
+   * Only offline-data/ has sizes on static hosts (assets/__sizes.json); the dev server answers any folder. */
+  ar_asset_sizes: function (dirPtr, outPtr, maxn) {
+    var dir = UTF8ToString(dirPtr);
+    if (!ENVIRONMENT_IS_PTHREAD) return -3;
+    try {
+      var sizes, key = dir.replace(/^(\.\/)+/, '').replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '');
+      if (AR_ASSETS.staticIndex()) {
+        if (AR_ASSETS.sizes === undefined) {
+          AR_ASSETS.sizes = null;
+          var y = arSyncGet(AR_ASSETS.url('assets/__sizes.json'));
+          if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
+          else if (y.status !== 404) AR_ASSETS.sizes = undefined;   /* busy host / network: ask again next time */
+        }
+        sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
+      } else {
+        var x = new XMLHttpRequest();
+        x.open('GET', '/__ls?dir=' + encodeURIComponent(dir), false);
+        x.send(null);
+        if (x.status !== 200) return 0;
+        sizes = JSON.parse(x.responseText).sizes;
+      }
+      if (!sizes) return 0;
+      var n = Math.min(sizes.length, maxn);
+      for (var i = 0; i < n; i++) HEAPF64[(outPtr >> 3) + i] = sizes[i];
+      return n;
+    } catch (e) {
+      console.error('[asset] sizes ' + dir + ' failed: ' + e);
+      return -1;
+    }
+  },
+
+  /* NUL-separated names of one assets directory, written into `out`; returns the count. */
+  ar_asset_list: function (dirPtr, outPtr, cap) {
+    var dir = UTF8ToString(dirPtr);
+    if (!ENVIRONMENT_IS_PTHREAD) return -3;
+    try {
+      var names, idx = AR_ASSETS.staticIndex();
+      if (idx) {
+        var key = dir.replace(/^(\.\/)+/, '').replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '');
+        if (!Object.prototype.hasOwnProperty.call(idx, key)) {
+          AR_ASSETS.resolve('x/__probe__');                 /* builds the lower-case map */
+          var hit = AR_ASSETS.lower && AR_ASSETS.lower[key.toLowerCase()];
+          if (!hit) return 0;
+          key = hit.real;
+        }
+        names = idx[key];
+      } else {
+        var x = new XMLHttpRequest();
+        x.open('GET', '/__ls?dir=' + encodeURIComponent(dir), false);
+        x.send(null);
+        if (x.status !== 200) return x.status === 404 ? 0 : -1;
+        names = JSON.parse(x.responseText).files;
+      }
+      var o = 0, count = 0;
+      for (var i = 0; i < names.length; i++) {
+        var b = names[i] + '\0';
+        if (o + b.length > cap) break;
+        stringToUTF8(b, outPtr + o, b.length);
+        o += b.length; count++;
+      }
+      return count;
+    } catch (e) {
+      console.error('[asset] list ' + dir + ' failed: ' + e);
+      return -1;
+    }
+  }
+});
