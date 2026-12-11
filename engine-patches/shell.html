@@ -354,7 +354,13 @@ window.COI_WAIT = false;
     }, 1000);
   })();
 
-  function gameStarted() { if (started) return; started = true; barEl.style.width = '100%';
+  /* Keyboard focus: on iPad, Chrome sends hardware-keyboard keys only to a focused page. Take focus when the game
+   * starts and on any tap anywhere (the ZZ intro and loading screens included), not only on a tap on the game. */
+  function grabKeys() { try { window.focus(); canvas.focus({preventScroll: true}); } catch (e) {} }
+  document.addEventListener('pointerdown', grabKeys, true);
+  document.addEventListener('touchstart', grabKeys, {capture: true, passive: true});
+
+  function gameStarted() { if (started) return; started = true; barEl.style.width = '100%'; grabKeys();
     if (window.ZZLoader) ZZLoader.done();                /* slice the ZZ intro away to reveal the game */
     lockAspect = cssW / Math.max(cssH, 1);
     setTimeout(function () { loadingEl.classList.add('gone'); setTimeout(function () { loadingEl.style.display = 'none'; }, 600); }, 250);
