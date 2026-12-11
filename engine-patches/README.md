@@ -16,7 +16,20 @@ Still to do after this build (needs a run with logs first):
 - Too many threads: the game runs ~49 threads by its first run; each beyond the pool of 8 is a new browser worker
   started mid-game (heavy on iPad memory; the "worker sent an error" / "thread::detach failed" crashes). Most are
   online-service threads that only sit waiting in this offline port: find them (shim_threads.c logs every
-  "guest thread N started (entry 0x...)") and don't start the ones that only serve the network
+  "guest thread N started (entry 0x...)") and don't start the ones that only serve the network.
+  Census from a first session (boot -> tutorial skip -> menu -> first run, 2026-12-11): 32 guest threads, 28 of
+  them parked in cond_wait for good; 42 thread workers had to be started mid-game on top of the pool of 8.
+
+  | entry (libDespicableMe.so) | threads | parked for good | stack |
+  |---|---|---|---|
+  | 0xe77a9c | 11 | 11 | 1024 KB |
+  | 0x107bfac | 10 | 7 | 1024 KB |
+  | 0x1188830 | 2 | 0 | 1024 KB |
+  | 0xf7fc98 | 2 | 2 | 1024 KB |
+  | 0x50109c, 0x954f7c, 0xf3b200, 0x1028ce8, 0x11051c4, 0xf7ce60, 0xf62428 | 1 each | 0 | 1024 KB |
+
+  Next: identify 0xe77a9c and 0x107bfac in the APK (symbol, strings they touch, who calls pthread_create with
+  them). If they are network/online worker pools, start them parked-on-demand or not at all.
 - GL on the render thread (OffscreenCanvas): check which thread calls eglMakeCurrent, then transfer the canvas to it
 - Why the game's own splash (sprite_splash_logo_1/2, sprite_universal_studios) draws black
 - Logging off by default (?log=1 to turn it on)
