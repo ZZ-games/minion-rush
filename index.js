@@ -1097,6 +1097,7 @@ var PThread = {
   getNewWorker() {
     if (PThread.unusedWorkers.length == 0) {
       // PTHREAD_POOL_SIZE_STRICT should show a warning and, if set to level `2`, return from the function.
+      err("[threads] new thread worker started mid-game (" + Object.keys(PThread.pthreads).length + " threads running)");
       var newWorker = PThread.allocateUnusedWorker();
       PThread.loadWasmModuleToWorker(newWorker);
     }
@@ -5693,7 +5694,8 @@ var AR_ASSETS = {
     try {
       var x = arSyncGet(AR_ASSETS.url("assets/__index.json"));
       if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText);
-    } catch (e) {}
+      else if (x.status !== 404) AR_ASSETS.index = undefined;   /* busy host / network: ask again next time */
+    } catch (e) { AR_ASSETS.index = undefined; }
     return AR_ASSETS.index;
   },
   lower: null,
@@ -5856,6 +5858,7 @@ function _ar_asset_sizes(dirPtr, outPtr, maxn) {
         AR_ASSETS.sizes = null;
         var y = arSyncGet(AR_ASSETS.url("assets/__sizes.json"));
         if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
+        else if (y.status !== 404) AR_ASSETS.sizes = undefined;   /* busy host / network: ask again next time */
       }
       sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
     } else {

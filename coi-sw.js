@@ -126,16 +126,19 @@ async function gameFirst(req) {
   return new Response(a, { status: 200, headers: h });
 }
 async function networkFirst(req) {
+  // The page and the build lists: the network copy when it answers, else the cached copy. A busy host (429) or a
+  // server error used to reach the player as an error page even with a good copy cached; now the cached copy
+  // wins, and without one the request is retried politely.
   const c = await caches.open(GAME);
-  try {
-    const r = isolate(await fetch(req));
-    if (r.status === 200) c.put(req, r.clone()).catch(() => {});
-    return r;
-  } catch (err) {
-    const hit = await c.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    throw err;
-  }
+  let r = null;
+  try { r = await fetch(req); } catch (err) { r = null; }
+  if (r && r.status === 200) { r = isolate(r); c.put(req, r.clone()).catch(() => {}); return r; }
+  const hit = await c.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  if (r && !BUSY(r.status) && r.status < 500) return isolate(r);       // a real 404 etc.
+  r = isolate(await politeFetch(req.url));
+  if (r.status === 200) c.put(req, r.clone()).catch(() => {});
+  return r;
 }
 
 self.addEventListener('fetch', (e) => {
