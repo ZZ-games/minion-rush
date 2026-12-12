@@ -31,8 +31,10 @@ function kindOf(req) {
   if (!GAME || req.method !== 'GET' || req.headers.has('range')) return null;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin || (u.pathname.includes('/__') && !u.pathname.includes('/assets/__'))) return null;
-  if (/\/assets\/__[a-z_]+\.json$/.test(u.pathname)) return 'page';   // build lists: may change per build
-  if (/\/assets\/(text\/texts\.texts|configs\/gameoptions\.json)$/.test(u.pathname)) return 'page';  // edited by the port
+  // build lists and the files the port edits change only with a new build: kept per build like the game files,
+  // so a repeat visit reads them from the cache instead of waiting on the network for each
+  if (/\/assets\/__[a-z_]+\.json$/.test(u.pathname)) return 'game';
+  if (/\/assets\/(text\/texts\.texts|configs\/gameoptions\.json)$/.test(u.pathname)) return 'game';
   if (u.pathname.includes('/assets/')) return 'asset';
   if (/\/index\.(js|wasm|data)$/.test(u.pathname)) return 'game';
   if (req.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname)) return 'page';
@@ -144,8 +146,20 @@ async function networkFirst(req) {
   // wins, and without one the request is retried politely.
   const c = await caches.open(GAME);
   let r = null;
-  try { r = await fetch(req); } catch (err) { r = null; }
-  if (r && r.status === 200) { r = isolate(r); c.put(req, r.clone()).catch(() => {}); return r; }
+  // School Wi-Fi can take seconds to answer: with a cached copy in hand, wait at most 2.5 s for the network, then
+  // start from the cached page (the network copy still lands in the cache for next time).
+  const cached = await c.match(req, { ignoreSearch: true });
+  const net = fetch(req).then((x) => {
+    if (x && x.status === 200) { const y = isolate(x); c.put(req, y.clone()).catch(() => {}); return y; }
+    return x;
+  });
+  if (cached) {
+    const first = await Promise.race([net.catch(() => null), sleep(2500).then(() => 'slow')]);
+    if (first === 'slow' || !first || first.status !== 200) { net.catch(() => {}); return cached; }
+    return first;
+  }
+  try { r = await net; } catch (err) { r = null; }
+  if (r && r.status === 200) return r;
   const hit = await c.match(req, { ignoreSearch: true });
   if (hit) return hit;
   if (r && !BUSY(r.status) && r.status < 500) return isolate(r);       // a real 404 etc.
