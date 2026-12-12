@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=09842107ce2e');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=962c30cce111');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -51,6 +51,8 @@ window.COI_WAIT = false;
   #studio img{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(72vw,95vh);height:auto;
     opacity:0;transition:opacity .7s}
   #studio img.on{opacity:1}
+  #studio img.zoom{animation:studioZoom 9s ease-out forwards}
+  @keyframes studioZoom{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.08)}}
   #loading{display:flex;overflow:hidden;
     background:radial-gradient(120% 90% at 50% 0%,#3fb4f0 0%,#1673c9 45%,#0a2f66 100%);transition:opacity .5s}
   #loading.gone{opacity:0;pointer-events:none}
@@ -378,8 +380,8 @@ window.COI_WAIT = false;
     studio.on = true; studio.t0 = performance.now();
     studio.el.style.display = 'block';
     var U = document.getElementById('studioU'), I = document.getElementById('studioI');
-    requestAnimationFrame(function () { U.classList.add('on'); });
-    setTimeout(function () { if (!studio.over) { U.classList.remove('on'); I.classList.add('on'); } }, 2400);
+    requestAnimationFrame(function () { U.classList.add('on', 'zoom'); });
+    setTimeout(function () { if (!studio.over) { U.classList.remove('on'); I.classList.add('on', 'zoom'); } }, 2400);
     setTimeout(function () { studioEnd(true); }, 60000);
   }
   function studioEnd(now) {
