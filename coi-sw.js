@@ -67,12 +67,25 @@ async function cacheFirst(name, req) {
   let job = inflight.get(key);
   if (!job) {
     // the response goes into the cache whole; everyone asking (this request too) is then served from the cache
-    job = politeFetch(key).then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
+    job = (/\/assets\/__bundle\/[^/]+\/\d+\.bin$/.test(key) ? fetchPart(key) : politeFetch(key))
+      .then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
     inflight.set(key, job);
     job.catch(() => {}).then(() => inflight.delete(key));
   }
   try { await job; const r = await c.match(key); if (r) return r; } catch (e) { /* fall back below */ }
   return isolate(await fetch(req));
+}
+// Startup bundle parts (make_bundle.py) are stored gzipped (<n>.bin.gz): unpack them here as they stream in.
+async function fetchPart(url) {
+  if (typeof DecompressionStream !== 'undefined') {
+    try {
+      const gz = await politeFetch(url + '.gz');
+      if (gz.status === 200 && gz.body)
+        return new Response(gz.body.pipeThrough(new DecompressionStream('gzip')),
+                            { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+    } catch (e) { /* fall through */ }
+  }
+  return politeFetch(url);    // no .gz (dev server) or no DecompressionStream: plain part, or a 404 the game handles
 }
 // Area packs are read in 256 KB pieces (assets/__chunks/<pack>/<n>), one blocking request at a time and nearly
 // always in order. When piece n is asked for, fetch the next few pieces too, so the game's next reads come from the

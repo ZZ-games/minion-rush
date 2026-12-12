@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=295f43f45b46');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=4c719c62d8c4');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -580,7 +580,19 @@ window.COI_WAIT = false;
     if (window.warmStarted) return; window.warmStarted = true;
     if (window.COI_WAIT || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     var t0 = performance.now();
-    fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+    /* the startup bundle's parts first (assets/__bundle.json: the small files of the trip to the menu, ~2 MB a part),
+     * then the area-pack pieces */
+    var nParts = 0;
+    fetch('assets/__bundle.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    .then(function (b) {
+      var urls = [];
+      if (b && b.dir) for (var k = 0; k < b.parts; k++) urls.push('assets/' + b.dir + '/' + k + '.bin');
+      nParts = urls.length;
+      return fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (list) {
+          return urls.concat(list.map(function (rel) { return 'assets/__chunks/' + rel.split('/').map(encodeURIComponent).join('/'); }));
+        });
+    }).then(function (list) {
       var i = 0, live = 0, done = 0, pauseT = 0, pauses = 0, retry = [];
       if (!list.length) return prefetchAssets();
       function next() {
@@ -589,7 +601,7 @@ window.COI_WAIT = false;
           var rel = retry.length ? retry.shift() : list[i++];
           live++;
           (function (rel) {
-            fetch('assets/__chunks/' + rel.split('/').map(encodeURIComponent).join('/')).then(function (r) {
+            fetch(rel).then(function (r) {
               if (r.status === 429 || r.status === 503) {
                 retry.push(rel); pauses++;
                 if (!pauseT) pauseT = setTimeout(function () { pauseT = 0; next(); }, Math.min(60000, 4000 * pauses));
@@ -599,7 +611,7 @@ window.COI_WAIT = false;
             }).catch(function () {}).then(function (x) {
               live--;
               if (x !== 'retry' && ++done === list.length) {
-                addLog('[boot] ' + list.length + ' area-pack pieces cached in ' + ((performance.now() - t0) / 1000).toFixed(1) +
+                addLog('[boot] ' + nParts + ' bundle parts + ' + (list.length - nParts) + ' area-pack pieces cached in ' + ((performance.now() - t0) / 1000).toFixed(1) +
                   ' s' + (pauses ? ' (' + pauses + ' slow-down pauses)' : ''));
                 prefetchAssets();
               }
