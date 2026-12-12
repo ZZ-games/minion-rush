@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmpcc80ndnz.js
+// include: C:\Users\Light\AppData\Local\Temp\tmpoa3o08v6.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmpcc80ndnz.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmpoa3o08v6.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-10 17:58:16");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 10:09:23");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -5640,7 +5640,7 @@ var __tzset_js = (timezone, daylight, std_name, dst_name) => {
   }
 };
 
-function arSyncGet(url, type) {
+function arSyncGet1(url, type) {
   var x, wait = 1e3, sab = null;
   for (var i = 0; i < 6; i++) {
     x = new XMLHttpRequest;
@@ -5670,6 +5670,24 @@ function arSyncGet(url, type) {
   return x;
 }
 
+function arSyncGet(url, type) {
+  /* times every file read; ?timing=1 on the page shows the totals */ var t0 = performance.now(), x = arSyncGet1(url, type), ms = performance.now() - t0;
+  var s = arSyncGet.stats || (arSyncGet.stats = {
+    n: 0,
+    ms: 0,
+    max: 0,
+    bytes: 0
+  });
+  s.n++;
+  s.ms += ms;
+  if (ms > s.max) s.max = ms;
+  try {
+    s.bytes += x.response ? (x.response.byteLength || 0) : 0;
+  } catch (e) {}
+  if (s.n % 100 === 0) err("[timing] file reads on this thread: " + s.n + ", waited " + (s.ms / 1e3).toFixed(1) + " s (" + (s.ms / s.n).toFixed(1) + " ms each, slowest " + Math.round(s.max) + " ms), " + (s.bytes / 1048576).toFixed(0) + " MB");
+  return x;
+}
+
 var AR_ASSETS = {
   base: null,
   index: undefined,
@@ -5685,8 +5703,10 @@ var AR_ASSETS = {
     AR_ASSETS.index = null;
     try {
       var x = arSyncGet(AR_ASSETS.url("assets/__index.json"));
-      if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText);
-    } catch (e) {}
+      if (x.status === 200) AR_ASSETS.index = JSON.parse(x.responseText); else if (x.status !== 404) AR_ASSETS.index = undefined;
+    } catch (e) {
+      AR_ASSETS.index = undefined;
+    }
     return AR_ASSETS.index;
   },
   lower: null,
@@ -5866,7 +5886,7 @@ function _ar_asset_sizes(dirPtr, outPtr, maxn) {
       if (AR_ASSETS.sizes === undefined) {
         AR_ASSETS.sizes = null;
         var y = arSyncGet(AR_ASSETS.url("assets/__sizes.json"));
-        if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText);
+        if (y.status === 200) AR_ASSETS.sizes = JSON.parse(y.responseText); else if (y.status !== 404) AR_ASSETS.sizes = undefined;
       }
       sizes = AR_ASSETS.sizes && AR_ASSETS.sizes[key];
     } else {
