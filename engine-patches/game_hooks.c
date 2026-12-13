@@ -65,8 +65,9 @@ EMSCRIPTEN_KEEPALIVE void arecomp_resize(int w, int h) { g_rz_w = w; g_rz_h = h;
  * (arecomp_tilt_frame), with the reading the page sets from the A/D or arrow keys. Flat = 0, 0, 9.81. */
 volatile float g_arecomp_tilt[3] = {0.0f, 0.0f, 9.81f};
 volatile int g_arecomp_motion = -1;               /* -1 not told yet, 0 off, 1 on: EnableMotion, see shim_jni.c */
+static volatile int g_tilt_from_page;            /* set once a page sends readings; until then a game mod may feed tilt */
 EMSCRIPTEN_KEEPALIVE void arecomp_set_tilt(float x, float y, float z) {
-    g_arecomp_tilt[0] = x; g_arecomp_tilt[1] = y; g_arecomp_tilt[2] = z;
+    g_arecomp_tilt[0] = x; g_arecomp_tilt[1] = y; g_arecomp_tilt[2] = z; g_tilt_from_page = 1;
 }
 uint64_t arecomp_resolve_symbol(const char *name);
 void arecomp_tilt_frame(ARCtx *c) {
@@ -77,7 +78,7 @@ void arecomp_tilt_frame(ARCtx *c) {
         fprintf(stderr, "[sensor] GameSensorMgr.nativeAccelerator %s\n",
                 fn ? "found: tilt is fed every frame (keys A/D or arrows)" : "not in this game: no tilt");
     }
-    if (!fn || g_arecomp_motion == 0) return;     /* like Java: no readings after EnableMotion(false) */
+    if (!fn || g_arecomp_motion == 0 || !g_tilt_from_page) return;   /* the game driver mod feeds keys / iPad tilt */     /* like Java: no readings after EnableMotion(false) */
     ar_setS(c, 0, g_arecomp_tilt[0]); ar_setS(c, 1, g_arecomp_tilt[1]); ar_setS(c, 2, g_arecomp_tilt[2]);
     uint64_t a[2] = {g_env, 0};                    /* (JNIEnv *, jclass) then x, y, z in s0..s2 */
     arecomp_invoke_n(c, (uint32_t)fn, a, 2);

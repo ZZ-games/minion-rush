@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=962c30cce111');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=90c3302ae117');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -526,7 +526,7 @@ window.COI_WAIT = false;
     var v = ang === 90 ? e.beta : (ang === -90 || ang === 270) ? -e.beta : ang === 180 ? -e.gamma : e.gamma;
     var t = Math.max(-1, Math.min(1, v / 25));
     if (Math.abs(t) < 0.08) t = 0;                       /* small dead zone: holding it roughly level = straight */
-    try { if (Module._arecomp_set_tilt) Module._arecomp_set_tilt(t); } catch (x) {}
+    try { if (Module._arecomp_set_dev_tilt) Module._arecomp_set_dev_tilt(t); } catch (x) {}
   }
   function askTilt() {
     if (tiltAsked || !window.DeviceOrientationEvent) return; tiltAsked = true;

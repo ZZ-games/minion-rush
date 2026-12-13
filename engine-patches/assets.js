@@ -16,14 +16,61 @@
  * listings come from assets/__index.json ({"<dir>": ["file", ...]}), written by the deploy script.
  */
 var ARAssetsLib = {
-  $arSyncGet__deps: ['$arSyncGet1'],
+  /* Startup bundle (assets/__bundle.json, written by work/make_bundle.py): the ~370 small files of the trip to the
+   * main menu packed into ~2 MB parts. In a worker thread a file listed there is served from its part (one request
+   * per part instead of one per file); each file is served once, a part is dropped when all its files have been,
+   * and at most 4 parts are kept. Any failure turns it off and the files are read one by one as before. */
+  $arBundle__deps: ['$arSyncGet1'],
+  $arBundle: function (url, type) {
+    var B = arBundle.st;
+    if (B === null || type !== 'arraybuffer') return null;
+    if (!B) {
+      if (typeof ENVIRONMENT_IS_PTHREAD !== 'undefined' && !ENVIRONMENT_IS_PTHREAD) return null;
+      var here = (typeof scriptDirectory === 'string' && /^https?:/.test(scriptDirectory)) ? scriptDirectory :
+                 ((typeof location !== 'undefined' && location.href) || '');
+      var base = here.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') + 'assets/';
+      arBundle.st = null;
+      try {
+        var j = arSyncGet1(base + '__bundle.json');
+        if (j.status !== 200) return null;
+        j = JSON.parse(j.responseText);
+        B = {base: base, dir: j.dir, files: j.files, parts: {}, left: {}, order: [], hits: 0, loads: 0};
+        for (var f in j.files) { var q = j.files[f][0]; B.left[q] = (B.left[q] || 0) + 1; }
+        arBundle.st = B;
+      } catch (e) { return null; }
+    }
+    if (url.indexOf(B.base) !== 0) return null;
+    var rel = url.slice(B.base.length).split('?')[0];
+    if (rel.indexOf('__') === 0) return null;
+    try { rel = decodeURIComponent(rel).toLowerCase(); } catch (e) { return null; }
+    var ent = B.files[rel];
+    if (!ent) return null;
+    var p = ent[0], buf = B.parts[p];
+    if (!buf) {
+      var x = arSyncGet1(B.base + B.dir + '/' + p + '.bin', 'arraybuffer');
+      if (x.status !== 200 || !x.response) {
+        console.warn('[bundle] part ' + p + ': HTTP ' + x.status + ', reading the files one by one instead');
+        arBundle.st = null; return null;
+      }
+      buf = B.parts[p] = x.response; B.loads++; B.order.push(p);
+      if (B.order.length > 4) delete B.parts[B.order.shift()];
+    }
+    if (ent[1] + ent[2] > buf.byteLength) return null;
+    var out = buf.slice(ent[1], ent[1] + ent[2]);
+    delete B.files[rel];
+    if (--B.left[p] === 0) { delete B.parts[p]; var i = B.order.indexOf(p); if (i >= 0) B.order.splice(i, 1); }
+    B.hits++;
+    return {status: 200, response: out};
+  },
+  $arSyncGet__deps: ['$arSyncGet1', '$arBundle'],
   $arSyncGet: function (url, type) {   /* times every file read; ?timing=1 on the page shows the totals */
-    var t0 = performance.now(), x = arSyncGet1(url, type), ms = performance.now() - t0;
+    var t0 = performance.now(), x = arBundle(url, type) || arSyncGet1(url, type), ms = performance.now() - t0;
     var s = arSyncGet.stats || (arSyncGet.stats = {n: 0, ms: 0, max: 0, bytes: 0});
     s.n++; s.ms += ms; if (ms > s.max) s.max = ms;
     try { s.bytes += x.response ? (x.response.byteLength || 0) : 0; } catch (e) {}
     if (s.n % 100 === 0) err('[timing] file reads on this thread: ' + s.n + ', waited ' + (s.ms / 1000).toFixed(1) +
-      ' s (' + (s.ms / s.n).toFixed(1) + ' ms each, slowest ' + Math.round(s.max) + ' ms), ' + (s.bytes / 1048576).toFixed(0) + ' MB');
+      ' s (' + (s.ms / s.n).toFixed(1) + ' ms each, slowest ' + Math.round(s.max) + ' ms), ' + (s.bytes / 1048576).toFixed(0) + ' MB' +
+      (arBundle.st ? ', ' + arBundle.st.hits + ' from the startup bundle (' + arBundle.st.loads + ' parts)' : ''));
     return x;
   },
   $arSyncGet1: function (url, type) {
