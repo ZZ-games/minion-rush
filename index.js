@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmp8ardsreu.js
+// include: C:\Users\Light\AppData\Local\Temp\tmpr63_6dwe.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmp8ardsreu.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmpr63_6dwe.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 20:06:34");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 20:19:43");
 
 // end include: port/obj/build_info.js
 var programArgs = [];

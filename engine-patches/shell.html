@@ -498,6 +498,45 @@ window.COI_WAIT = false;
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('lostpointercapture', up);
+  /* ---- mouse wheel / trackpad (and Page Up / Page Down): the game only knows fingers, so a scroll becomes a short,
+   * slow finger drag at the cursor (the costume list before a run, the shop, missions). The drag holds still for a
+   * moment before letting go, so the list stops where the scroll ends instead of flinging on. */
+  var wheel = {y: 0, x: 0, busy: false, cx: 0, cy: 0, has: false};
+  canvas.addEventListener('mousemove', function (e) { wheel.cx = e.clientX; wheel.cy = e.clientY; wheel.has = true; });
+  function wheelDrag() {
+    if (wheel.busy || (!wheel.y && !wheel.x) || active[9001]) return;
+    var r = canvas.getBoundingClientRect();
+    var cx = wheel.has ? wheel.cx : r.left + r.width / 2, cy = wheel.has ? wheel.cy : r.top + r.height / 2;
+    var lim = function (v, a) { return Math.max(-a, Math.min(a, v)); };
+    var dy = lim(wheel.y, r.height * 0.35), dx = lim(wheel.x, r.width * 0.35);
+    wheel.y -= dy; wheel.x -= dx;
+    /* the finger moves against the scroll: scrolling down drags the content up */
+    var y0 = Math.max(r.top + r.height * 0.1, Math.min(r.bottom - r.height * 0.1, cy + dy / 2));
+    var x0 = Math.max(r.left + r.width * 0.1, Math.min(r.right - r.width * 0.1, cx + dx / 2));
+    var y1 = Math.max(r.top + 4, Math.min(r.bottom - 4, y0 - dy)), x1 = Math.max(r.left + 4, Math.min(r.right - 4, x0 - dx));
+    var steps = 8, k = 0, P = function (x, y) { return {clientX: x, clientY: y, pointerId: 9001}; };
+    wheel.busy = true;
+    sendPointer(0, P(x0, y0));
+    (function step() {
+      k++;
+      if (k <= steps) sendPointer(3, P(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps));
+      if (k < steps + 3) return requestAnimationFrame(step);        /* hold still, then let go: no fling */
+      sendPointer(1, P(x1, y1));
+      wheel.busy = false;
+      requestAnimationFrame(wheelDrag);
+    })();
+  }
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var m = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 600 : 1;
+    if (e.shiftKey && !e.deltaX) { wheel.x += e.deltaY * m; } else { wheel.y += e.deltaY * m; wheel.x += e.deltaX * m; }
+    wheelDrag();
+  }, {passive: false});
+  window.addEventListener('keydown', function (e) {
+    if (e.keyCode !== 33 && e.keyCode !== 34) return;               /* Page Up / Page Down */
+    e.preventDefault();
+    wheel.y += (e.keyCode === 34 ? 1 : -1) * canvas.getBoundingClientRect().height * 0.3; wheelDrag();
+  });
   /* iOS: no page scrolling, pinch zoom, double-tap zoom or text magnifier while playing */
   ['touchstart', 'touchmove', 'touchend'].forEach(function (t) {
     document.addEventListener(t, function (e) { if (e.target === canvas) e.preventDefault(); }, {passive: false});
