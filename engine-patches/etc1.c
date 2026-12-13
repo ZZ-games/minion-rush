@@ -77,6 +77,35 @@ static void upload_rgb(int sub, ARCtx *c, GLenum target, GLint level, GLint xo, 
     if (g_logged++ < 2) fprintf(stderr, "[etc1] decoded a %dx%d ETC1 texture for WebGL\n", w, h);
     (void)c;
 }
+/* The loading screen. From the studio logos until the loading screen the game draws only the Play Healthy notice
+ * (from about 12 s on a PC); the page covers that gap with its studio logo overlay and needs to know when to take it
+ * away. The loading screen ("Quick tip") draws textures of its own, first drawn a couple of seconds after the notice.
+ * So each draw notes its bound texture (a handful of draws a frame at that point), and the first texture drawn for
+ * the first time at least 0.5 s after the first drawing at all is the loading screen. Logged for the page; after
+ * that the draws pass straight through. */
+#include <emscripten.h>
+static volatile int g_ls_done;
+static double g_first_draw;
+static unsigned char g_drawn[4096];
+static int g_checks;
+static void splash_check(void) {
+    if (++g_checks > 20000) { g_ls_done = 1; return; }     /* missed it (no notice shown): stop asking; the page also
+                                                            * ends the overlay when the main menu draws */
+    GLint t = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &t);
+    if (t <= 0 || t >= 4096 || g_drawn[t]) return;
+    g_drawn[t] = 1;
+    double now = emscripten_get_now();
+    if (!g_first_draw) { g_first_draw = now; return; }
+    if (now - g_first_draw >= 500) { g_ls_done = 1; fprintf(stderr, "[studio] loading screen drawn\n"); }
+}
+static void splash_draw_elements(ARCtx *c) {
+    if (!g_ls_done) splash_check();
+    glDrawElements((GLenum)c->x[0], (GLsizei)c->x[1], (GLenum)c->x[2], G2H(c->x[3]));
+}
+static void splash_draw_arrays(ARCtx *c) {
+    if (!g_ls_done) splash_check();
+    glDrawArrays((GLenum)c->x[0], (GLint)c->x[1], (GLsizei)c->x[2]);
+}
 /* glCompressedTexImage2D(target, level, internalformat, w, h, border, imageSize, data) */
 static void etc1_teximage(ARCtx *c) {
     GLenum fmt = (GLenum)c->x[2];
@@ -104,6 +133,7 @@ static void etc1_subimage(ARCtx *c) {
 __attribute__((constructor)) static void etc1_reg(void) {
     arecomp_mod_shim("glCompressedTexImage2D", etc1_teximage);
     arecomp_mod_shim("glCompressedTexSubImage2D", etc1_subimage);
+    arecomp_mod_shim("glDrawElements", splash_draw_elements); arecomp_mod_shim("glDrawArrays", splash_draw_arrays);
 }
 
 /* The engine picks its texture path from the GL_EXTENSIONS string: list ETC1 there (the uploads are decoded above). */

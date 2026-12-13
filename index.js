@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmpluku_k_6.js
+// include: C:\Users\Light\AppData\Local\Temp\tmp3cobtxwc.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmpluku_k_6.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmp3cobtxwc.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 19:11:47");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 19:48:20");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -9446,7 +9446,7 @@ Module["FS_createLazyFile"] = FS_createLazyFile;
 var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_chdir, ___syscall_dup, ___syscall_dup3, ___syscall_faccessat, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_ftruncate64, ___syscall_getcwd, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_poll, ___syscall_poll_nonblocking, ___syscall_readlinkat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_umask, ___syscall_unlinkat, _ar_audio_open, _ar_net_cancel, _ar_net_result, _ar_net_start, getCanvasSizeMainThread, _emscripten_webgl_create_context_proxied, _emscripten_webgl_get_drawing_buffer_size, _environ_get, _environ_sizes_get, _fd_close, _fd_fdstat_get, _fd_pread, _fd_pwrite, _fd_read, _fd_seek, _fd_write ];
 
 var ASM_CONSTS = {
-  35082184: $0 => {
+  35082216: $0 => {
     if (Module.arSaveAdd) Module.arSaveAdd(UTF8ToString($0));
     _free($0);
   }

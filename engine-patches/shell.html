@@ -296,8 +296,8 @@ window.COI_WAIT = false;
   }
   function addLog(t) {
     saved.push(t); if (saved.length > 600) saved.splice(0, 150);
-    if (typeof studio !== "undefined" && studio && !studio.over && /GL now issued by another guest thread/.test(t))
-      studioEnd();   /* the main menu (Gru's lair) starts drawing: the first frame from its render thread */
+    if (typeof studio !== "undefined" && studio && !studio.over && /GL now issued by another guest thread|\[studio\] loading screen drawn/.test(t))
+      studioEnd(true);   /* the main menu (Gru's lair) starts drawing: the first frame from its render thread */
     if (/^\[(timing|boot|prefetch)\]/.test(t) || t.indexOf('mid-game') > 0) {     /* for ?timing=1 */
       var k = t.indexOf('mid-game') > 0 ? 'mid' : t.slice(1, t.indexOf(']'));
       if (k === 'mid') timingSeen.mid++; else timingSeen[k] = t;
