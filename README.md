@@ -1,4 +1,5 @@
-# Minion Rush browser port (private experiment)
+# Minion Rush browser port 
+
 
 AndroidRecomp build of Minion Rush v10.5.0c (Android ARM64 → C → WebAssembly). Personal interoperability
 experiment; it contains Gameloft/Illumination code and data and is not for distribution.
