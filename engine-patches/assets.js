@@ -188,6 +188,45 @@ mergeInto(LibraryManager.library, {
 
   /* Piece `index` (256 KB) of an asset into `dst`: assets/__chunks/<asset>/<index>, a plain file on static hosts
    * (make_site.py) and sliced by the dev server. Returns the byte count, -1 on failure. */
+  /* Startup blocks (assets/__blocks.json, written by work/make_bundle.py): the 16 KB blocks of the area-pack pieces
+   * the game reads on the way to the menu, packed into ~2 MB parts. Fills the recorded blocks of one piece at dst
+   * (each at its place in the piece), writes the piece length to lenPtr and returns the mask of the blocks filled
+   * (bit k = bytes k*16K..), or 0 when the piece has none (or anything fails: the caller then fetches the piece). */
+  ar_asset_blocks__deps: ['$AR_ASSETS', '$arSyncGet1'],
+  ar_asset_blocks: function (assetPtr, index, dstPtr, cap, lenPtr) {
+    if (!ENVIRONMENT_IS_PTHREAD) return 0;
+    var S = _ar_asset_blocks.st;
+    if (S === null) return 0;
+    try {
+      if (!S) {
+        _ar_asset_blocks.st = null;
+        var j = arSyncGet1(AR_ASSETS.url('assets/__blocks.json'));
+        if (j.status !== 200) return 0;
+        j = JSON.parse(j.responseText);
+        S = _ar_asset_blocks.st = {dir: j.dir, b: j.b, files: j.files, parts: {}, order: [], hits: 0};
+      }
+      var f = S.files[UTF8ToString(assetPtr)], e = f && f[index];
+      if (!e) return 0;
+      var mask = e[0], plen = e[1], part = e[2], off = e[3], buf = S.parts[part];
+      if (!buf) {
+        var x = arSyncGet1(AR_ASSETS.url('assets/' + S.dir + '/' + part + '.bin'), 'arraybuffer');
+        if (x.status !== 200 || !x.response) { console.warn('[blocks] part ' + part + ': HTTP ' + x.status); _ar_asset_blocks.st = null; return 0; }
+        buf = S.parts[part] = new Uint8Array(x.response); S.order.push(part);
+        if (S.order.length > 8) delete S.parts[S.order.shift()];
+      }
+      if (plen > cap) return 0;
+      for (var k = 0; k < 16; k++) {
+        if (!(mask & (1 << k))) continue;
+        var n = Math.min(S.b, plen - k * S.b);
+        if (n <= 0 || off + n > buf.length) return 0;
+        HEAPU8.set(buf.subarray(off, off + n), dstPtr + k * S.b);
+        off += n;
+      }
+      setValue(lenPtr, plen, 'i32');
+      if (++S.hits % 500 === 0) err('[blocks] ' + S.hits + ' pieces served from the startup blocks');
+      return mask;
+    } catch (ex) { console.warn('[blocks] ' + ex); _ar_asset_blocks.st = null; return 0; }
+  },
   ar_asset_chunk: function (assetPtr, index, dstPtr, cap) {
     var asset = UTF8ToString(assetPtr);
     if (!ENVIRONMENT_IS_PTHREAD) return -1;

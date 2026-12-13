@@ -48,7 +48,7 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: C:\Users\Light\AppData\Local\Temp\tmp3cobtxwc.js
+// include: C:\Users\Light\AppData\Local\Temp\tmp8ardsreu.js
 if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
 
 Module["expectedDataFileDownloads"]++;
@@ -171,11 +171,11 @@ Module["expectedDataFileDownloads"]++;
   });
 }))();
 
-// end include: C:\Users\Light\AppData\Local\Temp\tmp3cobtxwc.js
+// end include: C:\Users\Light\AppData\Local\Temp\tmp8ardsreu.js
 // include: port/obj/build_info.js
 Error.stackTraceLimit = 400;
 
-if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 19:48:20");
+if (typeof WorkerGlobalScope === "undefined" && typeof Module !== "undefined" && Module.printErr) Module.printErr("[build] AndroidRecomp 0.6.1, threads ON, -O2, built 2026-12-12 20:06:34");
 
 // end include: port/obj/build_info.js
 var programArgs = [];
@@ -5805,24 +5805,6 @@ var AR_ASSETS = {
   }
 };
 
-function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
-  var asset = UTF8ToString(assetPtr);
-  if (!ENVIRONMENT_IS_PTHREAD) return -1;
-  try {
-    var x = arSyncGet(AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), "arraybuffer");
-    if (x.status !== 200) {
-      console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
-      return -1;
-    }
-    var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
-    (growMemViews(), HEAPU8).set(src.subarray(0, n), dstPtr);
-    return n;
-  } catch (e) {
-    console.error("[asset] piece " + asset + "/" + index + ": " + e);
-    return -1;
-  }
-}
-
 /** @type {!Float32Array} */ var HEAPF32;
 
 /**
@@ -5866,6 +5848,75 @@ function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
 
    default:
     abort(`invalid type for setValue: ${type}`);
+  }
+}
+
+function _ar_asset_blocks(assetPtr, index, dstPtr, cap, lenPtr) {
+  if (!ENVIRONMENT_IS_PTHREAD) return 0;
+  var S = _ar_asset_blocks.st;
+  if (S === null) return 0;
+  try {
+    if (!S) {
+      _ar_asset_blocks.st = null;
+      var j = arSyncGet1(AR_ASSETS.url("assets/__blocks.json"));
+      if (j.status !== 200) return 0;
+      j = JSON.parse(j.responseText);
+      S = _ar_asset_blocks.st = {
+        dir: j.dir,
+        b: j.b,
+        files: j.files,
+        parts: {},
+        order: [],
+        hits: 0
+      };
+    }
+    var f = S.files[UTF8ToString(assetPtr)], e = f && f[index];
+    if (!e) return 0;
+    var mask = e[0], plen = e[1], part = e[2], off = e[3], buf = S.parts[part];
+    if (!buf) {
+      var x = arSyncGet1(AR_ASSETS.url("assets/" + S.dir + "/" + part + ".bin"), "arraybuffer");
+      if (x.status !== 200 || !x.response) {
+        console.warn("[blocks] part " + part + ": HTTP " + x.status);
+        _ar_asset_blocks.st = null;
+        return 0;
+      }
+      buf = S.parts[part] = new Uint8Array(x.response);
+      S.order.push(part);
+      if (S.order.length > 8) delete S.parts[S.order.shift()];
+    }
+    if (plen > cap) return 0;
+    for (var k = 0; k < 16; k++) {
+      if (!(mask & (1 << k))) continue;
+      var n = Math.min(S.b, plen - k * S.b);
+      if (n <= 0 || off + n > buf.length) return 0;
+      (growMemViews(), HEAPU8).set(buf.subarray(off, off + n), dstPtr + k * S.b);
+      off += n;
+    }
+    setValue(lenPtr, plen, "i32");
+    if (++S.hits % 500 === 0) err("[blocks] " + S.hits + " pieces served from the startup blocks");
+    return mask;
+  } catch (ex) {
+    console.warn("[blocks] " + ex);
+    _ar_asset_blocks.st = null;
+    return 0;
+  }
+}
+
+function _ar_asset_chunk(assetPtr, index, dstPtr, cap) {
+  var asset = UTF8ToString(assetPtr);
+  if (!ENVIRONMENT_IS_PTHREAD) return -1;
+  try {
+    var x = arSyncGet(AR_ASSETS.url("assets/__chunks/" + asset.split("/").map(encodeURIComponent).join("/") + "/" + index), "arraybuffer");
+    if (x.status !== 200) {
+      console.error("[asset] piece " + asset + "/" + index + ": HTTP " + x.status);
+      return -1;
+    }
+    var src = new Uint8Array(x.response), n = Math.min(src.length, cap);
+    (growMemViews(), HEAPU8).set(src.subarray(0, n), dstPtr);
+    return n;
+  } catch (e) {
+    console.error("[asset] piece " + asset + "/" + index + ": " + e);
+    return -1;
   }
 }
 
@@ -9525,6 +9576,7 @@ function assignWasmImports() {
     /** @export */ _localtime_js: __localtime_js,
     /** @export */ _mktime_js: __mktime_js,
     /** @export */ _tzset_js: __tzset_js,
+    /** @export */ ar_asset_blocks: _ar_asset_blocks,
     /** @export */ ar_asset_chunk: _ar_asset_chunk,
     /** @export */ ar_asset_getall: _ar_asset_getall,
     /** @export */ ar_asset_list: _ar_asset_list,

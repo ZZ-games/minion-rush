@@ -69,7 +69,7 @@ async function cacheFirst(name, req) {
   let job = inflight.get(key);
   if (!job) {
     // the response goes into the cache whole; everyone asking (this request too) is then served from the cache
-    job = (/\/assets\/__bundle\/[^/]+\/\d+\.bin$/.test(key) ? fetchPart(key) : politeFetch(key))
+    job = (/\/assets\/__(bundle|blocks)\/[^/]+\/\d+\.bin$/.test(key) ? fetchPart(key) : politeFetch(key))
       .then((r) => r.status === 200 ? c.put(key, isolate(r)) : null);
     inflight.set(key, job);
     job.catch(() => {}).then(() => inflight.delete(key));

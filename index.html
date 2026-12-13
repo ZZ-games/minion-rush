@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=43c78605daf9');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=4354f0fda9bd');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -639,16 +639,22 @@ window.COI_WAIT = false;
     var t0 = performance.now();
     /* the startup bundle's parts first (assets/__bundle.json: the small files of the trip to the menu, ~2 MB a part),
      * then the area-pack pieces */
-    var nParts = 0;
-    fetch('assets/__bundle.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-    .then(function (b) {
-      var urls = [];
+    var nParts = 0, nBlocks = 0;
+    function getJson(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    /* then the area packs: with assets/__blocks.json, the 16 KB blocks the start-up reads of the pieces it barely
+     * uses (in ~2 MB parts) plus the pieces it uses well, whole (~95 MB); without it, every piece the start-up
+     * reads (assets/__boot.json, ~143 MB) */
+    Promise.all([getJson('assets/__bundle.json'), getJson('assets/__blocks.json')]).then(function (j) {
+      var urls = [], b = j[0], bl = j[1];
       if (b && b.dir) for (var k = 0; k < b.parts; k++) urls.push('assets/' + b.dir + '/' + k + '.bin');
       nParts = urls.length;
-      return fetch('assets/__boot.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
-        .then(function (list) {
-          return urls.concat(list.map(function (rel) { return 'assets/__chunks/' + rel.split('/').map(encodeURIComponent).join('/'); }));
-        });
+      if (bl && bl.dir) for (var m = 0; m < bl.parts; m++) urls.push('assets/' + bl.dir + '/' + m + '.bin');
+      nBlocks = urls.length - nParts;
+      if (nBlocks) return urls.concat((bl.whole || []).map(function (rel) {
+        return 'assets/__chunks/' + rel.split('/').map(encodeURIComponent).join('/'); }));
+      return getJson('assets/__boot.json').then(function (list) {
+        return urls.concat((list || []).map(function (rel) { return 'assets/__chunks/' + rel.split('/').map(encodeURIComponent).join('/'); }));
+      });
     }).then(function (list) {
       var i = 0, live = 0, done = 0, pauseT = 0, pauses = 0, retry = [];
       if (!list.length) return prefetchAssets();
@@ -668,7 +674,9 @@ window.COI_WAIT = false;
             }).catch(function () {}).then(function (x) {
               live--;
               if (x !== 'retry' && ++done === list.length) {
-                addLog('[boot] ' + nParts + ' bundle parts + ' + (list.length - nParts) + ' area-pack pieces cached in ' + ((performance.now() - t0) / 1000).toFixed(1) +
+                addLog('[boot] ' + nParts + ' bundle parts + ' + (nBlocks ? nBlocks + ' startup-block parts + ' : '') +
+                  (list.length - nParts - nBlocks) + ' area-pack pieces' +
+                  ' cached in ' + ((performance.now() - t0) / 1000).toFixed(1) +
                   ' s' + (pauses ? ' (' + pauses + ' slow-down pauses)' : ''));
                 prefetchAssets();
               }
