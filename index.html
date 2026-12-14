@@ -19,7 +19,7 @@ window.COI_WAIT = false;
   if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && window.crossOriginIsolated) return;  // dev server
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}  // keep saves
-  var reg = navigator.serviceWorker.register('coi-sw.js?v=6a0e42ec83c9');
+  var reg = navigator.serviceWorker.register('coi-sw.js?v=f01aeb02931b');
   reg.catch(function () {});        // a refused registration (e.g. host busy) is not a game error
   if (window.crossOriginIsolated) { sessionStorage.removeItem('coiReloaded'); return; }
   // Not isolated yet (first visit): hold the game download, wait until the worker is ACTIVE, then reload so the
@@ -613,6 +613,10 @@ window.COI_WAIT = false;
   if (!self.crossOriginIsolated && typeof SharedArrayBuffer === 'undefined' && sessionStorage.getItem('coiReloaded'))
     setTimeout(function () { if (!started) crash('This browser blocked the shared memory the game needs ' +
       '(cross-origin isolation). Try reloading, or open the game in Safari / Chrome on iPadOS 16.4 or newer.'); }, 8000);
+
+  if (typeof DecompressionStream === 'undefined')            /* the game files are published only compressed */
+    setTimeout(function () { crash('This browser is too old for the game: open it in Chrome or Safari on ' +
+      'iPadOS 16.4 or newer (or a current desktop browser).'); }, 0);
 
   /* URL parameters become guest environment variables: ?ar.assets=off -> ARECOMP_ASSETS=off */
   var arEnv = {};

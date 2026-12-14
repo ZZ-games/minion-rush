@@ -614,6 +614,10 @@ window.COI_WAIT = false;
     setTimeout(function () { if (!started) crash('This browser blocked the shared memory the game needs ' +
       '(cross-origin isolation). Try reloading, or open the game in Safari / Chrome on iPadOS 16.4 or newer.'); }, 8000);
 
+  if (typeof DecompressionStream === 'undefined')            /* the game files are published only compressed */
+    setTimeout(function () { crash('This browser is too old for the game: open it in Chrome or Safari on ' +
+      'iPadOS 16.4 or newer (or a current desktop browser).'); }, 0);
+
   /* URL parameters become guest environment variables: ?ar.assets=off -> ARECOMP_ASSETS=off */
   var arEnv = {};
   try { params.forEach(function (v, k) { if (k.indexOf('ar.') === 0) arEnv['ARECOMP_' + k.slice(3).toUpperCase()] = v; }); } catch (e) {}
